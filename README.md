@@ -1,4 +1,4 @@
-# CyborgDesigner v20260512
+# CyborgDesigner v20261116
 
 CyborgDesigner is a JavaScript-based designer for layouts, currently including but not limited to:
 
@@ -14,7 +14,7 @@ Designed to be meta-data driven using JSON objects with callbacks for renderers.
 
 Live demonstration at https://cyborgunicorn.com.au
 
-# Cyborg App Builder v20260512
+# Cyborg App Builder v20261116
 
 Cyborg App Builder is a JavaScript-based application builder, a work in progress demonstrating:
 
