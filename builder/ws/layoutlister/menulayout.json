@@ -1,0 +1,28 @@
+{
+  "code": "MENULAYOUT",
+  "title": "Menus",
+  "rowid": "MENUHEADER.CODE",
+  "fields": [
+    {
+      "code": "MENUHEADER.CODE",
+      "caption": "Code",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "MENUHEADER.DESCRIPTION",
+      "caption": "Description",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "MENUHEADER.ISENABLED",
+      "caption": "Enabled",
+      "type": "BOOLEAN",
+      "visible": true,
+      "sortable": true
+    }
+  ]
+}

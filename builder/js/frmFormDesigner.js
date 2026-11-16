@@ -305,7 +305,7 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 
 		if (strCode.length === 0)
 		{
-			alert('Code is required in the Form Header.');
+			api.dialogAlert('Code is required in the Form Header.');
 		}
 		else
 		{
@@ -321,7 +321,7 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{
 				if (objResponse_a.error && objResponse_a.error.length > 0)
 				{
-					alert('Save failed: ' + objResponse_a.error);
+					api.dialogAlert('Save failed: ' + objResponse_a.error);
 				}
 				else
 				{
@@ -506,7 +506,16 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 
 		if (m_blnDirty)
 		{
-			blnCanClose = confirm('Changes are unsaved. Close and discard?');
+			// the host closes only on a yes: ask, and close again with the dirty flag cleared
+			blnCanClose = false;
+			api.dialogConfirm('Changes are unsaved. Close and discard?', function(blnYes_a)
+			{
+				if (blnYes_a)
+				{
+					m_blnDirty = false;
+					api.closeForm(m_strFormID);
+				}
+			});
 		}
 
 		return blnCanClose;
@@ -519,35 +528,30 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 	this.Form_onDblClick    = function() {};
 	this.Form_onFocus       = function() {};
 
-	this.Form_onLoad = function()
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
 	{
-		var intScreenWidth  = api.element(window).width();
+		var intScreenWidth = api.element(window).width();
 		var intScreenHeight = api.element(window).height();
 
-		var intFormWidth  = Math.floor(intScreenWidth  * 0.9);
-		var intFormHeight = Math.floor(intScreenHeight * 0.9);
-		var intFormLeft   = Math.floor((intScreenWidth  - intFormWidth)  / 2);
-		var intFormTop    = Math.floor((intScreenHeight - intFormHeight) / 2);
+		return { width: Math.floor(intScreenWidth * 0.9), height: Math.floor(intScreenHeight * 0.9) };
+	};
 
-		api.element('#' + m_strFormID).css(
-		{
-			'width':  intFormWidth  + 'px',
-			'height': intFormHeight + 'px',
-			'left':   intFormLeft   + 'px',
-			'top':    intFormTop    + 'px'
-		});
-
+	this.Form_onLoad = function()
+	{
 		api.setFormTitle(m_strFormID, m_blnIsNew ? 'New Form Layout' : 'Edit Form Layout: ' + m_strCode);
 
 		console.log('frmFormDesigner Form_onLoad isNew=' + m_blnIsNew + ' entity=' + m_strEntity + ' code=' + m_strCode);
 
 		// Designer fills the entire form body
-		api.element('#' + m_strFormID, '.ge-formbody').css({'display':'flex','flex-direction':'column'}).html(
+		api.element('#' + m_strFormID, '.ge-formbody').html(
+			'<div class="gs-form-root">' +
 			'<div class="gs-form-toolbar">' +
 			'<button type="button" class="gs-toolbar-btn" data-operation="CLOSE">Close</button>' +
 			'<button type="button" class="gs-toolbar-btn" data-operation="SAVE">Save</button>' +
 			'</div>' +
-			'<div id="' + m_strTargetID + '" class="gscd" style="flex:1;min-height:0;overflow:hidden;"></div>');
+			'<div id="' + m_strTargetID + '" class="gscd gs-form-content" style="overflow:hidden; position:relative;"></div>' +
+			'</div>');
 
 		api.element('#' + m_strFormID, '.gs-toolbar-btn').on('click', function()
 		{

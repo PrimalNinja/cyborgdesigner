@@ -124,6 +124,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	// State
 	var m_intOffset = 0;
 	var m_intLimit = 100;
+	var m_blnFitted = false;
+	var m_objResizeObserver = null;
 	var m_strSearch = '';
 	var m_arrOrder = m_objParameters.defaultorder || [];
 	var m_strSelectedID = null;
@@ -144,6 +146,15 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	
 	// Helper functions
 	
+	// a part's height as drawn (outer, with margins), or the usual size when it isn't on screen yet
+	function measuredHeight(objContainer_a, strSelector_a, intDefault_a)
+	{
+		var objPart = (objContainer_a && (objContainer_a.length > 0)) ? objContainer_a.find(strSelector_a).first() : null;
+		var intHeight = (objPart && (objPart.length > 0)) ? objPart.outerHeight(true) : 0;
+
+		return (intHeight > 0) ? intHeight : intDefault_a;
+	}
+
 	function calculatePageSize()
 	{
 		// Don't calculate for EXPAND
@@ -152,8 +163,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			return 9999; // Return large number for expand
 		}
 		
-		// Get container height
-		var intContainerHeight = api.element('#' + m_strFormID).height();
+		// Get container height: the list's own target area when it has one (it may be only part of the form),
+		// otherwise the whole form
+		var objContainer = (m_strTarget.length > 0) ? api.element('#' + m_strFormID, '.' + m_strTarget) : api.element('#' + m_strFormID);
+		var intContainerHeight = (objContainer.length > 0) ? objContainer.height() : api.element('#' + m_strFormID).height();
 		var intRows = 0;
 		var intColumns = 0;
 		var intItemHeight = 0;
@@ -162,17 +175,21 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		var intHeaderHeight = 0;
 		var intRowHeight = 0;
 		
+		// once the list is on screen, its toolbar, pagination, header and rows are measured as they really are (a narrow
+		// list's pagination wraps onto two lines, say); before then, the usual sizes
+		var intToolbarHeight = measuredHeight(objContainer, '.gscr-list-toolbar', 70);
+
 		if (intContainerHeight && intContainerHeight !== 0)
 		{
 			// Subtract toolbar (~70px) and pagination (~60px for PAGED, 0 for CONTINUOUS)
-			intPaginationHeight = m_strFlow === 'PAGED' ? 60 : 0;
-			intAvailableHeight = intContainerHeight - 70 - intPaginationHeight;
+			intPaginationHeight = m_strFlow === 'PAGED' ? measuredHeight(objContainer, '.gscr-list-pagination', 60) : 0;
+			intAvailableHeight = intContainerHeight - intToolbarHeight - intPaginationHeight;
 			
 			if (m_strType === 'GALLERY')
 			{
 				// Gallery: each item is thumb height + caption + gap
 				intItemHeight = m_objThumbSize.Y + 40; // thumb + caption + padding/gap
-				intColumns = Math.floor((api.element('#' + m_strFormID).width() - 40) / (m_objThumbSize.X + 10)) || 4;
+				intColumns = Math.floor((((objContainer.length > 0) ? objContainer.width() : api.element('#' + m_strFormID).width()) - 40) / (m_objThumbSize.X + 10)) || 4;
 				intRows = Math.floor(intAvailableHeight / intItemHeight) || 3;
 				
 				// For CONTINUOUS flow, add extra rows to guarantee overflow and trigger scrollbar
@@ -186,8 +203,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			else
 			{
 				// List: each row is approximately 40px (with header ~40px)
-				intRowHeight = 40;
-				intHeaderHeight = 40;
+				intRowHeight = measuredHeight(objContainer, 'tbody.gscr-list-body tr', 40);
+				intHeaderHeight = measuredHeight(objContainer, 'thead.gscr-list-header', 40);
 				intRows = Math.floor((intAvailableHeight - intHeaderHeight) / intRowHeight);
 				
 				// For CONTINUOUS flow, add extra rows to guarantee overflow and trigger scrollbar
@@ -268,6 +285,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return strResult;
 	}
 	
+	function isFunction(fn_a)
+	{
+		var getType = {};
+		return fn_a && getType.toString.call(fn_a) === '[object Function]';
+	}
+
 	function clearSelection()
 	{
 		m_strSelectedID = null;
@@ -334,7 +357,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		var cbExecuted = false;
 		
 		// Use callback if provided (for custom server communication)
-		if (m_cbLoadData && typeof m_cbLoadData === 'function')
+		if (isFunction(m_cbLoadData))
 		{
 			m_cbLoadData(objRequest, function(objResponse_a)
 			{
@@ -343,7 +366,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				{
 					processServerResponse(objResponse_a);
 					
-					if (cb_a && typeof cb_a === 'function')
+					if (isFunction(cb_a))
 					{
 						cb_a();
 					}
@@ -360,7 +383,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				{
 					processServerResponse(objResponse_a);
 					
-					if (cb_a && typeof cb_a === 'function')
+					if (isFunction(cb_a))
 					{
 						cb_a();
 					}
@@ -369,7 +392,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		}
 		
 		// No server communication method available
-		if (!cbExecuted && cb_a && typeof cb_a === 'function')
+		if (!cbExecuted && isFunction(cb_a))
 		{
 			cb_a();
 		}
@@ -687,7 +710,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		if (intRowIndex_a >= 0 && intRowIndex_a < m_arrData.length)
 		{
 			var strStatus = m_arrData[intRowIndex_a][0];
-			var objRow = api.element('#' + m_strFormID + ' .ge-list-row[data-row-index="' + intRowIndex_a + '"]');
+			var objRow = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + intRowIndex_a + '"]');
 			
 			// Remove all status classes
 			objRow.removeClass('gscr-row-new gscr-row-updated gscr-row-deleted');
@@ -733,7 +756,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			}
 			
 			// Update the cell value in the DOM
-			var objCell = api.element('#' + m_strFormID + ' .ge-list-row[data-row-index="' + m_intEditRow + '"] td[data-field-index="' + m_intEditCol + '"]');
+			var objCell = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + m_intEditRow + '"] td[data-field-index="' + m_intEditCol + '"]');
 			if (objCell.length > 0)
 			{
 				var objField = m_arrFields[m_intEditCol];
@@ -1044,8 +1067,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				createFloatingEditor();
 				
 				// Find the cell by field index (not TD index)
-				var strSelector = '#' + m_strFormID + ' .ge-list-row[data-row-index="' + intRow_a + '"] td[data-field-index="' + intCol_a + '"]';
-				var objCell = api.element(strSelector);
+				var objCell = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + intRow_a + '"] td[data-field-index="' + intCol_a + '"]');
 				
 				if (objCell.length > 0)
 				{
@@ -1420,7 +1442,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				strImageURL = arrRow[intImageFieldIndex] || '';
 			}
 			
-			if (m_cbGetDescription && typeof m_cbGetDescription === 'function')
+			if (isFunction(m_cbGetDescription))
 			{
 				strDescription = m_cbGetDescription(arrRow);
 			}
@@ -1638,7 +1660,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				
 				setSelection(strID);
 				
-				if (m_cbOnClick && typeof m_cbOnClick === 'function')
+				if (isFunction(m_cbOnClick))
 				{
 					m_cbOnClick(arrRow, strID);
 				}
@@ -1686,9 +1708,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 							setSelection(strID);
 							
 							// Focus container so Delete key works
-							api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').focus();
-							
-							if (m_cbOnClick && typeof m_cbOnClick === 'function')
+							api.element('#' + m_strFormID, '.gscr-list-container').focus();
+							api.element('#' + m_strFormID, '.gscr-gallery-container').focus();
+			
+							if (isFunction(m_cbOnClick))
 							{
 								m_cbOnClick(arrRow, strID);
 							}
@@ -1705,9 +1728,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 						setSelection(strID);
 						
 						// Focus container so Delete key works
-						api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').focus();
-						
-						if (m_cbOnClick && typeof m_cbOnClick === 'function')
+						api.element('#' + m_strFormID, '.gscr-list-container').focus();
+						api.element('#' + m_strFormID, '.gscr-gallery-container').focus();
+			
+						if (isFunction(m_cbOnClick))
 						{
 							m_cbOnClick(arrRow, strID);
 						}
@@ -1722,7 +1746,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			var intRowIndex = api.element(this).data('row-index');
 			var arrRow = m_arrData[intRowIndex];
 			
-			if (m_cbOnDblClick && typeof m_cbOnDblClick === 'function')
+			if (isFunction(m_cbOnDblClick))
 			{
 				m_cbOnDblClick(arrRow, strID);
 			}
@@ -1744,7 +1768,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			
 			setSelection(strID);
 			
-			if (m_cbOnClick && typeof m_cbOnClick === 'function')
+			if (isFunction(m_cbOnClick))
 			{
 				m_cbOnClick(arrRow, strID);
 			}
@@ -1756,7 +1780,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			var intRowIndex = api.element(this).data('row-index');
 			var arrRow = m_arrData[intRowIndex];
 			
-			if (m_cbOnDblClick && typeof m_cbOnDblClick === 'function')
+			if (isFunction(m_cbOnDblClick))
 			{
 				m_cbOnDblClick(arrRow, strID);
 			}
@@ -1782,7 +1806,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				}
 			}
 			
-			if (m_cbOnOperation && typeof m_cbOnOperation === 'function')
+			if (isFunction(m_cbOnOperation))
 			{
 				m_cbOnOperation(strOperation, arrRow, m_strSelectedID);
 			}
@@ -1875,7 +1899,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 											strImageURL = arrRow[intImageFieldIndex] || '';
 										}
 										
-										if (m_cbGetDescription && typeof m_cbGetDescription === 'function')
+										if (isFunction(m_cbGetDescription))
 										{
 											strDescription = m_cbGetDescription(arrRow);
 										}
@@ -1932,12 +1956,13 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		if (m_blnAllowEdit || m_blnAllowAddNew || m_blnAllowDelete)
 		{
 			// Make internal container tabbable so you can Tab into the grid
-			api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').attr('tabindex', '0');
+			api.element('#' + m_strFormID, '.gscr-list-container').attr('tabindex', '0');
+			api.element('#' + m_strFormID, '.gscr-gallery-container').attr('tabindex', '0');
 			
 			var m_blnClickInProgress = false;
 			
 			// When container gets focus, start editing first cell (but only for Tab navigation)
-			api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').on('focus', function(objEvent_a) 
+			function onContainerFocus(objEvent_a)
 			{
 				// Don't auto-edit if a click is in progress
 				if (!m_blnClickInProgress)
@@ -1957,7 +1982,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 						}
 					}
 				}
-			});
+			}
+			
+			api.element('#' + m_strFormID, '.gscr-list-container').on('focus', onContainerFocus);
+			api.element('#' + m_strFormID, '.gscr-gallery-container').on('focus', onContainerFocus);
 			
 			// Set flag on mousedown to prevent focus handler
 			api.element('#' + m_strFormID).on('mousedown', function(objEvent_a) 
@@ -2010,13 +2038,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		// Drag-drop files onto the list/gallery container
 		if (m_blnAllowDragDrop && m_cbOnDragDropItem)
 		{
-			var strContainerSelector = '#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container';
-			
 			api.element('#' + m_strFormID).on('dragover dragenter', function(objEvent_a)
 			{
 				objEvent_a.preventDefault();
 				objEvent_a.stopPropagation();
-				api.element(strContainerSelector).addClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-list-container').addClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-gallery-container').addClass('gscr-dragover');
 			});
 			
 			api.element('#' + m_strFormID).on('dragleave', function(objEvent_a)
@@ -2024,7 +2051,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				// Only remove highlight when leaving the list entirely
 				if (!api.element('#' + m_strFormID)[0].contains(objEvent_a.relatedTarget))
 				{
-					api.element(strContainerSelector).removeClass('gscr-dragover');
+					api.element('#' + m_strFormID, '.gscr-list-container').removeClass('gscr-dragover');
+					api.element('#' + m_strFormID, '.gscr-gallery-container').removeClass('gscr-dragover');
 				}
 			});
 			
@@ -2032,11 +2060,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			{
 				objEvent_a.preventDefault();
 				objEvent_a.stopPropagation();
-				api.element(strContainerSelector).removeClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-list-container').removeClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-gallery-container').removeClass('gscr-dragover');
 				
 				var objFiles = objEvent_a.originalEvent.dataTransfer.files;
 				
-				if (objFiles && objFiles.length > 0 && typeof m_cbOnDragDropItem === 'function')
+				if (objFiles && objFiles.length > 0 && isFunction(m_cbOnDragDropItem))
 				{
 					m_cbOnDragDropItem(objFiles);
 				}
@@ -2046,6 +2075,35 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	
 	// Public methods
 	
+	// once drawn, fit the pages to what's really there (the first page was sized before anything was on screen), and
+	// keep fitting them whenever the list's space changes size (its window resized, maximised...)
+	function fitAfterFirstRender()
+	{
+		var objContainer = null;
+
+		if (!m_blnFitted)
+		{
+			m_blnFitted = true;
+			m_objThis.resize();
+			objContainer = (m_strTarget.length > 0) ? api.element('#' + m_strFormID, '.' + m_strTarget) : api.element('#' + m_strFormID);
+			if ((typeof window.ResizeObserver === 'function') && (objContainer.length > 0))
+			{
+				m_objResizeObserver = new window.ResizeObserver(function()
+				{
+					if (!document.body.contains(objContainer[0]))
+					{
+						m_objResizeObserver.disconnect();
+					}
+					else
+					{
+						m_objThis.resize();
+					}
+				});
+				m_objResizeObserver.observe(objContainer[0]);
+			}
+		}
+	}
+
 	this.render = function(blnRefocusSearch_a)
 	{
 		var strHTML = '';
@@ -2075,6 +2133,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		{
 			bindEvents();
 			updateOperationButtons();
+			fitAfterFirstRender();
 			
 			// Refocus search box if requested
 			if (blnRefocusSearch_a) 
@@ -2093,6 +2152,29 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return strHTML;
 	};
 	
+	// the list's space has changed size (its window resized): work out the page size again and, if it changed,
+	// show the page that holds the first row now on screen
+	this.resize = function()
+	{
+		var intNewLimit = calculatePageSize();
+
+		if ((intNewLimit > 0) && (intNewLimit !== m_intLimit))
+		{
+			m_intOffset = Math.floor(m_intOffset / intNewLimit) * intNewLimit;
+			m_intLimit = intNewLimit;
+			loadData(function()
+			{
+				m_objThis.render();
+				updateOperationButtons();
+			});
+		}
+	};
+
+	this.getPageSize = function()
+	{
+		return m_intLimit;
+	};
+
 	this.refresh = function(blnRefocusSearch_a)
 	{
 		loadData(function()
@@ -2213,8 +2295,9 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		// This ensures CONTINUOUS mode gets enough items to overflow
 		var intCalculatedLimit = calculatePageSize();
 		
-		// If calculated limit is larger than what we have, load more data
-		if (intCalculatedLimit > m_arrData.length && m_cbLoadData)
+		// If calculated limit differs from what we were given (more rows wanted, or more given than fit a page),
+		// load the page that fits
+		if ((intCalculatedLimit !== m_arrData.length) && m_cbLoadData)
 		{
 			m_intLimit = intCalculatedLimit;
 			loadData(function()

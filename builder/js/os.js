@@ -1,10 +1,14 @@
 // js/os.js
-// CyborgDesktop OS layer
-// (c) 2025 Cyborg Unicorn Pty Ltd.
+// Cyborg App Builder host (PHP): the window manager the designer's forms run in, and their loadFile / saveFile /
+// listFiles / deleteFile calls sent to ws/server.php, which keeps every document as ws/<type>/<code>.json.
+// The forms are the same files as CyborgShell's Application Builder; this host gives them the same api surface
+// (element, isFunction, print, openForm, closeForm, setFormTitle, the file calls, dialogs, notify, projectChanged).
+// (c) 2025-2026 Cyborg Unicorn Pty Ltd.
 
-function os()
+function os(objOptions_a)
 {
 	var m_objThis = this;
+	var m_objOptions = objOptions_a || {};
 	var m_arrCB = [];
 	var m_arrFormStack = [];
 	var m_arrRegisteredForms = [];
@@ -112,7 +116,7 @@ function os()
 			objContainer.appendChild(objForm);
 
 			makeDraggable(objForm, objTitleBar, strFormGUID_a);
-			makeResizable(objForm);
+			makeResizable(objForm, strFormGUID_a);
 
 			objTitleBar.style.cursor = 'default';
 
@@ -135,7 +139,7 @@ function os()
 		}
 	}
 
-	function makeResizable(objForm_a)
+	function makeResizable(objForm_a, strFormGUID_a)
 	{
 		if (objForm_a.className.indexOf('gs-resizable') >= 0)
 		{
@@ -172,6 +176,13 @@ function os()
 					if (intNewH > 200)
 					{
 						m_objThis.element(objForm_a).css('height', intNewH + 'px');
+					}
+
+					var objReg = getRegisteredFormByGUID(strFormGUID_a);
+
+					if (objReg && m_objThis.isFunction(objReg.formInstance.Form_onResize))
+					{
+						objReg.formInstance.Form_onResize(parseInt(objForm_a.offsetWidth, 10) || 0, parseInt(objForm_a.offsetHeight, 10) || 0);
 					}
 				});
 
@@ -223,6 +234,35 @@ function os()
 			m_intZOrder++;
 			objForm_a.style.zIndex = m_intZOrder;
 			m_strFocusedGUID = strFormGUID_a;
+		});
+	}
+
+	// a form says how big it wants to be (Form_getWindowSize); the window is sized to that and centred
+	function sizeAndCentreForm(strFormGUID_a, objFormInstance_a)
+	{
+		var intScreenWidth = m_objThis.element(window).width();
+		var intScreenHeight = m_objThis.element(window).height();
+		var objSize = null;
+		var intWidth = Math.floor(intScreenWidth * 0.7);
+		var intHeight = Math.floor(intScreenHeight * 0.7);
+
+		if (m_objThis.isFunction(objFormInstance_a.Form_getWindowSize))
+		{
+			objSize = objFormInstance_a.Form_getWindowSize();
+		}
+
+		if (objSize && objSize.width && objSize.height)
+		{
+			intWidth = Math.min(Math.round(objSize.width), intScreenWidth);
+			intHeight = Math.min(Math.round(objSize.height), intScreenHeight);
+		}
+
+		m_objThis.element('#' + strFormGUID_a).css(
+		{
+			'width': intWidth + 'px',
+			'height': intHeight + 'px',
+			'left': Math.floor((intScreenWidth - intWidth) / 2) + 'px',
+			'top': Math.floor((intScreenHeight - intHeight) / 2) + 'px'
 		});
 	}
 
@@ -325,6 +365,8 @@ function os()
 			registerForm(strFormName_a, strFormGUID, objFormInstance);
 			m_arrFormStack.push(strFormGUID);
 
+			sizeAndCentreForm(strFormGUID, objFormInstance);
+
 			if (m_objThis.isFunction(objFormInstance.Form_onLoad))
 			{
 				objFormInstance.Form_onLoad();
@@ -390,6 +432,88 @@ function os()
 	this.setFormTitle = function(strFormGUID_a, strTitle_a)
 	{
 		$('#' + strFormGUID_a + ' .ge-form-title').text(strTitle_a);
+	};
+
+	// ============================================================
+	// PROJECT STORE
+	// ============================================================
+
+	this.host = 'standalone';
+
+	// notifications between forms: a saved or deleted record tells every lister of that entity to refresh
+	var m_arrNotifyCB = [];
+
+	this.onNotify = function(cb_a)
+	{
+		if (m_objThis.isFunction(cb_a))
+		{
+			m_arrNotifyCB.push(cb_a);
+		}
+
+		return cb_a;
+	};
+
+	this.offNotify = function(cb_a)
+	{
+		var intI = 0;
+
+		for (intI = m_arrNotifyCB.length - 1; intI >= 0; intI--)
+		{
+			if (m_arrNotifyCB[intI] === cb_a)
+			{
+				m_arrNotifyCB.splice(intI, 1);
+			}
+		}
+	};
+
+	this.notify = function(strEvent_a, objData_a)
+	{
+		var intI = 0;
+		var arrCopy = m_arrNotifyCB.slice(0);
+
+		for (intI = 0; intI < arrCopy.length; intI++)
+		{
+			arrCopy[intI](strEvent_a, objData_a || {});
+		}
+	};
+
+	// in-page dialogs (the browser's own are blocked in some hosts)
+	var m_objDialogs = new dialogs(function(strScope_a, strElement_a) { return m_objThis.element(strScope_a, strElement_a); });
+
+	this.dialogAlert = function(strMessage_a, cb_a)
+	{
+		m_objDialogs.alert(strMessage_a, cb_a);
+	};
+
+	this.dialogConfirm = function(strMessage_a, cb_a)
+	{
+		m_objDialogs.confirm(strMessage_a, cb_a);
+	};
+
+	this.dialogPrompt = function(strMessage_a, strDefault_a, cb_a)
+	{
+		m_objDialogs.prompt(strMessage_a, strDefault_a, cb_a);
+	};
+
+	var m_arrProjectChangedCB = [];
+
+	// the host (startup) registers what to redraw when another project is loaded; forms call projectChanged()
+	this.onProjectChanged = function(cb_a)
+	{
+		if (m_objThis.isFunction(cb_a))
+		{
+			m_arrProjectChangedCB.push(cb_a);
+		}
+	};
+
+	this.projectChanged = function()
+	{
+		var intI = 0;
+
+		for (intI = 0; intI < m_arrProjectChangedCB.length; intI++)
+		{
+			m_arrProjectChangedCB[intI]();
+		}
 	};
 
 	// ============================================================

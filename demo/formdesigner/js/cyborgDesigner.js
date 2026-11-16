@@ -1,5 +1,5 @@
-// CyborgDesigner v20260512
-// (c) 2026 Cyborg Unicorn Pty Ltd.
+// CyborgDesigner v20251009
+// (c) 2025 Cyborg Unicorn Pty Ltd.
 // This software is released under MIT License.
 
 // JQuery Usage is minimal and for most part easily mocked by cbElement if you don't want JQuery:

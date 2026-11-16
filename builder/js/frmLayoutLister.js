@@ -150,8 +150,8 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 		var strTargetClass = getTargetClass();
 		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
 
-		var strHTML = '<div style="width:100%; height:100%; display:flex; flex-direction:column;">';
-		strHTML    += '<div class="' + strTargetClass + '" style="flex:1; min-height:0;"></div>';
+		var strHTML = '<div class="gs-form-root">';
+		strHTML    += '<div class="' + strTargetClass + ' gs-form-content" style="overflow:hidden;"></div>';
 		strHTML    += '</div>';
 
 		objBody.html(strHTML);
@@ -248,20 +248,43 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 			}
 			else if (objOperation.command === 'DELETE')
 			{
-				if (confirm('Are you sure you want to delete ' + strCode + '?'))
+				api.dialogConfirm('Are you sure you want to delete ' + strCode + '?', function(blnYes_a)
 				{
-					api.deleteFile(m_strSubType, strCode, function(objResponse_a)
+					if (blnYes_a)
 					{
-						if (objResponse_a.error && objResponse_a.error.length > 0)
+						api.deleteFile(m_strSubType, strCode, function(objResponse_a)
 						{
-							alert('Delete failed: ' + objResponse_a.error);
-						}
-						else if (m_objLister)
-						{
-							m_objLister.refresh();
-						}
-					});
-				}
+							if (objResponse_a.error && objResponse_a.error.length > 0)
+							{
+								api.dialogAlert('Delete failed: ' + objResponse_a.error);
+							}
+							else if (m_objLister)
+							{
+								m_objLister.refresh();
+							}
+
+							// a deleted menu or layout may be drawn somewhere: redraw
+							if (api.isFunction(api.projectChanged))
+							{
+								api.projectChanged();
+							}
+						});
+					}
+				});
+			}
+			else if (objOperation.command === 'CODE')
+			{
+				// the layout's code-behind: code/<LAYOUT>--FORM, shown as <layout>.js; merged into frmEntity when it opens
+				api.openForm('frmTextEditor',
+				{
+					entity:    strCode,
+					hookpoint: 'FORM',
+					language:  'javascript',
+					mode:      'edit',
+					title:     strCode.toLowerCase() + '.js',
+					template:  codeBehindTemplate(strCode)
+				},
+				null);
 			}
 			else if (objOperation.command === 'ADD' || objOperation.command === 'EDIT' || objOperation.command === 'VIEW')
 			{
@@ -270,7 +293,7 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 				api.openForm(strDesigner,
 				{
 					subtype: m_strSubType,
-					code:    strCode,
+					code:    (objOperation.command === 'ADD') ? '' : strCode,
 					mode:    objOperation.command.toLowerCase(),
 					onSave: function()
 					{
@@ -287,6 +310,57 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 				api.print('frmLayoutLister: unknown command: ' + objOperation.command);
 			}
 		}
+	}
+
+	// what a new code-behind file starts as: the hooks, documented, all empty
+	function codeBehindTemplate(strCode_a)
+	{
+		var arrLines = [
+			'// ' + strCode_a.toLowerCase() + '.js - code behind the ' + strCode_a + ' form.',
+			'// Runs when the form opens, before it renders. `this` is this code\'s own object, `api` (os) is the host,',
+			'// `form` is the form: form.getValue(\'FIELD\') / form.getValue(\'CONTAINER\', \'FIELD\'), form.setValue(\'FIELD\', value),',
+			'// form.field(\'FIELD\') (its input, jQuery), form.element(selector), form.getSections(), form.setTitle(t),',
+			'// form.save(), form.close(), form.alert(msg, cb), form.confirm(msg, cb), form.mode (add|edit|view), form.code.',
+			'// Control events are bound by name, scoped to this form: a method <FIELD>_on<Event> (FORMDATA) or',
+			'// <CONTAINER>__<FIELD>_on<Event> is bound to that control, called (objThis_a, objElement_a, objEvent_a) - the',
+			'// element that raised it, the bound element(s), the event. Only the events you write are bound.',
+			'// Define any of the hooks below; a this.Form_xxx function replaces the form\'s own.',
+			'',
+			'var os = api;',
+			'var m_strFormID = form.formID;',
+			'',
+			'// this.DESCRIPTION_onChange = function(objThis_a, objElement_a, objEvent_a)',
+			'// {',
+			'// \tform.setValue(\'NOTES\', os.element(objThis_a).val());',
+			'// };',
+			'',
+			'this.onLoad = function(form)',
+			'{',
+			'};',
+			'',
+			'this.onFieldChange = function(form, strContainer, strField, varValue)',
+			'{',
+			'};',
+			'',
+			'// return false to stop the save (say why with form.alert)',
+			'this.onBeforeSave = function(form, arrSections)',
+			'{',
+			'\treturn true;',
+			'};',
+			'',
+			'this.onAfterSave = function(form, objRecord)',
+			'{',
+			'};',
+			'',
+			'// return true when the operation (a toolbar button) is handled here',
+			'this.onOperation = function(form, strOperation)',
+			'{',
+			'\treturn false;',
+			'};',
+			''
+		];
+
+		return arrLines.join('\n');
 	}
 
 	function fetchConfig(cb_a)
@@ -403,24 +477,17 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 		}
 	};
 
-	this.Form_onLoad = function()
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
 	{
-		var intScreenWidth  = api.element(window).width();
+		var intScreenWidth = api.element(window).width();
 		var intScreenHeight = api.element(window).height();
 
-		var intFormWidth  = Math.floor(intScreenWidth  * 0.7);
-		var intFormHeight = Math.floor(intScreenHeight * 0.7);
-		var intFormLeft   = Math.floor((intScreenWidth  - intFormWidth)  / 2);
-		var intFormTop    = Math.floor((intScreenHeight - intFormHeight) / 2);
+		return { width: Math.floor(intScreenWidth * 0.7), height: Math.floor(intScreenHeight * 0.7) };
+	};
 
-		api.element('#' + m_strFormID).css(
-		{
-			'width':  intFormWidth  + 'px',
-			'height': intFormHeight + 'px',
-			'left':   intFormLeft   + 'px',
-			'top':    intFormTop    + 'px'
-		});
-
+	this.Form_onLoad = function()
+	{
 		api.setFormTitle(m_strFormID, m_objConfig ? (m_objConfig.title || m_strSubType) : m_strSubType);
 
 		fetchConfig(function()

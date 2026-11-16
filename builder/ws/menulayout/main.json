@@ -1,0 +1,141 @@
+{
+  "code": "MAIN",
+  "sections": [
+    {
+      "id": "section-3283061a-9e51-429a-8945-ccde68797a81",
+      "caption": "Menu Header",
+      "visible": false,
+      "containers": [
+        {
+          "id": "container-93614c83-9683-488b-8638-6dd04126744e",
+          "type": "verticalcontainer",
+          "name": "MENUHEADER",
+          "label": "Menu Header",
+          "caption": "Menu Header",
+          "children": [
+            {
+              "id": "field-fcf593f1-7bb8-44b8-aaeb-0b6b8a62f169",
+              "type": "textbox",
+              "caption": "Code",
+              "label": "Code",
+              "name": "CODE",
+              "value": "MAIN",
+              "required": true,
+              "container": false,
+              "metadata": ""
+            },
+            {
+              "id": "field-16454100-13b2-4c32-b91a-4daa7527a9f0",
+              "type": "textbox",
+              "caption": "Description",
+              "label": "Description",
+              "name": "DESCRIPTION",
+              "value": "Main",
+              "container": false,
+              "metadata": ""
+            },
+            {
+              "id": "field-27117ac4-64ba-472e-bc44-d8fe8fb5a41e",
+              "type": "checkbox",
+              "caption": "Is Enabled?",
+              "label": "Is Enabled?",
+              "name": "ISENABLED",
+              "value": true,
+              "container": false,
+              "metadata": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-2fdc528a-ab74-4362-a288-06fe77e39729",
+      "caption": "Menu",
+      "visible": true,
+      "containers": [
+        {
+          "id": "container-c175e523-4a19-4f05-8610-a6a7f588cd21",
+          "type": "verticalcontainer",
+          "name": "MENUITEMS",
+          "label": "Top level",
+          "caption": "Top level",
+          "children": [
+            {
+              "id": "field-82e5ae3c-725a-4455-8f94-754c2d818b87",
+              "type": "menuitem",
+              "caption": "User Settings",
+              "name": "USERSETTINGS",
+              "action": "OPENENTITYFORM",
+              "actiondata": "{\n    entity: 'USERSETTINGS',\n    code: 'USERSETTINGS',\n    mode: 'EDIT'\n}",
+              "permissions": "",
+              "icon": "",
+              "tip": "Edit the user settings",
+              "isenabled": true,
+              "container": false,
+              "metadata": ""
+            },
+            {
+              "id": "field-e364e94e-caa0-4905-a6fe-ba2e69d13d0f",
+              "type": "menuitem",
+              "caption": "Tests",
+              "name": "TESTS",
+              "action": "SUBMENU",
+              "actiondata": "{\n\tsubmenu: 'TESTS'\n}",
+              "permissions": "",
+              "icon": "",
+              "tip": "Test listers",
+              "isenabled": true,
+              "container": false,
+              "metadata": ""
+            }
+          ],
+          "locked": true
+        },
+        {
+          "id": "container-06f0f8b8-b3a2-4790-85af-6d23099b765e",
+          "type": "verticalcontainer",
+          "name": "TESTS",
+          "label": "Tests",
+          "caption": "Tests",
+          "children": [
+            {
+              "id": "field-c9303d02-155e-4438-a37a-38b4307e4709",
+              "type": "menuitem",
+              "caption": "Test 1",
+              "name": "TEST1",
+              "action": "ENTITYLISTER",
+              "actiondata": "{\n\ttype: 'ENTITYLISTER',\n\tentity: 'ENTITY'\n}",
+              "permissions": "",
+              "icon": "",
+              "tip": "",
+              "isenabled": true,
+              "container": false,
+              "metadata": ""
+            },
+            {
+              "id": "field-afe87c66-96e3-48ce-85a5-828b0f74ce84",
+              "type": "separator",
+              "name": "SEP1",
+              "caption": "Separator",
+              "container": false
+            },
+            {
+              "id": "field-5c943671-b6dd-4c57-b8be-271538a2f8cd",
+              "type": "menuitem",
+              "caption": "Test 2",
+              "name": "TEST2",
+              "action": "ENTITYLISTER",
+              "actiondata": "{\n\ttype: 'ENTITYLISTER',\n\tentity: 'ENTITY'\n}",
+              "permissions": "",
+              "icon": "",
+              "tip": "",
+              "isenabled": true,
+              "container": false,
+              "metadata": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

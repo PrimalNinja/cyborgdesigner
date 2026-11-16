@@ -1,6 +1,6 @@
 {
     "code": "MENUITEM",
-    "title": "Entity Operations",
+    "title": "Menu Items",
 	"rowid": "FORMDATA.CODE",
     "fields": [
         {

@@ -1,0 +1,290 @@
+{
+  "code": "VIEW",
+  "sections": [
+    {
+      "id": "section-7ca31837-9e5c-4d19-8ff5-8bc2bca6e8e3",
+      "caption": "Form Header",
+      "visible": false,
+      "containers": [
+        {
+          "id": "container-77436629-e948-4000-b3e4-0ca91294b0e6",
+          "type": "verticalcontainer",
+          "name": "FORMHEADER",
+          "label": "Form Header",
+          "caption": "Form Header",
+          "children": [
+            {
+              "id": "field-49d57078-7ebd-46df-8e24-cca6756d2abe",
+              "type": "textbox",
+              "caption": "Entity Name",
+              "label": "Entity Name",
+              "name": "ENTITYNAME",
+              "value": "ENTITYOPERATION",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-477c3e82-87ce-4d98-8c02-109e8a6ab61e",
+              "type": "number",
+              "caption": "Form Version",
+              "label": "Form Version",
+              "name": "FORMVERSION",
+              "value": "15",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-fdf1788d-55ef-4692-9ae0-d0d5c7a39e7a",
+              "type": "textbox",
+              "caption": "Code",
+              "label": "Code",
+              "name": "CODE",
+              "value": "ENTITYOPERATION",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-2f5ec63d-331c-49b3-ae64-bace2db87f6e",
+              "type": "textbox",
+              "caption": "Description",
+              "label": "Description",
+              "name": "DESCRIPTION",
+              "value": "Entity Operation",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-21e139a6-c636-4720-a98e-f4e85f048fee",
+              "type": "checkbox",
+              "caption": "Is Enabled?",
+              "label": "Is Enabled?",
+              "name": "ISENABLED",
+              "value": true,
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "classes": "",
+          "tooltip": "",
+          "metadata": ""
+        }
+      ]
+    },
+    {
+      "id": "section-67ed54e4-8d08-4fab-abc6-688a92f9fbb1",
+      "caption": "Data Header",
+      "visible": false,
+      "containers": [
+        {
+          "id": "container-b1df35f6-71c0-408c-ad5a-6b7a21c9505b",
+          "type": "verticalcontainer",
+          "name": "DATAHEADER",
+          "label": "Data Header",
+          "caption": "Data Header",
+          "children": [
+            {
+              "id": "field-0b54e5d4-9a64-4d9b-b7e3-18ac22b29599",
+              "type": "number",
+              "caption": "Data Version",
+              "label": "Data Version",
+              "name": "DATAVERSION",
+              "value": "5",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "classes": "",
+          "tooltip": "",
+          "metadata": ""
+        }
+      ]
+    },
+    {
+      "id": "section-6ca3df5b-d4da-4cf4-8561-9f51e9c84475",
+      "caption": "Form Data",
+      "visible": true,
+      "containers": [
+        {
+          "id": "container-7394909a-c41e-46ac-9ef4-3e36eb8af539",
+          "type": "verticalcontainer",
+          "name": "FORMDATA",
+          "label": "Form Data",
+          "caption": "Form Data",
+          "children": [
+            {
+              "id": "field-365bd683-f516-4bc0-950e-987642f6ef98",
+              "type": "textbox",
+              "caption": "Code",
+              "label": "Code",
+              "name": "CODE",
+              "value": "VIEW",
+              "required": true,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-30a54e5b-11a3-4414-91b0-0b8219b74d07",
+              "type": "textbox",
+              "caption": "Caption",
+              "label": "Caption",
+              "name": "CAPTION",
+              "value": "View",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-cb778fe1-9fd2-40e5-aa47-d76eb52ac890",
+              "type": "textbox",
+              "caption": "Description",
+              "label": "Description",
+              "name": "DESCRIPTION",
+              "value": "View",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-9a10bcac-559a-463a-a2a2-90731f67299e",
+              "type": "number",
+              "caption": "Order",
+              "label": "Order",
+              "name": "ORDER",
+              "value": "13",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-77737a99-2398-43d3-9d86-437923a81abe",
+              "type": "checkbox",
+              "caption": "Requires Selection",
+              "label": "Requires Selection",
+              "name": "REQUIRESSELECTION",
+              "value": true,
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-eaa14cfd-771f-4741-b086-f4ca0086c380",
+              "type": "textbox",
+              "caption": "Command",
+              "label": "Command",
+              "name": "COMMAND",
+              "value": "VIEW",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-376edde7-4ef0-4f27-b5cb-6438f6b94d54",
+              "type": "multilinetextbox",
+              "caption": "Parameters",
+              "label": "Parameters",
+              "name": "PARAMETERS",
+              "value": "",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-d86ca4e4-ff9b-4df1-938b-5871711a1f69",
+              "type": "checkbox",
+              "caption": "Is Enabled?",
+              "label": "Is Enabled?",
+              "name": "ISENABLED",
+              "value": true,
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            },
+            {
+              "id": "field-b1c7f989-9308-4eb7-9c36-5907df827ce2",
+              "type": "multilinetextbox",
+              "caption": "Notes",
+              "label": "Notes",
+              "name": "NOTES",
+              "value": "",
+              "required": false,
+              "container": false,
+              "classes": "",
+              "readonly": false,
+              "tooltip": "",
+              "metadata": "",
+              "visible": true
+            }
+          ],
+          "visible": true,
+          "classes": "",
+          "tooltip": "",
+          "metadata": ""
+        }
+      ]
+    }
+  ]
+}

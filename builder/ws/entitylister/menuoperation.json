@@ -1,0 +1,63 @@
+{
+  "code": "MENUOPERATION",
+  "title": "Menu Operations",
+  "rowid": "FORMDATA.CODE",
+  "fields": [
+    {
+      "code": "FORMDATA.CODE",
+      "caption": "Code",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.CAPTION",
+      "caption": "Caption",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.MENU",
+      "caption": "Menu",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.SUBMENU",
+      "caption": "In",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.ORDER",
+      "caption": "Order",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.ACTION",
+      "caption": "Action",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.PERMISSIONS",
+      "caption": "Permissions",
+      "type": "STRING",
+      "visible": true,
+      "sortable": true
+    },
+    {
+      "code": "FORMDATA.ISENABLED",
+      "caption": "Enabled",
+      "type": "BOOLEAN",
+      "visible": true,
+      "sortable": true
+    }
+  ]
+}

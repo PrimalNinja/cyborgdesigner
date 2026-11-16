@@ -153,8 +153,8 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		var strTargetClass = getTargetClass();
 		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
 
-		var strHTML = '<div style="width:100%; height:100%; display:flex; flex-direction:column;">';
-		strHTML    += '<div class="' + strTargetClass + '" style="flex:1; min-height:0;"></div>';
+		var strHTML = '<div class="gs-form-root">';
+		strHTML    += '<div class="' + strTargetClass + ' gs-form-content" style="overflow:hidden;"></div>';
 		strHTML    += '</div>';
 
 		objBody.html(strHTML);
@@ -254,20 +254,31 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 			{
 				strFullCode = (m_objParameters.prefix || '').length > 0 ? m_objParameters.prefix + '--' + strCode : strCode;
 
-				if (confirm('Are you sure you want to delete ' + strFullCode.replace('--', ' \\ ') + '?'))
+				api.dialogConfirm('Are you sure you want to delete ' + strFullCode.replace('--', ' \\ ') + '?', function(blnYes_a)
 				{
-					api.deleteFile(m_strEntity, strFullCode, function(objResponse_a)
+					if (blnYes_a)
 					{
-						if (objResponse_a.error && objResponse_a.error.length > 0)
+						api.deleteFile(m_strEntity, strFullCode, function(objResponse_a)
 						{
-							alert('Delete failed: ' + objResponse_a.error);
-						}
-						else if (m_objLister)
-						{
-							m_objLister.refresh();
-						}
-					});
-				}
+							if (objResponse_a.error && objResponse_a.error.length > 0)
+							{
+								api.dialogAlert('Delete failed: ' + objResponse_a.error);
+							}
+							else
+							{
+								if (m_objLister)
+								{
+									m_objLister.refresh();
+								}
+
+								if (api.isFunction(api.notify))
+								{
+									api.notify('entitychanged', { entity: m_strEntity, code: strFullCode });
+								}
+							}
+						});
+					}
+				});
 			}
 			else if (objOperation.command === 'ADD' || objOperation.command === 'EDIT' || objOperation.command === 'VIEW')
 			{
@@ -289,6 +300,24 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 				},
 				null);
 			}
+			else if (objOperation.command === 'EDITCODE')
+			{
+				api.openForm('frmTextEditor',
+				{
+					entity:    m_strEntity,
+					hookpoint: objOperation.parameters.hookpoint || 'CUSTOM',
+					language:  objOperation.parameters.language  || 'javascript',
+					mode:      'edit',
+					onSave: function()
+					{
+						if (m_objLister)
+						{
+							m_objLister.refresh();
+						}
+					}
+				},
+				null);
+			}			
 			else
 			{
 				api.print('frmEntityLister: unknown command: ' + objOperation.command);
@@ -315,10 +344,26 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 				m_objConfig = objResponse_a.data || { fields: [], operations: [] };
 				m_objConfig.operations = [];
 
-				api.listFiles('entityoperation', m_strEntity, function(objListResponse_a)
+				// the entity's own operations, or the DEFAULT-ENTITYOPERATION set when it has none of its own
+				api.listFiles('entityoperation', m_strEntity, function(objOwnResponse_a)
 				{
-					var arrItems = objListResponse_a.data || [];
+					var arrOwn = objOwnResponse_a.data || [];
 
+					if (arrOwn.length > 0)
+					{
+						applyOperations(arrOwn);
+					}
+					else
+					{
+						api.listFiles('entityoperation', 'DEFAULT-ENTITYOPERATION', function(objDefaultResponse_a)
+						{
+							applyOperations(objDefaultResponse_a.data || []);
+						});
+					}
+				});
+
+				function applyOperations(arrItems)
+				{
 					for (var intI = 0; intI < arrItems.length; intI++)
 					{
 						var arrSections      = arrItems[intI].sections || [];
@@ -362,7 +407,7 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 					{
 						cb_a();
 					}
-				});
+				}
 			}
 		});
 	}
@@ -388,6 +433,12 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 
 	this.Form_onBeforeClose = function()
 	{
+		if ((m_cbNotify !== null) && api.isFunction(api.offNotify))
+		{
+			api.offNotify(m_cbNotify);
+			m_cbNotify = null;
+		}
+
 	};
 
 	this.Form_onBroadcast = function(strQueue_a, strMessage_a, objMessageData_a)
@@ -410,25 +461,32 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		}
 	};
 
-	this.Form_onLoad = function()
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
 	{
-		var intScreenWidth  = api.element(window).width();
+		var intScreenWidth = api.element(window).width();
 		var intScreenHeight = api.element(window).height();
 
-		var intFormWidth  = Math.floor(intScreenWidth  * 0.7);
-		var intFormHeight = Math.floor(intScreenHeight * 0.7);
-		var intFormLeft   = Math.floor((intScreenWidth  - intFormWidth)  / 2);
-		var intFormTop    = Math.floor((intScreenHeight - intFormHeight) / 2);
+		return { width: Math.floor(intScreenWidth * 0.7), height: Math.floor(intScreenHeight * 0.7) };
+	};
 
-		api.element('#' + m_strFormID).css(
-		{
-			'width':  intFormWidth  + 'px',
-			'height': intFormHeight + 'px',
-			'left':   intFormLeft   + 'px',
-			'top':    intFormTop    + 'px'
-		});
+	// a record of this entity saved or deleted anywhere: refresh
+	var m_cbNotify = null;
 
+	this.Form_onLoad = function()
+	{
 		api.setFormTitle(m_strFormID, m_objConfig ? (m_objConfig.title || m_strEntity) : m_strEntity);
+
+		if (api.isFunction(api.onNotify))
+		{
+			m_cbNotify = api.onNotify(function(strEvent_a, objData_a)
+			{
+				if ((strEvent_a === 'entitychanged') && objData_a && (String(objData_a.entity || '').toUpperCase() === m_strEntity.toUpperCase()) && m_objLister)
+				{
+					m_objLister.refresh();
+				}
+			});
+		}
 
 		fetchConfig(function()
 		{

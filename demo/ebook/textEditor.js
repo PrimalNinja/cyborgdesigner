@@ -266,10 +266,9 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         {
             var intLength = m_strCurrentValue.length;
             var intLines = m_strCurrentValue.split(/\r?\n/).length;
-            var strContainerSelector = '#' + m_strFormID;
 
-            api.element(strContainerSelector + ' .ge-texteditor-status span:first-child').text('\uD83D\uDCDD Characters: ' + intLength);
-            api.element(strContainerSelector + ' .ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
+            api.element('#' + m_strFormID, '.ge-texteditor-status span:first-child').text('\uD83D\uDCDD Characters: ' + intLength);
+            api.element('#' + m_strFormID, '.ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
         }
     }
 
@@ -277,8 +276,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
     {
         if (m_blnShowLineNumbers && m_strMode === 'CODE')
         {
-            var strContainerSelector = '#' + m_strFormID;
-            var objCodeEditor = api.element(strContainerSelector + ' .ge-texteditor-code');
+            var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
             var strContent = objCodeEditor.val();
             var arrLines = strContent.split(/\r?\n/);
             var intLineCount = arrLines.length;
@@ -289,7 +287,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
                 strLineNumbers += '<div style="padding-right: 8px;">' + intI + '</div>';
             }
 
-            api.element(strContainerSelector + ' .ge-texteditor-code-gutter').html(strLineNumbers);
+            api.element('#' + m_strFormID, '.ge-texteditor-code-gutter').html(strLineNumbers);
         }
     }
 
@@ -379,8 +377,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     function showTemporaryStatus(strMessage_a)
     {
-        var strContainerSelector = '#' + m_strFormID;
-        var objStatus = api.element(strContainerSelector + ' .ge-texteditor-status');
+        var objStatus = api.element('#' + m_strFormID, '.ge-texteditor-status');
         if (objStatus.length && m_blnShowStatus)
         {
             var strOriginalHTML = objStatus.html();
@@ -398,26 +395,24 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     function bindEvents()
     {
-        var strContainerSelector = '#' + m_strFormID;
-
         // Unbind existing events
-        api.element(strContainerSelector + ' .ge-texteditor-textarea').off('input change keyup');
-        api.element(strContainerSelector + ' .ge-texteditor-input').off('input change keyup');
-        api.element(strContainerSelector + ' .ge-texteditor-rich').off('blur keyup input');
-        api.element(strContainerSelector + ' .ge-texteditor-code').off('input change keyup scroll');
-        api.element(strContainerSelector + ' .ge-texteditor-format-bold').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-format-italic').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-save').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-load').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-save-callback').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-code-language').off('change');
-        api.element(strContainerSelector + ' .ge-texteditor-format-code').off('click');
-        api.element(strContainerSelector + ' .ge-texteditor-operation').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-textarea').off('input change keyup');
+        api.element('#' + m_strFormID, '.ge-texteditor-input').off('input change keyup');
+        api.element('#' + m_strFormID, '.ge-texteditor-rich').off('blur keyup input');
+        api.element('#' + m_strFormID, '.ge-texteditor-code').off('input change keyup scroll');
+        api.element('#' + m_strFormID, '.ge-texteditor-format-bold').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-format-italic').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-save').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-load').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-save-callback').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-code-language').off('change');
+        api.element('#' + m_strFormID, '.ge-texteditor-format-code').off('click');
+        api.element('#' + m_strFormID, '.ge-texteditor-operation').off('click');
 
         // TEXTAREA mode
         if (m_strMode === 'TEXTAREA')
         {
-            var objTextarea = api.element(strContainerSelector + ' .ge-texteditor-textarea');
+            var objTextarea = api.element('#' + m_strFormID, '.ge-texteditor-textarea');
             objTextarea.on('input change', function()
             {
                 var strNewValue = objTextarea.val();
@@ -436,7 +431,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         // INPUT mode
         if (m_strMode === 'INPUT')
         {
-            var objInput = api.element(strContainerSelector + ' .ge-texteditor-input');
+            var objInput = api.element('#' + m_strFormID, '.ge-texteditor-input');
             objInput.on('input change', function()
             {
                 var strNewValue = objInput.val();
@@ -455,7 +450,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         // RICH mode
         if (m_strMode === 'RICH')
         {
-            var objRichEditor = api.element(strContainerSelector + ' .ge-texteditor-rich');
+            var objRichEditor = api.element('#' + m_strFormID, '.ge-texteditor-rich');
 
             objRichEditor.on('blur keyup input', function()
             {
@@ -477,13 +472,13 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
             if (!m_blnReadOnly && m_blnAllowFormatting)
             {
-                api.element(strContainerSelector + ' .ge-texteditor-format-bold').on('click', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-format-bold').on('click', function()
                 {
                     document.execCommand('bold', false, null);
                     objRichEditor.focus();
                 });
 
-                api.element(strContainerSelector + ' .ge-texteditor-format-italic').on('click', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-format-italic').on('click', function()
                 {
                     document.execCommand('italic', false, null);
                     objRichEditor.focus();
@@ -494,7 +489,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         // CODE mode
         if (m_strMode === 'CODE')
         {
-            var objCodeEditor = api.element(strContainerSelector + ' .ge-texteditor-code');
+            var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
 
             objCodeEditor.on('input change', function()
             {
@@ -519,13 +514,13 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
                 objCodeEditor.on('scroll', function()
                 {
                     var intScrollTop = objCodeEditor.scrollTop();
-                    api.element(strContainerSelector + ' .ge-texteditor-code-gutter').scrollTop(intScrollTop);
+                    api.element('#' + m_strFormID, '.ge-texteditor-code-gutter').scrollTop(intScrollTop);
                 });
             }
 
             if (!m_blnReadOnly)
             {
-                api.element(strContainerSelector + ' .ge-texteditor-code-language').on('change', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-code-language').on('change', function()
                 {
                     m_strLanguage = api.element(this).val();
                     if (m_cbOnChange)
@@ -534,7 +529,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
                     }
                 });
 
-                api.element(strContainerSelector + ' .ge-texteditor-format-code').on('click', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-format-code').on('click', function()
                 {
                     var strFormatted = formatCode(m_strCurrentValue, m_strLanguage);
                     if (strFormatted !== m_strCurrentValue)
@@ -553,7 +548,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         if (!m_blnReadOnly)
         {
             // Load button
-            api.element(strContainerSelector + ' .ge-texteditor-load').on('click', function()
+            api.element('#' + m_strFormID, '.ge-texteditor-load').on('click', function()
             {
                 var objFileInput = api.element('<input type="file" style="display: none;">');
                 objFileInput.on('change', function(objEvent)
@@ -580,7 +575,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
             // Save button
             if (m_blnAllowSave)
             {
-                api.element(strContainerSelector + ' .ge-texteditor-save').on('click', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-save').on('click', function()
                 {
                     smartSave();
                 });
@@ -589,7 +584,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
             // Save callback button
             if (m_cbOnSave)
             {
-                api.element(strContainerSelector + ' .ge-texteditor-save-callback').on('click', function()
+                api.element('#' + m_strFormID, '.ge-texteditor-save-callback').on('click', function()
                 {
                     m_cbOnSave(m_strCurrentValue);
                 });
@@ -599,7 +594,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         // Operation buttons
         if (m_arrOperations.length > 0 && m_cbOnOperation && !m_blnReadOnly)
         {
-            api.element(strContainerSelector + ' .ge-texteditor-operation').on('click', function()
+            api.element('#' + m_strFormID, '.ge-texteditor-operation').on('click', function()
             {
                 var strCode = api.element(this).data('operation');
                 m_cbOnOperation(strCode, m_strCurrentValue);
@@ -609,7 +604,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         // Keyboard shortcuts (only if not read-only)
         if (!m_blnReadOnly)
         {
-            api.element(strContainerSelector).on('keydown', function(objEvent)
+            api.element('#' + m_strFormID).on('keydown', function(objEvent)
             {
                 if (objEvent.ctrlKey || objEvent.metaKey)
                 {
@@ -686,11 +681,9 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
     {
         m_strCurrentValue = strValue_a || '';
 
-        var strContainerSelector = '#' + m_strFormID;
-
         if (m_strMode === 'RICH')
         {
-            var objRich = api.element(strContainerSelector + ' .ge-texteditor-rich');
+            var objRich = api.element('#' + m_strFormID, '.ge-texteditor-rich');
             if (objRich.length)
             {
                 objRich.html(m_strCurrentValue || '<br>');
@@ -698,7 +691,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }
         else if (m_strMode === 'INPUT')
         {
-            var objInput = api.element(strContainerSelector + ' .ge-texteditor-input');
+            var objInput = api.element('#' + m_strFormID, '.ge-texteditor-input');
             if (objInput.length)
             {
                 objInput.val(m_strCurrentValue);
@@ -706,7 +699,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }
         else if (m_strMode === 'CODE')
         {
-            var objCode = api.element(strContainerSelector + ' .ge-texteditor-code');
+            var objCode = api.element('#' + m_strFormID, '.ge-texteditor-code');
             if (objCode.length)
             {
                 objCode.val(m_strCurrentValue);
@@ -718,7 +711,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }
         else
         {
-            var objTextarea = api.element(strContainerSelector + ' .ge-texteditor-textarea');
+            var objTextarea = api.element('#' + m_strFormID, '.ge-texteditor-textarea');
             if (objTextarea.length)
             {
                 objTextarea.val(m_strCurrentValue);
@@ -735,22 +728,21 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     this.focus = function()
     {
-        var strContainerSelector = '#' + m_strFormID;
         if (m_strMode === 'RICH')
         {
-            api.element(strContainerSelector + ' .ge-texteditor-rich').focus();
+            api.element('#' + m_strFormID, '.ge-texteditor-rich').focus();
         }
         else if (m_strMode === 'INPUT')
         {
-            api.element(strContainerSelector + ' .ge-texteditor-input').focus();
+            api.element('#' + m_strFormID, '.ge-texteditor-input').focus();
         }
         else if (m_strMode === 'CODE')
         {
-            api.element(strContainerSelector + ' .ge-texteditor-code').focus();
+            api.element('#' + m_strFormID, '.ge-texteditor-code').focus();
         }
         else
         {
-            api.element(strContainerSelector + ' .ge-texteditor-textarea').focus();
+            api.element('#' + m_strFormID, '.ge-texteditor-textarea').focus();
         }
     };
 

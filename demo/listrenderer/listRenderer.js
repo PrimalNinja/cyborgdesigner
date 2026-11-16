@@ -268,6 +268,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return strResult;
 	}
 	
+	function isFunction(fn_a)
+	{
+		var getType = {};
+		return fn_a && getType.toString.call(fn_a) === '[object Function]';
+	}
+
 	function clearSelection()
 	{
 		m_strSelectedID = null;
@@ -334,7 +340,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		var cbExecuted = false;
 		
 		// Use callback if provided (for custom server communication)
-		if (m_cbLoadData && typeof m_cbLoadData === 'function')
+		if (isFunction(m_cbLoadData))
 		{
 			m_cbLoadData(objRequest, function(objResponse_a)
 			{
@@ -343,7 +349,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				{
 					processServerResponse(objResponse_a);
 					
-					if (cb_a && typeof cb_a === 'function')
+					if (isFunction(cb_a))
 					{
 						cb_a();
 					}
@@ -360,7 +366,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				{
 					processServerResponse(objResponse_a);
 					
-					if (cb_a && typeof cb_a === 'function')
+					if (isFunction(cb_a))
 					{
 						cb_a();
 					}
@@ -369,7 +375,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		}
 		
 		// No server communication method available
-		if (!cbExecuted && cb_a && typeof cb_a === 'function')
+		if (!cbExecuted && isFunction(cb_a))
 		{
 			cb_a();
 		}
@@ -687,7 +693,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		if (intRowIndex_a >= 0 && intRowIndex_a < m_arrData.length)
 		{
 			var strStatus = m_arrData[intRowIndex_a][0];
-			var objRow = api.element('#' + m_strFormID + ' .ge-list-row[data-row-index="' + intRowIndex_a + '"]');
+			var objRow = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + intRowIndex_a + '"]');
 			
 			// Remove all status classes
 			objRow.removeClass('gscr-row-new gscr-row-updated gscr-row-deleted');
@@ -733,7 +739,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			}
 			
 			// Update the cell value in the DOM
-			var objCell = api.element('#' + m_strFormID + ' .ge-list-row[data-row-index="' + m_intEditRow + '"] td[data-field-index="' + m_intEditCol + '"]');
+			var objCell = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + m_intEditRow + '"] td[data-field-index="' + m_intEditCol + '"]');
 			if (objCell.length > 0)
 			{
 				var objField = m_arrFields[m_intEditCol];
@@ -1044,8 +1050,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				createFloatingEditor();
 				
 				// Find the cell by field index (not TD index)
-				var strSelector = '#' + m_strFormID + ' .ge-list-row[data-row-index="' + intRow_a + '"] td[data-field-index="' + intCol_a + '"]';
-				var objCell = api.element(strSelector);
+				var objCell = api.element('#' + m_strFormID, '.ge-list-row[data-row-index="' + intRow_a + '"] td[data-field-index="' + intCol_a + '"]');
 				
 				if (objCell.length > 0)
 				{
@@ -1420,7 +1425,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				strImageURL = arrRow[intImageFieldIndex] || '';
 			}
 			
-			if (m_cbGetDescription && typeof m_cbGetDescription === 'function')
+			if (isFunction(m_cbGetDescription))
 			{
 				strDescription = m_cbGetDescription(arrRow);
 			}
@@ -1638,7 +1643,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				
 				setSelection(strID);
 				
-				if (m_cbOnClick && typeof m_cbOnClick === 'function')
+				if (isFunction(m_cbOnClick))
 				{
 					m_cbOnClick(arrRow, strID);
 				}
@@ -1686,9 +1691,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 							setSelection(strID);
 							
 							// Focus container so Delete key works
-							api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').focus();
-							
-							if (m_cbOnClick && typeof m_cbOnClick === 'function')
+							api.element('#' + m_strFormID, '.gscr-list-container').focus();
+							api.element('#' + m_strFormID, '.gscr-gallery-container').focus();
+			
+							if (isFunction(m_cbOnClick))
 							{
 								m_cbOnClick(arrRow, strID);
 							}
@@ -1705,9 +1711,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 						setSelection(strID);
 						
 						// Focus container so Delete key works
-						api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').focus();
-						
-						if (m_cbOnClick && typeof m_cbOnClick === 'function')
+						api.element('#' + m_strFormID, '.gscr-list-container').focus();
+						api.element('#' + m_strFormID, '.gscr-gallery-container').focus();
+			
+						if (isFunction(m_cbOnClick))
 						{
 							m_cbOnClick(arrRow, strID);
 						}
@@ -1722,7 +1729,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			var intRowIndex = api.element(this).data('row-index');
 			var arrRow = m_arrData[intRowIndex];
 			
-			if (m_cbOnDblClick && typeof m_cbOnDblClick === 'function')
+			if (isFunction(m_cbOnDblClick))
 			{
 				m_cbOnDblClick(arrRow, strID);
 			}
@@ -1744,7 +1751,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			
 			setSelection(strID);
 			
-			if (m_cbOnClick && typeof m_cbOnClick === 'function')
+			if (api.isFuction(m_cbOnClick))
 			{
 				m_cbOnClick(arrRow, strID);
 			}
@@ -1756,7 +1763,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			var intRowIndex = api.element(this).data('row-index');
 			var arrRow = m_arrData[intRowIndex];
 			
-			if (m_cbOnDblClick && typeof m_cbOnDblClick === 'function')
+			if (isFunction(m_cbOnDblClick))
 			{
 				m_cbOnDblClick(arrRow, strID);
 			}
@@ -1782,7 +1789,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				}
 			}
 			
-			if (m_cbOnOperation && typeof m_cbOnOperation === 'function')
+			if (isFunction(m_cbOnOperation))
 			{
 				m_cbOnOperation(strOperation, arrRow, m_strSelectedID);
 			}
@@ -1875,7 +1882,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 											strImageURL = arrRow[intImageFieldIndex] || '';
 										}
 										
-										if (m_cbGetDescription && typeof m_cbGetDescription === 'function')
+										if (isFunction(m_cbGetDescription))
 										{
 											strDescription = m_cbGetDescription(arrRow);
 										}
@@ -1932,12 +1939,13 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		if (m_blnAllowEdit || m_blnAllowAddNew || m_blnAllowDelete)
 		{
 			// Make internal container tabbable so you can Tab into the grid
-			api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').attr('tabindex', '0');
+			api.element('#' + m_strFormID, '.gscr-list-container').attr('tabindex', '0');
+			api.element('#' + m_strFormID, '.gscr-gallery-container').attr('tabindex', '0');
 			
 			var m_blnClickInProgress = false;
 			
 			// When container gets focus, start editing first cell (but only for Tab navigation)
-			api.element('#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container').on('focus', function(objEvent_a) 
+			function onContainerFocus(objEvent_a)
 			{
 				// Don't auto-edit if a click is in progress
 				if (!m_blnClickInProgress)
@@ -1957,7 +1965,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 						}
 					}
 				}
-			});
+			}
+			
+			api.element('#' + m_strFormID, '.gscr-list-container').on('focus', onContainerFocus);
+			api.element('#' + m_strFormID, '.gscr-gallery-container').on('focus', onContainerFocus);
 			
 			// Set flag on mousedown to prevent focus handler
 			api.element('#' + m_strFormID).on('mousedown', function(objEvent_a) 
@@ -2010,13 +2021,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		// Drag-drop files onto the list/gallery container
 		if (m_blnAllowDragDrop && m_cbOnDragDropItem)
 		{
-			var strContainerSelector = '#' + m_strFormID + ' .gscr-list-container, #' + m_strFormID + ' .gscr-gallery-container';
-			
 			api.element('#' + m_strFormID).on('dragover dragenter', function(objEvent_a)
 			{
 				objEvent_a.preventDefault();
 				objEvent_a.stopPropagation();
-				api.element(strContainerSelector).addClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-list-container').addClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-gallery-container').addClass('gscr-dragover');
 			});
 			
 			api.element('#' + m_strFormID).on('dragleave', function(objEvent_a)
@@ -2024,7 +2034,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				// Only remove highlight when leaving the list entirely
 				if (!api.element('#' + m_strFormID)[0].contains(objEvent_a.relatedTarget))
 				{
-					api.element(strContainerSelector).removeClass('gscr-dragover');
+					api.element('#' + m_strFormID, '.gscr-list-container').removeClass('gscr-dragover');
+					api.element('#' + m_strFormID, '.gscr-gallery-container').removeClass('gscr-dragover');
 				}
 			});
 			
@@ -2032,11 +2043,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			{
 				objEvent_a.preventDefault();
 				objEvent_a.stopPropagation();
-				api.element(strContainerSelector).removeClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-list-container').removeClass('gscr-dragover');
+				api.element('#' + m_strFormID, '.gscr-gallery-container').removeClass('gscr-dragover');
 				
 				var objFiles = objEvent_a.originalEvent.dataTransfer.files;
 				
-				if (objFiles && objFiles.length > 0 && typeof m_cbOnDragDropItem === 'function')
+				if (objFiles && objFiles.length > 0 && isFunction(m_cbOnDragDropItem))
 				{
 					m_cbOnDragDropItem(objFiles);
 				}

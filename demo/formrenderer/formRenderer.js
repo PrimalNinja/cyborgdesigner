@@ -489,7 +489,7 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
         var blnReadOnly   = objField_a.readonly || false;
 
         strHTML += '<div class="gscr-field-group">';
-        strHTML += '  <label class="gscr-label">' + htmlEncode(objField_a.caption || objField_a.label || '') + '</label>';
+        strHTML += '  <label class="gscr-form-label">' + htmlEncode(objField_a.caption || objField_a.label || '') + '</label>';
         strHTML += '  <div class="gscr-input-group">';
         strHTML += '    <input type="text" ';
         strHTML += '      class="ge-input ge-folder ' + strFieldClass + ' form-control ' + strClasses + '" ';
@@ -505,6 +505,42 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
         strHTML += '    />';
         strHTML += '    <div class="gscr-input-group-append">';
         strHTML += '      <button class="ge-folder-browse btn btn-outline-secondary" type="button" data-fieldclass="' + strFieldClass + '" data-classes="' + htmlEncode(strClasses) + '">Browse</button>';
+        strHTML += '    </div>';
+        strHTML += '  </div>';
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
+    function renderField_ImagePicker(objField_a, strContainerName_a)
+    {
+        var strHTML       = '';
+        var strFieldClass = makeFieldClass(strContainerName_a, objField_a.name);
+        var strClasses    = htmlEncode(objField_a.classes || '');
+        var strValue      = htmlEncode(objField_a.value || '');
+        var strLabel      = htmlEncode(objField_a.caption || objField_a.label || '');
+
+        strHTML += '<div class="gscr-form-group">';
+        strHTML += '  <label class="gscr-form-label">' + strLabel + '</label>';
+        strHTML += '  <input type="hidden"';
+        strHTML += '    class="ge-input ge-imagepicker-value ' + strFieldClass + ' ' + strClasses + '"';
+        strHTML += '    name="' + htmlEncode(getFullName(strContainerName_a, objField_a.name)) + '"';
+        strHTML += '    value="' + strValue + '"';
+        strHTML += '    data-fieldname="' + htmlEncode(objField_a.name) + '"';
+        strHTML += '    data-containername="' + htmlEncode(strContainerName_a) + '"';
+        strHTML += '  />';
+        strHTML += '  <div class="gscr-imagepicker-row">';
+        strHTML += '    <div class="ge-imagepicker-thumb gscr-imagepicker-thumb ' + strFieldClass + '-thumb">';
+        strHTML += '      <span class="gscr-imagepicker-noimage">&#x25A1;</span>';
+        strHTML += '    </div>';
+        strHTML += '    <div class="gscr-imagepicker-info">';
+        strHTML += '      <span class="ge-imagepicker-caption ' + strFieldClass + '-caption gscr-imagepicker-caption">(none)</span>';
+        strHTML += '      <div class="gscr-imagepicker-buttons">';
+        strHTML += '        <button class="ge-imagepicker-browse gscr-imagepicker-btn btn btn-outline-secondary" type="button"';
+        strHTML += '          data-fieldclass="' + strFieldClass + '">&#x1F50D;</button>';
+        strHTML += '        <button class="ge-imagepicker-clear gscr-imagepicker-btn btn btn-outline-secondary" type="button"';
+        strHTML += '          data-fieldclass="' + strFieldClass + '">&#x2715;</button>';
+        strHTML += '      </div>';
         strHTML += '    </div>';
         strHTML += '  </div>';
         strHTML += '</div>';
@@ -576,6 +612,9 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
                     break;
                 case 'folder':
                     strHTML = renderField_Folder(objField_a, strContainerName_a);
+                    break;
+                case 'imagepicker':
+                    strHTML = renderField_ImagePicker(objField_a, strContainerName_a);
                     break;
                 case 'separator':
                     strHTML = '<hr class="gs-form-separator">';
@@ -846,8 +885,170 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
                 setDirty(true);
             }
         });
+
+        // Bind ImagePicker browse buttons
+        os.element('#' + m_strFormID, '.ge-imagepicker-browse').on('click', function()
+        {
+            var strFieldClass = os.element(this).attr('data-fieldclass');
+            openImagePickerPopup(strFieldClass);
+        });
+
+        // Bind ImagePicker clear buttons
+        os.element('#' + m_strFormID, '.ge-imagepicker-clear').on('click', function()
+        {
+            var strFieldClass = os.element(this).attr('data-fieldclass');
+            setImagePickerValue(strFieldClass, '', '', '');
+            setDirty(true);
+        });
     }
-    
+
+    function setImagePickerValue(strFieldClass_a, strValue_a, strCaption_a, strImageURL_a)
+    {
+        // Update hidden input
+        os.element('#' + m_strFormID, '.' + strFieldClass_a).val(strValue_a);
+
+        // Update caption
+        var objCaption = os.element('#' + m_strFormID, '.' + strFieldClass_a + '-caption');
+        if (objCaption.length > 0)
+        {
+            objCaption.text(strCaption_a.length > 0 ? strCaption_a : '(none)');
+        }
+
+        // Update thumb
+        var objThumb = os.element('#' + m_strFormID, '.' + strFieldClass_a + '-thumb');
+        if (objThumb.length > 0)
+        {
+            if (strImageURL_a && strImageURL_a.length > 0)
+            {
+                objThumb.html('<img src="' + strImageURL_a + '" style="width:100%;height:100%;object-fit:contain;" />');
+            }
+            else
+            {
+                objThumb.html('<span class="gscr-imagepicker-noimage">&#x25A1;</span>');
+            }
+        }
+    }
+
+    function openImagePickerPopup(strFieldClass_a)
+    {
+        // Find the field definition to get cbLoadData
+        var objFieldDef = null;
+        var arrSections = m_arrLayoutSections;
+
+        for (var intS = 0; intS < arrSections.length; intS++)
+        {
+            var objSection = arrSections[intS];
+            if (objSection.containers)
+            {
+                for (var intC = 0; intC < objSection.containers.length; intC++)
+                {
+                    var objContainer = objSection.containers[intC];
+                    if (objContainer.children)
+                    {
+                        for (var intF = 0; intF < objContainer.children.length; intF++)
+                        {
+                            var objField = objContainer.children[intF];
+                            if (objField.type === 'imagepicker')
+                            {
+                                var strFC = makeFieldClass(objContainer.name, objField.name);
+                                if (strFC === strFieldClass_a)
+                                {
+                                    objFieldDef = objField;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!objFieldDef || typeof objFieldDef.cbLoadData !== 'function')
+        {
+            return;
+        }
+
+        // Build popup HTML
+        var strPopupID = 'imagepicker-popup-' + strFieldClass_a;
+        var strListID  = 'imagepicker-list-' + strFieldClass_a;
+
+        var strHTML = '';
+        strHTML += '<div id="' + strPopupID + '" class="gscr-imagepicker-overlay">';
+        strHTML += '  <div class="gscr-imagepicker-popup">';
+        strHTML += '    <div class="gscr-imagepicker-popup-header">';
+        strHTML += '      <span class="gscr-imagepicker-popup-title">Choose</span>';
+        strHTML += '      <button class="ge-imagepicker-popupclose gscr-imagepicker-popupclose btn btn-outline-secondary" type="button">&#x2715;</button>';
+        strHTML += '    </div>';
+        strHTML += '    <div id="' + strListID + '" class="gscr-imagepicker-popup-body"></div>';
+        strHTML += '  </div>';
+        strHTML += '</div>';
+
+        // Remove any existing popup
+        var objExisting = document.getElementById(strPopupID);
+        if (objExisting)
+        {
+            objExisting.parentNode.removeChild(objExisting);
+        }
+
+        // Inject into form
+        var objFormEl = document.getElementById(m_strFormID);
+        if (!objFormEl)
+        {
+            objFormEl = document.querySelector('#' + m_strFormID);
+        }
+        if (objFormEl)
+        {
+            objFormEl.insertAdjacentHTML('beforeend', strHTML);
+        }
+        else
+        {
+            document.body.insertAdjacentHTML('beforeend', strHTML);
+        }
+
+        // Close button
+        os.element('#' + strPopupID, '.ge-imagepicker-popupclose').on('click', function()
+        {
+            var objPopup = document.getElementById(strPopupID);
+            if (objPopup) { objPopup.parentNode.removeChild(objPopup); }
+        });
+
+        // Build gallery using listRenderer
+        var objInitialData = null;
+        objFieldDef.cbLoadData({ parameters: [] }, function(objResponse_a) { objInitialData = objResponse_a; });
+
+        var objGallery = new listRenderer(os, strListID,
+        {
+            type: 'GALLERY',
+            flow: 'CONTINUOUS',
+            thumbsize: { X: 100, Y: 100 },
+            imagefield: 'IMAGEURL',
+            allowsearch: true,
+            initialData: objInitialData,
+            cbLoadData: function(objRequest_a, cb_a)
+            {
+                objFieldDef.cbLoadData(objRequest_a, cb_a);
+            },
+            cbGetDescription: function(arrRow_a)
+            {
+                return arrRow_a[0];
+            },
+            cbOnClick: function(arrRow_a)
+            {
+                var strValue    = arrRow_a[0] || '';
+                var strImageURL = arrRow_a[1] || '';
+                var strCaption  = arrRow_a[2] || arrRow_a[0] || '';
+                setImagePickerValue(strFieldClass_a, strValue, strCaption, strImageURL);
+                setDirty(true);
+                var objPopup = document.getElementById(strPopupID);
+                if (objPopup) { objPopup.parentNode.removeChild(objPopup); }
+            }
+        });
+
+        setTimeout(function()
+        {
+            objGallery.render();
+        }, 50);
+    }
+
     function getGPSLocation(strFieldClass_a)
     {
         if (navigator.geolocation)
@@ -993,6 +1194,14 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 						objInput.prop('checked', toBoolean(strValue));
 						objInput.attr('checked', toBoolean(strValue) ? 'checked' : null);
 					}
+					else if (objField.fieldType === 'imagepicker')
+					{
+						objInput.val(strValue);
+						objInput.attr('value', strValue);
+						// Update caption - no image URL available from setData so just show filename
+						var strCaption = strValue && strValue.length > 0 ? strValue : '(none)';
+						os.element('#' + m_strFormID, '.' + objField.fieldClass + '-caption').text(strCaption);
+					}
 					else
 					{
 						objInput.val(strValue);
@@ -1128,4 +1337,5 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
     }
     
     initialise();
+    return m_objThis;
 }

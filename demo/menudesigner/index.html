@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyborg Menu Designer</title>
+    <link rel="stylesheet" href="css/cyborgDesigner.css">
+    <link rel="stylesheet" href="css/cyborgMenuDesigner.css">
+    <link rel="stylesheet" href="css/forms.css">
+	<link href="3p/bootstrap.min.css" rel="stylesheet">
+	<script src="3p/jquery-3.7.1.min.js"></script>
+	<style>
+		/* the page is a column: title, tab bar, then the designer, which fills what is left (its container is absolute in its target) */
+		html, body { height: 100%; }
+		body { display: flex; flex-direction: column; }
+		#gecd { position: relative; flex: 1 1 auto; min-height: 0; }
+	</style>
+	<style>
+		.gsmd-preview { padding: 12px; }
+		.gsmd-note { color: #555; margin-bottom: 10px; }
+		.gsmd-preview .gscd-maintabbar { position: relative; }
+		.gsmd-status { margin-top: 10px; padding: 8px; border: 1px dashed #999; font-family: monospace; min-height: 2em; }
+	</style>
+</head>
+<body>
+    <div class="gscd-title">Cyborg Menu Designer</div>
+    
+	<div id="gecd-maintabbar" class="gscd-maintabbar">
+		<button class="gecd-menu gecd-maintabbutton gscd-maintabbutton active">Menu</button>
+	</div>
+
+	<div id="gecd" class="gsmd"></div>
+    
+	<script src="js/utils.js"></script>
+	<script src="js/formUtils.js"></script>
+    <script src="js/cyborgMenuDesigner.js"></script>
+	<script src="js/menuRenderer.js"></script>
+	<script src="js/startup.js"></script>
+</body>
+</html>

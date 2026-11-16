@@ -1,5 +1,5 @@
 /* css/os.css */
-/* CyborgDesktop MDI form styles */
+/* Standalone host window styles (not loaded inside CyborgDesktop, which has its own windows) */
 /* (c) 2025 Cyborg Unicorn Pty Ltd. */
 
 #ge-formcontainer
@@ -73,32 +73,4 @@
     flex: 1;
     overflow: hidden;
     position: relative;
-}
-.gs-form-toolbar
-{
-    background: #f0f0f0;
-    border-bottom: 1px solid #ccc;
-    padding: 6px 10px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.gs-toolbar-btn
-{
-    background: #3498db;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 4px 14px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.gs-toolbar-btn:hover
-{
-    background: #2980b9;
 }
