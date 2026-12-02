@@ -274,7 +274,8 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     function updateLineNumbers()
     {
-        if (m_blnShowLineNumbers && m_strMode === 'CODE')
+        // (the editor may have been replaced before this deferred call: then there is nothing to number)
+        if (m_blnShowLineNumbers && m_strMode === 'CODE' && (api.element('#' + m_strFormID, '.ge-texteditor-code').length > 0))
         {
             var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
             var strContent = objCodeEditor.val();

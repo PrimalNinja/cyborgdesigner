@@ -515,3 +515,115 @@
     overflow: hidden;
     padding: 0;
 }
+
+/* fileselecter: the path with its button beside it (the standard gold form button) */
+.gscr-fileselecter {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.gscr-fileselecter input {
+    flex: 1;
+    min-width: 0;
+}
+
+.gscr-fileselecter-btn {
+    background: #FFD700;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-family: monospace;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* texteditor and lister fields: the component fills its host; a lister's host has the height the layout gives it
+   (height) or fills a flex column the form lays out */
+.gscr-texteditor {
+    width: 100%;
+}
+
+.gscr-lister {
+    width: 100%;
+    min-height: 120px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.gscr-lister-group,
+.gscr-texteditor-group {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* collapsible sections: the header folds the section (a chevron shows which way); tabs are only another way of
+   drawing the same thing */
+.gscr-section-collapsible > .gscr-section-header {
+    cursor: pointer;
+    user-select: none;
+}
+
+.gscr-section-chevron {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-right: 8px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid currentColor;
+    vertical-align: middle;
+}
+
+.gscr-section-collapsed > .gscr-section-header .gscr-section-chevron {
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid currentColor;
+    border-top-color: transparent;
+    border-right: 0;
+}
+
+.gscr-section-collapsed > .gscr-section-content {
+    display: none;
+}
+
+/* a filling form (fill: true on the renderer): every level a flex column so a lister or texteditor field takes the
+   room left in the form's box - the lister forms, the text editor */
+.gscr-formrenderer.gscr-fill,
+.gscr-fill .gscr-formbody,
+.gscr-fill .gscr-section,
+.gscr-fill .gscr-section-content,
+.gscr-fill .gscr-container,
+.gscr-fill .gscr-lister-group,
+.gscr-fill .gscr-texteditor-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.gscr-formrenderer.gscr-fill {
+    height: 100%;
+}
+
+.gscr-fill .gscr-section {
+    margin-bottom: 0;
+}
+
+.gscr-fill .gscr-section-content {
+    padding: 6px;
+}
+
+.gscr-fill .gscr-lister-group,
+.gscr-fill .gscr-texteditor-group {
+    margin-bottom: 0;
+}
+
+.gscr-fill .gscr-lister,
+.gscr-fill .gscr-texteditor {
+    flex: 1 1 auto;
+    min-height: 0;
+}

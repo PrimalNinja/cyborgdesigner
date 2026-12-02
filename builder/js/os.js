@@ -549,6 +549,15 @@ function os(objOptions_a)
 		$.ajax(objAjax);
 	}
 
+	// one of the builder's own files from js/ or css/ beside this page (the default form's text for Code, a package's
+	// runtime files): cb_a(strText | null)
+	this.readRuntimeFile = function(strName_a, cb_a)
+	{
+		var strFolder = (/\.css$/i.test(strName_a)) ? 'css/' : 'js/';
+
+		$.ajax({ url: strFolder + strName_a, dataType: 'text', cache: true, success: function(strText_a) { cb_a(strText_a); }, error: function() { cb_a(null); } });
+	};
+
 	this.deleteFile = function(strType_a, strCode_a, cb_a)
 	{
 		var objData = { action: 'delete', type: strType_a, code: strCode_a };

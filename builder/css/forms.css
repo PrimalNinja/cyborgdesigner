@@ -50,6 +50,18 @@
 {
     background: #2980b9;
 }
+
+/* a toolbar button that cannot be used right now is dimmed, never hidden (hidden is for no permission) */
+.gs-toolbar-btn:disabled
+{
+    opacity: 0.65;
+    cursor: default;
+}
+
+.gs-toolbar-btn:disabled:hover
+{
+    background: #3498db;
+}
 .gs-project-types
 {
     border-collapse: collapse;

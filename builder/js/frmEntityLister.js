@@ -13,6 +13,7 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 	var m_strEntity = m_objParameters.entity || '';
 
 	var m_objLister  = null;
+	var m_objForm    = null;
 	var m_objConfig  = null;
 	var m_arrData    = [];
 
@@ -163,11 +164,11 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		{
 			var objInitialData = buildServerResponse(m_arrData, 0, 9999, '', []);
 //console.log(">>>" + JSON.stringify(objInitialData) + "<<<");
-			m_objLister = new listRenderer(api, m_strFormID,
+			// the lister as a formbuilder form: one lister field filling the window (formUtils' listerForm)
+			m_objForm = listerForm(api, m_strFormID, strTargetClass,
 			{
-				type:        'LIST',
+				listtype:    'LIST',
 				flow:        'PAGED',
-				target:      strTargetClass,
 				allowsearch: true,
 				initialData: objInitialData,
 				cbLoadData: function(objRequest_a, cb_a)
@@ -211,7 +212,16 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 					}
 				}
 			});
+			m_objLister = m_objForm.getLister('LIST', 'ITEMS');
 		});
+	}
+
+	function resizeList()
+	{
+		if ((m_objLister !== null) && api.isFunction(m_objLister.resize))
+		{
+			m_objLister.resize();
+		}
 	}
 
 	function onOperation(strOperation_a, strCode_a)
@@ -284,40 +294,56 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 			{
 				strFullCode = (m_objParameters.prefix || '').length > 0 ? m_objParameters.prefix + '--' + strCode : strCode;
 
-				api.openForm('frmEntity',
+				// the entity's own form (formlayout/<entity>.js) when the developer has saved one, else the default frmEntity
+				entityFormName(api, m_strEntity, function(strFormName_a)
 				{
-					entity: m_strEntity,
-					code:   strFullCode,
-					mode:   objOperation.command.toLowerCase(),
-					prefix: m_objParameters.prefix || '',
-					onSave: function()
+					api.openForm(strFormName_a,
 					{
-						if (m_objLister)
+						entity: m_strEntity,
+						code:   strFullCode,
+						mode:   objOperation.command.toLowerCase(),
+						prefix: m_objParameters.prefix || '',
+						onSave: function()
 						{
-							m_objLister.refresh();
+							if (m_objLister)
+							{
+								m_objLister.refresh();
+							}
 						}
-					}
-				},
-				null);
+					},
+					null);
+				});
+			}
+			else if ((objOperation.command === 'EDITCODE') && (strCode.length === 0))
+			{
+				api.dialogAlert('Select an entity first');
 			}
 			else if (objOperation.command === 'EDITCODE')
 			{
-				api.openForm('frmTextEditor',
+				// the entity's form: formlayout/<entity>.js beside its layout, shown as <entity>.js - the whole form, started
+				// from the default form js/frmEntity.js (renamed frmEntity_<ENTITY>) when the entity has none of its own yet
+				codeBehindTemplate(api, strCode, function(strTemplate_a)
 				{
-					entity:    m_strEntity,
-					hookpoint: objOperation.parameters.hookpoint || 'CUSTOM',
-					language:  objOperation.parameters.language  || 'javascript',
-					mode:      'edit',
-					onSave: function()
+					api.openForm('frmCodeEditor',
 					{
-						if (m_objLister)
+						entity:    strCode,
+						type:      'formlayout',
+						hookpoint: 'FORM',
+						language:  'javascript',
+						mode:      'edit',
+						title:     strCode.toLowerCase() + '.js',
+						template:  (strTemplate_a.length > 0) ? strTemplate_a : '// js/frmEntity.js (the default form) could not be read to start from',
+						onSave: function()
 						{
-							m_objLister.refresh();
+							if (m_objLister)
+							{
+								m_objLister.refresh();
+							}
 						}
-					}
-				},
-				null);
-			}			
+					},
+					null);
+				});
+			}
 			else
 			{
 				api.print('frmEntityLister: unknown command: ' + objOperation.command);
@@ -497,6 +523,7 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 
 	this.Form_onResize = function(intWidth_a, intHeight_a)
 	{
+		resizeList();
 	};
 
 	this.FormTitle_onClick = function()

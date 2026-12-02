@@ -1,8 +1,9 @@
-// js/frmTextEditor.js
-// Generic code editor form (JS or any language) backed by the OS load/save layer
+// js/frmCodeEditor.js
+// frmCodeEditor - the code editor: an entity's form js (formlayout/<entity>.js beside its layout; Close / Save, Delete
+// when it exists), or any text document of the store by type and code; the textEditor component in CODE mode
 // (c) 2026 Cyborg Unicorn Pty Ltd.
 
-function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
+function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 {
 	var m_objThis       = this;
 	var m_strFormID     = strFormID_a;
@@ -15,40 +16,62 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 	var m_strMode     = m_objParameters.mode     || 'edit';       // edit | view
 	var m_cbOnSave    = m_objParameters.onSave   || null;
 
-	var m_strType     = m_objParameters.type     || 'code';       // OS storage type (folder)
+	var m_strType     = m_objParameters.type     || 'formlayout'; // the document's type; its code is <entity>.js (a form's js beside its layout)
 	var m_strTitle    = m_objParameters.title    || '';           // shown instead of "Code: entity \ hookpoint"
 	var m_strTemplate = m_objParameters.template || '';           // what a new, empty file starts as
 
 	var m_objEditor   = null;
 	var m_strSource   = '';
 	var m_blnDirty    = false;
+	var m_blnStored   = false;                                   // the document exists (Delete enabled); false while it is the template
 
 	// ============================================================
 	// PRIVATE
 	// ============================================================
 
-	function getTargetClass()
+	// the code box as tall as the window leaves it: the content area's height less the editor's own toolbar and
+	// status line (the gutter follows the box); called once drawn and from Form_onResize
+	function fitEditor()
 	{
-		return 'ge-frmTextEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
+		var objContent = api.element('#' + m_strFormID, '.gs-form-content');
+		var objWrapper = api.element('#' + m_strFormID, '.ge-texteditor-code-wrapper');
+		var objCode = api.element('#' + m_strFormID, '.ge-texteditor-code');
+		var objGutter = api.element('#' + m_strFormID, '.ge-texteditor-code-gutter');
+		var intHeight = 0;
+
+		if ((objContent.length > 0) && (objWrapper.length > 0) && (objCode.length > 0) && (objContent.innerHeight() > 0))
+		{
+			intHeight = objContent.innerHeight() - 20;
+			objContent.find('.ge-texteditor-container').children().each(function()
+			{
+				if (!api.element(this).is(objWrapper))
+				{
+					intHeight -= api.element(this).outerHeight(true);
+				}
+			});
+			intHeight = Math.max(80, intHeight);
+			objWrapper.css('height', intHeight + 'px');
+			objCode.css({ height: intHeight + 'px', resize: 'none' });
+			if (objGutter.length > 0)
+			{
+				objGutter.css('height', intHeight + 'px');
+			}
+		}
 	}
 
-	// storage code is '<entity>--<hookpoint>' honouring the '--' prefix convention
+	function getTargetClass()
+	{
+		return 'ge-frmCodeEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
+	}
+
+	// the text document's code: <entity>.js - a form's js beside its layout (formlayout/<entity>.js); any other hook
+	// point is <entity>--<hookpoint>.js
 	function getStorageCode()
 	{
-		var strEntityUC   = (m_strEntity   || '').toUpperCase();
-		var strHookUC     = (m_strHookPoint || '').toUpperCase();
-		var strResult     = '';
+		var strEntity = (m_strEntity || '').toLowerCase();
+		var strHook = (m_strHookPoint || 'FORM').toUpperCase();
 
-		if (strEntityUC.length > 0)
-		{
-			strResult = strEntityUC + '--' + strHookUC;
-		}
-		else
-		{
-			strResult = strHookUC;
-		}
-
-		return strResult;
+		return ((strHook === 'FORM') ? strEntity : (strEntity + '--' + strHook.toLowerCase())) + '.js';
 	}
 
 	function fetchSource(cb_a)
@@ -61,18 +84,13 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 			{
 				// not found is normal for a new hook - start with the template, if any
 				m_strSource = m_strTemplate;
+				m_blnStored = false;
 			}
 			else
 			{
-				var objData = objResponse_a.data || {};
-
-				m_strSource = objData.source || '';
-
-				// honour a stored language if present, so the editor opens in the right mode
-				if (objData.language && objData.language.length > 0)
-				{
-					m_strLanguage = objData.language;
-				}
+				// a text document is its text; an older code record its source
+				m_strSource = (typeof objResponse_a.data === 'string') ? objResponse_a.data : String((objResponse_a.data || {}).source || '');
+				m_blnStored = true;
 			}
 
 			if (api.isFunction(cb_a))
@@ -95,6 +113,12 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 		if (!blnReadOnly)
 		{
 			strHTML += '<button type="button" class="gs-toolbar-btn" data-operation="SAVE">Save</button>';
+		}
+
+		if (!blnReadOnly)
+		{
+			// dimmed, not hidden, while there is no document to delete (the editor opened on the default copy)
+			strHTML += '<button type="button" class="gs-toolbar-btn" data-operation="DELETE"' + (m_blnStored ? '' : ' disabled') + '>Delete</button>';
 		}
 
 		strHTML += '</div>';
@@ -129,6 +153,8 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 				m_blnDirty = true;
 			}
 		});
+
+		setTimeout(fitEditor, 0);
 	}
 
 	function onToolbarOperation(strOperation_a)
@@ -141,11 +167,46 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 		{
 			doSave();
 		}
+		else if (strOperation_a === 'DELETE')
+		{
+			doDelete();
+		}
 	}
 
 	function doClose()
 	{
 		api.closeForm(m_strFormID);
+	}
+
+	// the document removed (an entity's form back on the default), after a yes; the window closes
+	function doDelete()
+	{
+		var strStorageCode = getStorageCode();
+
+		api.dialogConfirm('Delete ' + strStorageCode + '? What it did goes back to the default.', function(blnYes_a)
+		{
+			if (blnYes_a)
+			{
+				api.deleteFile(m_strType, strStorageCode, function(objResponse_a)
+				{
+					if (objResponse_a.error && objResponse_a.error.length > 0)
+					{
+						api.dialogAlert('Delete failed: ' + objResponse_a.error);
+					}
+					else
+					{
+						m_blnDirty = false;
+
+						if (api.isFunction(m_cbOnSave))
+						{
+							m_cbOnSave('');
+						}
+
+						api.closeForm(m_strFormID);
+					}
+				});
+			}
+		});
 	}
 
 	function doSave()
@@ -159,16 +220,8 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 		}
 		else
 		{
-			var objSaveData =
-			{
-				code:      strStorageCode,
-				entity:    m_strEntity.toUpperCase(),
-				hookpoint: m_strHookPoint.toUpperCase(),
-				language:  m_strLanguage,
-				source:    strSource
-			};
-
-			api.saveFile(m_strType, strStorageCode, objSaveData, function(objResponse_a)
+			// the text itself: <type>/<entity>.js
+			api.saveFile(m_strType, strStorageCode, strSource, function(objResponse_a)
 			{
 				if (objResponse_a.error && objResponse_a.error.length > 0)
 				{
@@ -180,7 +233,7 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 
 					if (api.isFunction(m_cbOnSave))
 					{
-						m_cbOnSave(objSaveData);
+						m_cbOnSave(strSource);
 					}
 
 					api.closeForm(m_strFormID);
@@ -258,7 +311,7 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 		var strModeLabel = (m_strMode === 'view') ? 'View' : 'Edit';
 		api.setFormTitle(m_strFormID, (m_strTitle.length > 0) ? strModeLabel + ' ' + m_strTitle : strModeLabel + ' Code: ' + m_strEntity + ' \\ ' + m_strHookPoint);
 
-		console.log('frmTextEditor Form_onLoad mode=' + m_strMode + ' entity=' + m_strEntity + ' hookpoint=' + m_strHookPoint + ' language=' + m_strLanguage);
+		console.log('frmCodeEditor Form_onLoad mode=' + m_strMode + ' entity=' + m_strEntity + ' hookpoint=' + m_strHookPoint + ' language=' + m_strLanguage);
 
 		fetchSource(function()
 		{
@@ -269,7 +322,7 @@ function frmTextEditor(strFormID_a, objOS_a, objParameters_a)
 
 	this.Form_onResize = function(intWidth_a, intHeight_a)
 	{
-		console.log('Form_onResize');
+		fitEditor();
 	};
 
 	this.FormTitle_onClick = function()

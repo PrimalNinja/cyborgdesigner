@@ -24,9 +24,18 @@ function logDebug($str_a)
 // SANITIZE
 // ============================================================
 
+// a document's code: letters, digits, _ and -; a text document (a form's js beside its layout) keeps its .js
 function sanitize($strValue_a)
 {
-	return preg_replace('/[^a-zA-Z0-9_\-]/', '', $strValue_a);
+	$blnText = isText($strValue_a);
+
+	return preg_replace('/[^a-zA-Z0-9_\-]/', '', preg_replace('/\.js$/i', '', $strValue_a)) . ($blnText ? '.js' : '');
+}
+
+// a text document (code ending .js) is kept as the text itself (<type>/<code>), not as JSON
+function isText($strCode_a)
+{
+	return (preg_match('/\.js$/i', $strCode_a) === 1);
 }
 
 // ============================================================
@@ -45,7 +54,7 @@ $strPrefix = isset($_POST['prefix']) ? strtolower(sanitize($_POST['prefix'])) : 
 
 function buildPath($strType_a, $strCode_a)
 {
-	return __DIR__ . '/' . $strType_a . '/' . $strCode_a . '.json';
+	return __DIR__ . '/' . $strType_a . '/' . $strCode_a . (isText($strCode_a) ? '' : '.json');
 }
 
 function buildDir($strType_a)
@@ -99,7 +108,7 @@ function doLoad($strType_a, $strCode_a)
 		else
 		{
 			$strContent        = file_get_contents($strPath);
-			$objResult['data'] = json_decode($strContent, true);
+			$objResult['data'] = isText($strCode_a) ? $strContent : json_decode($strContent, true);
 		}
 	}
 
@@ -122,6 +131,10 @@ function doSave($strType_a, $strCode_a, $strData_a)
 		{
 			$objResult['error'] = 'Invalid JSON data';
 		}
+		else if (isText($strCode_a) && !is_string($objData))
+		{
+			$objResult['error'] = 'A text document takes text';
+		}
 		else
 		{
 			$strDir = buildDir($strType_a);
@@ -133,7 +146,7 @@ function doSave($strType_a, $strCode_a, $strData_a)
 
 			$strPath = buildPath($strType_a, $strCode_a);
 			logDebug('SAVE type=' . $strType_a . ' code=' . $strCode_a . ' path=' . $strPath);
-			file_put_contents($strPath, json_encode($objData, JSON_PRETTY_PRINT));
+			file_put_contents($strPath, isText($strCode_a) ? $objData : json_encode($objData, JSON_PRETTY_PRINT));
 		}
 	}
 

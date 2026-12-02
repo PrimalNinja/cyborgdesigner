@@ -18,6 +18,30 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
     var m_cbOnFieldChange = m_objParameters.onFieldChange || null;	// (strContainerName, strFieldName, varValue) on every input change
     var m_cbOnValidate = m_objParameters.onValidate || null;
     var m_cbOnOperation = m_objParameters.onOperation || null;
+    var m_objEditors = {};			// texteditor fields: field class -> textEditor instance
+    var m_objListers = {};			// lister fields: field class -> listRenderer instance
+
+    // a component that finds its parts by "the form" is given a host of its own instead: the host gets a GUID for its
+    // id and the component is built on that id, so its lookups stay inside the host and several can share a form
+    function hostID()
+    {
+        var strResult = '';
+        var intI = 0;
+
+        if (typeof window.getGUID === 'function')
+        {
+            strResult = String(window.getGUID()).replace(/[^a-zA-Z0-9]/g, '');
+        }
+        else
+        {
+            for (intI = 0; intI < 32; intI++)
+            {
+                strResult += Math.floor(Math.random() * 16).toString(16);
+            }
+        }
+
+        return 'gehost' + strResult;
+    }
     var m_cbOnBrowse = m_objParameters.cbOnBrowse || null;
 
     // State
@@ -47,7 +71,7 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 						{
 							var objField = objContainer.children[intF];
 							// Only include data fields (not buttons, headings, etc.)
-							if (objField.type !== 'button' && objField.type !== 'heading' && objField.type !== 'instructionaltext')
+							if (objField.type !== 'button' && objField.type !== 'heading' && objField.type !== 'instructionaltext' && objField.type !== 'lister' && objField.type !== 'separator')
 							{
 								arrFields.push({
 									containerName: objContainer.name,
@@ -497,6 +521,89 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
         return strHTML;
     }
 
+    // fileselecter: a file's path with a button beside it that opens the host's chooser (onBrowse) - the formbuilder's
+    // way of asking for a file, in place of a bare text box and a button of the form's own
+    function renderField_FileSelecter(objField_a, strContainerName_a)
+    {
+        var strHTML       = '';
+        var strFieldClass = makeFieldClass(strContainerName_a, objField_a.name);
+        var strClasses    = htmlEncode(objField_a.classes || '');
+        var strValue      = htmlEncode(objField_a.value || '');
+        var strLabel      = htmlEncode(objField_a.caption || objField_a.label || '');
+        var strButton     = htmlEncode(objField_a.buttoncaption || 'Browse');
+        var blnReadOnly   = objField_a.readonly || m_blnReadOnly;
+        var blnRequired   = objField_a.required;
+
+        strHTML += '<div class="gscr-form-group">';
+        strHTML += '  <label class="gscr-form-label">' + strLabel;
+        if (blnRequired) { strHTML += ' <span class="gscr-text-danger">*</span>'; }
+        strHTML += '</label>';
+        strHTML += '  <div class="gscr-input-group gscr-fileselecter">';
+        strHTML += '    <input type="text" ';
+        strHTML += '      class="ge-input ge-fileselecter ' + strFieldClass + ' form-control ' + strClasses + '" ';
+        strHTML += '      name="' + htmlEncode(getFullName(strContainerName_a, objField_a.name)) + '" ';
+        strHTML += '      value="' + strValue + '" ';
+        strHTML += '      placeholder="' + htmlEncode(objField_a.placeholder || '') + '" ';
+        strHTML += '      data-fieldname="' + htmlEncode(objField_a.name) + '" ';
+        strHTML += '      data-containername="' + htmlEncode(strContainerName_a) + '" ';
+        if (blnReadOnly)
+        {
+            strHTML += '      readonly ';
+        }
+        strHTML += '    />';
+        strHTML += '    <div class="gscr-input-group-append">';
+        strHTML += '      <button class="ge-fileselecter-browse gscr-fileselecter-btn" type="button" data-fieldclass="' + strFieldClass + '" data-classes="' + strClasses + '">' + strButton + '</button>';
+        strHTML += '    </div>';
+        strHTML += '  </div>';
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
+    // texteditor: the textEditor component as a field (plain text, or code with line numbers when a language is
+    // given); its value is the field's value in getData/setData. One per form (the component finds its parts by
+    // the form). Needs window.textEditor loaded by the form
+    function renderField_TextEditor(objField_a, strContainerName_a)
+    {
+        var strHTML       = '';
+        var strFieldClass = makeFieldClass(strContainerName_a, objField_a.name);
+        var strClasses    = htmlEncode(objField_a.classes || '');
+        var strLabel      = htmlEncode(objField_a.caption || objField_a.label || '');
+
+        strHTML += '<div class="gscr-form-group gscr-texteditor-group ' + strClasses + '">';
+        if (strLabel.length > 0)
+        {
+            strHTML += '  <label class="gscr-form-label">' + strLabel + '</label>';
+        }
+        strHTML += '  <div id="' + hostID() + '" class="ge-texteditor-host gscr-texteditor ' + strFieldClass + '" data-fieldname="' + htmlEncode(objField_a.name) + '" data-containername="' + htmlEncode(strContainerName_a) + '"></div>';
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
+    // lister: a listRenderer as a field - the lister pattern inside a JSON form layout. The field gives the list's
+    // shape (listtype LIST/GALLERY, flow, allowsearch, height) and its data through callbacks (cbLoadData, as the
+    // imagepicker's; cbOnOperation, cbOnClick, cbOnDblClick); fields and operations come with the data, as always.
+    // It carries no data of its own
+    function renderField_Lister(objField_a, strContainerName_a)
+    {
+        var strHTML       = '';
+        var strFieldClass = makeFieldClass(strContainerName_a, objField_a.name);
+        var strClasses    = htmlEncode(objField_a.classes || '');
+        var strLabel      = htmlEncode(objField_a.caption || objField_a.label || '');
+        var intHeight     = parseInt(objField_a.height, 10) || 0;
+
+        strHTML += '<div class="gscr-form-group gscr-lister-group ' + strClasses + '">';
+        if (strLabel.length > 0)
+        {
+            strHTML += '  <label class="gscr-form-label">' + strLabel + '</label>';
+        }
+        strHTML += '  <div id="' + hostID() + '" class="ge-lister-host gscr-lister ' + strFieldClass + '" data-fieldname="' + htmlEncode(objField_a.name) + '" data-containername="' + htmlEncode(strContainerName_a) + '"' + ((intHeight > 0) ? ' style="height: ' + intHeight + 'px;"' : '') + '></div>';
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
     function renderField_Folder(objField_a, strContainerName_a)
     {
         var strHTML       = '';
@@ -636,6 +743,15 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
                 case 'imagepicker':
                     strHTML = renderField_ImagePicker(objField_a, strContainerName_a);
                     break;
+                case 'fileselecter':
+                    strHTML = renderField_FileSelecter(objField_a, strContainerName_a);
+                    break;
+                case 'texteditor':
+                    strHTML = renderField_TextEditor(objField_a, strContainerName_a);
+                    break;
+                case 'lister':
+                    strHTML = renderField_Lister(objField_a, strContainerName_a);
+                    break;
                 case 'separator':
                     strHTML = '<hr class="gs-form-separator">';
                     break;
@@ -756,12 +872,18 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 		var strCaption    = htmlEncode(objSection_a.caption || '');
 		var arrContainers = objSection_a.containers || [];
 
-		strHTML += '<div class="gscr-section gscr-card gscr-mb-3">';
+		// a collapsible section (collapsible: true in the layout) folds to its header when the header is tapped; collapsed:
+		// true starts it folded. Tabs are only one way of drawing such sections - here they stack, one open at a time if
+		// the form wants (accordion: true on the renderer)
+		var blnCollapsible = toBoolean(objSection_a.collapsible);
+		var blnCollapsed = blnCollapsible && toBoolean(objSection_a.collapsed);
+
+		strHTML += '<div class="gscr-section gscr-card gscr-mb-3' + (blnCollapsible ? ' gscr-section-collapsible' : '') + (blnCollapsed ? ' gscr-section-collapsed' : '') + '" data-sectionid="' + htmlEncode(objSection_a.id || '') + '">';
 
 		if (strCaption.length > 0)
 		{
-			strHTML += '<div class="gscr-section-header gscr-card-header">';
-			strHTML += '  <h5 class="gsMb-0">' + strCaption + '</h5>';
+			strHTML += '<div class="gscr-section-header gscr-card-header' + (blnCollapsible ? ' ge-section-toggle' : '') + '">';
+			strHTML += '  <h5 class="gsMb-0">' + (blnCollapsible ? '<span class="gscr-section-chevron"></span>' : '') + strCaption + '</h5>';
 			strHTML += '</div>';
 		}
 
@@ -813,7 +935,8 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 			}
         }
 
-        strHTML += '<div class="gscr-formrenderer">';
+        // fill: the form stretches to its box and a lister / texteditor field inside takes the room left (a lister form)
+        strHTML += '<div class="gscr-formrenderer' + (m_objParameters.fill ? ' gscr-fill' : '') + '">';
         if (strToolbarHTML.length > 0)
         {
             strHTML += strToolbarHTML;
@@ -854,6 +977,48 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
             }
         });
         
+        // collapsible sections: the header folds and unfolds its section (one open at a time when accordion)
+        os.element('#' + m_strFormID, '.ge-section-toggle').on('click', function()
+        {
+            var objSection = os.element(this).closest('.gscr-section');
+            var blnOpen = objSection.hasClass('gscr-section-collapsed');
+
+            if (blnOpen && m_objParameters.accordion)
+            {
+                os.element('#' + m_strFormID, '.gscr-section-collapsible').addClass('gscr-section-collapsed');
+            }
+            objSection.toggleClass('gscr-section-collapsed', !blnOpen);
+            resizeListers();
+        });
+
+        // fileselecter: the host's chooser (onBrowse) fills in the path - at once if it answers with a string, or
+        // later through the setter it is given
+        os.element('#' + m_strFormID, '.ge-fileselecter-browse').on('click', function()
+        {
+            var strFieldClass = os.element(this).attr('data-fieldclass');
+            var strClasses = os.element(this).attr('data-classes') || '';
+            var varPath = null;
+            var fnSet = function(strPath_a)
+            {
+                if (strPath_a && (String(strPath_a).length > 0))
+                {
+                    os.element('#' + m_strFormID, '.' + strFieldClass).val(String(strPath_a)).trigger('change');
+                }
+            };
+
+            if (m_cbOnBrowse && typeof m_cbOnBrowse === 'function')
+            {
+                varPath = m_cbOnBrowse(strFieldClass, strClasses, fnSet);
+                if (typeof varPath === 'string')
+                {
+                    fnSet(varPath);
+                }
+            }
+        });
+
+        createEditors();
+        createListers();
+
         // Bind GPS button clicks
         os.element('#' + m_strFormID, '.ge-gps-button').on('click', function()
         {
@@ -927,6 +1092,131 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
             setImagePickerValue(strFieldClass, '', '', '');
             setDirty(true);
         });
+    }
+
+    // every field of a type, with its container and class (the layout walked as collectDataFields does)
+    function fieldsOfType(strType_a)
+    {
+        var arrResult = [];
+        var intS = 0;
+        var intC = 0;
+        var intF = 0;
+        var objContainer = null;
+        var objField = null;
+
+        for (intS = 0; intS < m_arrLayoutSections.length; intS++)
+        {
+            if (m_arrLayoutSections[intS].containers)
+            {
+                for (intC = 0; intC < m_arrLayoutSections[intS].containers.length; intC++)
+                {
+                    objContainer = m_arrLayoutSections[intS].containers[intC];
+                    if (objContainer.children)
+                    {
+                        for (intF = 0; intF < objContainer.children.length; intF++)
+                        {
+                            objField = objContainer.children[intF];
+                            if (objField.type === strType_a)
+                            {
+                                arrResult.push({ field: objField, containerName: objContainer.name, fieldClass: makeFieldClass(objContainer.name, objField.name) });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return arrResult;
+    }
+
+    // the texteditor fields' components, made once the form's HTML is in place
+    function createEditors()
+    {
+        var arrEditors = fieldsOfType('texteditor');
+        var intI = 0;
+        var objField = null;
+        var objHost = null;
+
+        m_objEditors = {};
+        for (intI = 0; intI < arrEditors.length; intI++)
+        {
+            objField = arrEditors[intI].field;
+            objHost = os.element('#' + m_strFormID, '.' + arrEditors[intI].fieldClass);
+            if ((typeof window.textEditor === 'function') && (objHost.length > 0))
+            {
+                m_objEditors[arrEditors[intI].fieldClass] = new window.textEditor(os, objHost.attr('id'),
+                {
+                    mode: objField.mode || (objField.language ? 'CODE' : 'TEXTAREA'),
+                    language: objField.language || 'javascript',
+                    readonly: !!(objField.readonly || m_blnReadOnly),
+                    initialvalue: objField.value || '',
+                    rows: objField.lines || 20,
+                    allowload: false,
+                    allowsave: false,
+                    showstatus: objField.showstatus !== false,
+                    showlinenumbers: objField.showlinenumbers !== false,
+                    placeholder: objField.placeholder || '',
+                    cbOnChange: function()
+                    {
+                        setDirty(true);
+                    }
+                });
+            }
+        }
+    }
+
+    // the lister fields' listRenderers, each in its box (listRenderer watches the box itself: its pages fit it after
+    // any resize)
+    function createListers()
+    {
+        var arrListers = fieldsOfType('lister');
+        var intI = 0;
+
+        m_objListers = {};
+        for (intI = 0; intI < arrListers.length; intI++)
+        {
+            createLister(arrListers[intI].field, arrListers[intI].fieldClass);
+        }
+    }
+
+    function createLister(objField_a, strFieldClass_a)
+    {
+        var objHost = os.element('#' + m_strFormID, '.' + strFieldClass_a);
+        var objLister = null;
+
+        if ((typeof window.listRenderer === 'function') && (objHost.length > 0))
+        {
+            objLister = new window.listRenderer(os, objHost.attr('id'),
+            {
+                type: objField_a.listtype || 'LIST',
+                flow: objField_a.flow || 'PAGED',
+                allowsearch: objField_a.allowsearch !== false,
+                defaultorder: objField_a.defaultorder || [],
+                thumbsize: objField_a.thumbsize,
+                imagefield: objField_a.imagefield || '',
+                initialData: objField_a.initialData || null,
+                cbLoadData: objField_a.cbLoadData || null,
+                cbGetDescription: objField_a.cbGetDescription || null,
+                cbOnOperation: objField_a.cbOnOperation || null,
+                cbOnClick: objField_a.cbOnClick || null,
+                cbOnDblClick: objField_a.cbOnDblClick || null
+            });
+            m_objListers[strFieldClass_a] = objLister;
+            objLister.render();
+        }
+    }
+
+    function resizeListers()
+    {
+        var strKey = '';
+
+        for (strKey in m_objListers)
+        {
+            if (m_objListers.hasOwnProperty(strKey) && (typeof m_objListers[strKey].resize === 'function'))
+            {
+                m_objListers[strKey].resize();
+            }
+        }
     }
 
     function setImagePickerValue(strFieldClass_a, strValue_a, strCaption_a, strImageURL_a)
@@ -1189,6 +1479,10 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 				{
 					strValue = objElement.is(':checked');
 				}
+				else if (objField.fieldType === 'texteditor')
+				{
+					strValue = m_objEditors[objField.fieldClass] ? m_objEditors[objField.fieldClass].getValue() : '';
+				}
 				else
 				{
 					strValue = objElement.val();
@@ -1207,7 +1501,11 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 		var objElement = os.element('#' + m_strFormID, '.' + makeFieldClass(strContainerName_a, strFieldName_a));
 		var varResult = null;
 
-		if (objElement.length > 0)
+		if (m_objEditors[makeFieldClass(strContainerName_a, strFieldName_a)])
+		{
+			varResult = m_objEditors[makeFieldClass(strContainerName_a, strFieldName_a)].getValue();
+		}
+		else if (objElement.length > 0)
 		{
 			varResult = objElement.is(':checkbox') ? objElement.is(':checked') : objElement.val();
 		}
@@ -1219,7 +1517,12 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 	{
 		var objElement = os.element('#' + m_strFormID, '.' + makeFieldClass(strContainerName_a, strFieldName_a));
 
-		if (objElement.length > 0)
+		if (m_objEditors[makeFieldClass(strContainerName_a, strFieldName_a)])
+		{
+			m_objEditors[makeFieldClass(strContainerName_a, strFieldName_a)].setValue(varValue_a);
+			setDirty(true);
+		}
+		else if (objElement.length > 0)
 		{
 			if (objElement.is(':checkbox'))
 			{
@@ -1232,6 +1535,35 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 
 			setDirty(true);
 		}
+	};
+
+	// a texteditor field's component (focus, clear), by container and field name
+	this.getEditor = function(strContainerName_a, strFieldName_a)
+	{
+		return m_objEditors[makeFieldClass(strContainerName_a, strFieldName_a)] || null;
+	};
+
+	// a lister field's listRenderer (refresh, resize, the selection), by container and field name
+	this.getLister = function(strContainerName_a, strFieldName_a)
+	{
+		return m_objListers[makeFieldClass(strContainerName_a, strFieldName_a)] || null;
+	};
+
+	// a collapsible section opened (its id from the layout), folding the others when accordion
+	this.expandSection = function(strSectionID_a)
+	{
+		if (m_objParameters.accordion)
+		{
+			os.element('#' + m_strFormID, '.gscr-section-collapsible').addClass('gscr-section-collapsed');
+		}
+		os.element('#' + m_strFormID, '.gscr-section[data-sectionid="' + strSectionID_a + '"]').removeClass('gscr-section-collapsed');
+		resizeListers();
+	};
+
+	// the listers' pages fitted to their boxes again (the window resized)
+	this.resize = function()
+	{
+		resizeListers();
 	};
 
 	// the input element of a field, for anything else code-behind wants to do to it (show, hide, enable, style)
@@ -1259,6 +1591,13 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 					{
 						objInput.prop('checked', toBoolean(strValue));
 						objInput.attr('checked', toBoolean(strValue) ? 'checked' : null);
+					}
+					else if (objField.fieldType === 'texteditor')
+					{
+						if (m_objEditors[objField.fieldClass])
+						{
+							m_objEditors[objField.fieldClass].setValue(strValue);
+						}
 					}
 					else if (objField.fieldType === 'imagepicker')
 					{
@@ -1295,7 +1634,11 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 		{
 			var varResult = null;
 
-			if (objField_a.type === 'checkbox')
+			if (objField_a.type === 'texteditor')
+			{
+				varResult = m_objEditors[makeFieldClass(objField_a.containerName || '', objField_a.name)] ? m_objEditors[makeFieldClass(objField_a.containerName || '', objField_a.name)].getValue() : '';
+			}
+			else if (objField_a.type === 'checkbox')
 			{
 				varResult = objElement_a.is(':checked');
 			}
@@ -1336,7 +1679,7 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 				{
 					traverseChildren(objField.children, strContainerName_a);
 				}
-				else if (objField.type !== 'button' && objField.type !== 'heading' && objField.type !== 'instructionaltext' && objField.type !== 'separator' && toBoolean(objField.required))
+				else if (objField.type !== 'button' && objField.type !== 'heading' && objField.type !== 'instructionaltext' && objField.type !== 'separator' && objField.type !== 'lister' && toBoolean(objField.required))
 				{
 					var objElement = findFieldElement(strContainerName_a, objField.name);
 

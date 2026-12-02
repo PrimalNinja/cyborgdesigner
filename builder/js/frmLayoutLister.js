@@ -13,6 +13,7 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 	var m_strSubType = m_objParameters.subtype || '';
 
 	var m_objLister = null;
+	var m_objForm = null;
 	var m_objConfig = null;
 	var m_arrData   = [];
 
@@ -160,11 +161,11 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 		{
 			var objInitialData = buildServerResponse(m_arrData, 0, 9999, '', []);
 
-			m_objLister = new listRenderer(api, m_strFormID,
+			// the lister as a formbuilder form: one lister field filling the window (formUtils' listerForm)
+			m_objForm = listerForm(api, m_strFormID, strTargetClass,
 			{
-				type:        'LIST',
+				listtype:    'LIST',
 				flow:        'PAGED',
-				target:      strTargetClass,
 				allowsearch: true,
 				initialData: objInitialData,
 				cbLoadData: function(objRequest_a, cb_a)
@@ -208,7 +209,16 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 					}
 				}
 			});
+			m_objLister = m_objForm.getLister('LIST', 'ITEMS');
 		});
+	}
+
+	function resizeList()
+	{
+		if ((m_objLister !== null) && api.isFunction(m_objLister.resize))
+		{
+			m_objLister.resize();
+		}
 	}
 
 	function onOperation(strOperation_a, strCode_a)
@@ -274,17 +284,22 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 			}
 			else if (objOperation.command === 'CODE')
 			{
-				// the layout's code-behind: code/<LAYOUT>--FORM, shown as <layout>.js; merged into frmEntity when it opens
-				api.openForm('frmTextEditor',
+				// the layout's form: formlayout/<entity>.js beside it, shown as <entity>.js - the whole form, started from the
+				// default form js/frmEntity.js (renamed frmEntity_<ENTITY>) when it has none of its own yet
+				codeBehindTemplate(api, strCode, function(strTemplate_a)
 				{
-					entity:    strCode,
-					hookpoint: 'FORM',
-					language:  'javascript',
-					mode:      'edit',
-					title:     strCode.toLowerCase() + '.js',
-					template:  codeBehindTemplate(strCode)
-				},
-				null);
+					api.openForm('frmCodeEditor',
+					{
+						entity:    strCode,
+						type:      'formlayout',
+						hookpoint: 'FORM',
+						language:  'javascript',
+						mode:      'edit',
+						title:     strCode.toLowerCase() + '.js',
+						template:  (strTemplate_a.length > 0) ? strTemplate_a : '// js/frmEntity.js (the default form) could not be read to start from'
+					},
+					null);
+				});
 			}
 			else if (objOperation.command === 'ADD' || objOperation.command === 'EDIT' || objOperation.command === 'VIEW')
 			{
@@ -313,56 +328,6 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 	}
 
 	// what a new code-behind file starts as: the hooks, documented, all empty
-	function codeBehindTemplate(strCode_a)
-	{
-		var arrLines = [
-			'// ' + strCode_a.toLowerCase() + '.js - code behind the ' + strCode_a + ' form.',
-			'// Runs when the form opens, before it renders. `this` is this code\'s own object, `api` (os) is the host,',
-			'// `form` is the form: form.getValue(\'FIELD\') / form.getValue(\'CONTAINER\', \'FIELD\'), form.setValue(\'FIELD\', value),',
-			'// form.field(\'FIELD\') (its input, jQuery), form.element(selector), form.getSections(), form.setTitle(t),',
-			'// form.save(), form.close(), form.alert(msg, cb), form.confirm(msg, cb), form.mode (add|edit|view), form.code.',
-			'// Control events are bound by name, scoped to this form: a method <FIELD>_on<Event> (FORMDATA) or',
-			'// <CONTAINER>__<FIELD>_on<Event> is bound to that control, called (objThis_a, objElement_a, objEvent_a) - the',
-			'// element that raised it, the bound element(s), the event. Only the events you write are bound.',
-			'// Define any of the hooks below; a this.Form_xxx function replaces the form\'s own.',
-			'',
-			'var os = api;',
-			'var m_strFormID = form.formID;',
-			'',
-			'// this.DESCRIPTION_onChange = function(objThis_a, objElement_a, objEvent_a)',
-			'// {',
-			'// \tform.setValue(\'NOTES\', os.element(objThis_a).val());',
-			'// };',
-			'',
-			'this.onLoad = function(form)',
-			'{',
-			'};',
-			'',
-			'this.onFieldChange = function(form, strContainer, strField, varValue)',
-			'{',
-			'};',
-			'',
-			'// return false to stop the save (say why with form.alert)',
-			'this.onBeforeSave = function(form, arrSections)',
-			'{',
-			'\treturn true;',
-			'};',
-			'',
-			'this.onAfterSave = function(form, objRecord)',
-			'{',
-			'};',
-			'',
-			'// return true when the operation (a toolbar button) is handled here',
-			'this.onOperation = function(form, strOperation)',
-			'{',
-			'\treturn false;',
-			'};',
-			''
-		];
-
-		return arrLines.join('\n');
-	}
-
 	function fetchConfig(cb_a)
 	{
 		api.loadFile(m_strType, m_strSubType, function(objResponse_a)
@@ -499,6 +464,7 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 
 	this.Form_onResize = function(intWidth_a, intHeight_a)
 	{
+		resizeList();
 	};
 
 	this.FormTitle_onClick = function()

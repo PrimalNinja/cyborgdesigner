@@ -125,7 +125,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	var m_intOffset = 0;
 	var m_intLimit = 100;
 	var m_blnFitted = false;
-	var m_objResizeObserver = null;
 	var m_strSearch = '';
 	var m_arrOrder = m_objParameters.defaultorder || [];
 	var m_strSelectedID = null;
@@ -2075,32 +2074,14 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	
 	// Public methods
 	
-	// once drawn, fit the pages to what's really there (the first page was sized before anything was on screen), and
-	// keep fitting them whenever the list's space changes size (its window resized, maximised...)
+	// once drawn, fit the pages to what's really there (the first page was sized before anything was on screen); after
+	// that the form's Form_onResize calls resize() whenever the list's space changes size
 	function fitAfterFirstRender()
 	{
-		var objContainer = null;
-
 		if (!m_blnFitted)
 		{
 			m_blnFitted = true;
 			m_objThis.resize();
-			objContainer = (m_strTarget.length > 0) ? api.element('#' + m_strFormID, '.' + m_strTarget) : api.element('#' + m_strFormID);
-			if ((typeof window.ResizeObserver === 'function') && (objContainer.length > 0))
-			{
-				m_objResizeObserver = new window.ResizeObserver(function()
-				{
-					if (!document.body.contains(objContainer[0]))
-					{
-						m_objResizeObserver.disconnect();
-					}
-					else
-					{
-						m_objThis.resize();
-					}
-				});
-				m_objResizeObserver.observe(objContainer[0]);
-			}
 		}
 	}
 
@@ -2324,4 +2305,113 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			updateOperationButtons();
 		});
 	}
+}
+
+// listRenderer's request ({ parameters: offset, limit, search, order }) answered from rows held in memory (a list
+// that isn't served by a server): arrFields_a as listRenderer's fields ({ code, caption, visible, sortable }),
+// arrRows_a arrays in the same order, arrOperations_a the toolbar's operations. Shared by every host's lister forms
+function listRendererLocalData(arrFields_a, arrRows_a, objRequest_a, arrOperations_a)
+{
+	var objValues = {};
+	var arrRows = [];
+	var arrOrder = [];
+	var intOffset = 0;
+	var intLimit = 100;
+	var strSearch = '';
+	var arrColumns = [];
+	var intI = 0;
+	var intF = 0;
+	var blnMatch = false;
+
+	for (intI = 0; intI < ((objRequest_a && objRequest_a.parameters) ? objRequest_a.parameters.length : 0); intI++)
+	{
+		objValues[objRequest_a.parameters[intI].name] = objRequest_a.parameters[intI].value;
+	}
+	intOffset = parseInt(objValues.offset || '0', 10) || 0;
+	intLimit = parseInt(objValues.limit || '100', 10) || 100;
+	strSearch = String(objValues.search || '').toLowerCase();
+	try
+	{
+		arrOrder = JSON.parse(objValues.order || '[]') || [];
+	}
+	catch (objError_a)
+	{
+		arrOrder = [];
+	}
+
+	// search: any column containing the text
+	for (intI = 0; intI < arrRows_a.length; intI++)
+	{
+		blnMatch = (strSearch.length === 0);
+		for (intF = 0; (intF < arrRows_a[intI].length) && !blnMatch; intF++)
+		{
+			if (String(arrRows_a[intI][intF]).toLowerCase().indexOf(strSearch) !== -1)
+			{
+				blnMatch = true;
+			}
+		}
+		if (blnMatch)
+		{
+			arrRows.push(arrRows_a[intI]);
+		}
+	}
+
+	// order: the columns asked for, in turn (the second decides ties on the first, and so on)
+	for (intI = 0; intI < arrOrder.length; intI++)
+	{
+		for (intF = 0; intF < arrFields_a.length; intF++)
+		{
+			if (arrFields_a[intF].code === arrOrder[intI].fieldname)
+			{
+				arrColumns.push({ column: intF, ascending: (arrOrder[intI].ascending !== false) });
+			}
+		}
+	}
+	if (arrColumns.length > 0)
+	{
+		arrRows.sort(function(arrA_a, arrB_a)
+		{
+			var intResult = 0;
+			var intC = 0;
+			var varA = null;
+			var varB = null;
+
+			for (intC = 0; (intResult === 0) && (intC < arrColumns.length); intC++)
+			{
+				varA = arrA_a[arrColumns[intC].column];
+				varB = arrB_a[arrColumns[intC].column];
+				if ((typeof varA === 'number') && (typeof varB === 'number'))
+				{
+					intResult = varA - varB;
+				}
+				else
+				{
+					intResult = (String(varA).toLowerCase() < String(varB).toLowerCase()) ? -1 : ((String(varA).toLowerCase() > String(varB).toLowerCase()) ? 1 : 0);
+				}
+				if (!arrColumns[intC].ascending)
+				{
+					intResult = -intResult;
+				}
+			}
+
+			return intResult;
+		});
+	}
+
+	// past the end (the last row of the last page deleted, say): the last page that has rows
+	if ((intOffset >= arrRows.length) && (arrRows.length > 0))
+	{
+		intOffset = Math.floor((arrRows.length - 1) / intLimit) * intLimit;
+	}
+	else if (arrRows.length === 0)
+	{
+		intOffset = 0;
+	}
+
+	return {
+		control: { offset: intOffset, limit: intLimit, total: arrRows.length, more: (intOffset + intLimit < arrRows.length) },
+		operations: arrOperations_a || [],
+		fields: arrFields_a,
+		data: arrRows.slice(intOffset, intOffset + intLimit)
+	};
 }

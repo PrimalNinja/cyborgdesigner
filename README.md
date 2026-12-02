@@ -37,3 +37,12 @@ them as they do entity operations; stale ones are deleted on save. The Menu Desi
 (`js/cyborgMenuDesigner.js`, `css/cyborgMenuDesigner.css`), forked from the form designer. The `menu` / `menuitem`
 records of earlier versions are kept but no longer read. The JS under `builder/js/` is the same as CyborgShell's
 Application Builder; `builder/js/os.js` is the PHP host (windows + `ws/server.php`).
+
+## Tests (tests/)
+
+`node tests/builder-smoke.js` drives the builder under `php -S` in a headless browser (needs node, playwright and php)
+and checks what every form must keep: the Close / Save toolbar at the top, no yellow buttons and no button row at the
+bottom, toolbar buttons dimmed (never hidden) when they cannot be used, the code editor filling its window, Code on
+an entity loading `js/frmEntity.js` renamed `frmEntity_<ENTITY>`, Save writing `ws/formlayout/<entity>.js` beside the
+layout, the lister then opening that form, Delete removing it. It cleans up after itself and exits non-zero on a
+failure.

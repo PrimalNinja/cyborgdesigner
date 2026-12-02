@@ -269,7 +269,11 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		}
 		else if (strAction === 'OPENENTITYFORM')
 		{
-			api.openForm('frmEntity', objActionData, null);
+			// the entity's own form (formlayout/<entity>.js) when it has one, else the default frmEntity
+			entityFormName(api, String(objActionData.entity || ''), function(strFormName_a)
+			{
+				api.openForm(strFormName_a, objActionData, null);
+			});
 		}
 		else
 		{
