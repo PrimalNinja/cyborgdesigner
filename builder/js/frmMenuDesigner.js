@@ -81,6 +81,11 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 	// PRIVATE
 	// ============================================================
 
+	function doClose()
+	{
+		api.closeForm(m_strFormID);
+	}
+
 	function doSave()
 	{
 		var strCode = String(api.element('#' + m_strFormID, '.ge-menu-code').val() || '').toLowerCase().replace(/[^a-z0-9_\-]/g, '');
@@ -135,11 +140,6 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 		}
 	}
 
-	function doClose()
-	{
-		api.closeForm(m_strFormID);
-	}
-
 	// a menu always has its header (code, description, enabled), even if an older document lost it
 	function ensureHeader(arrSections_a)
 	{
@@ -162,45 +162,6 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 		if (!blnFound)
 		{
 			arrSections_a.unshift(getDefaultSections()[0]);
-		}
-	}
-
-	// the bar can't be removed or dragged; a menu with no bar gets one
-	function lockBar(arrSections_a)
-	{
-		var blnFound = false;
-		var intI = 0;
-		var intJ = 0;
-		var objMenuSection = null;
-
-		for (intI = 0; intI < arrSections_a.length; intI++)
-		{
-			if (arrSections_a[intI].visible !== false)
-			{
-				if (objMenuSection === null)
-				{
-					objMenuSection = arrSections_a[intI];
-				}
-
-				for (intJ = 0; intJ < (arrSections_a[intI].containers || []).length; intJ++)
-				{
-					if (String(arrSections_a[intI].containers[intJ].name || '').toUpperCase() === 'MENUITEMS')
-					{
-						blnFound = true;
-						arrSections_a[intI].containers[intJ].locked = true;
-					}
-				}
-			}
-		}
-
-		if (objMenuSection === null)
-		{
-			arrSections_a.push(getDefaultSections()[1]);
-		}
-		else if (!blnFound)
-		{
-			objMenuSection.containers = objMenuSection.containers || [];
-			objMenuSection.containers.unshift(getDefaultSections()[1].containers[0]);
 		}
 	}
 
@@ -243,6 +204,45 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 				]
 			}
 		];
+	}
+
+	// the bar can't be removed or dragged; a menu with no bar gets one
+	function lockBar(arrSections_a)
+	{
+		var blnFound = false;
+		var intI = 0;
+		var intJ = 0;
+		var objMenuSection = null;
+
+		for (intI = 0; intI < arrSections_a.length; intI++)
+		{
+			if (arrSections_a[intI].visible !== false)
+			{
+				if (objMenuSection === null)
+				{
+					objMenuSection = arrSections_a[intI];
+				}
+
+				for (intJ = 0; intJ < (arrSections_a[intI].containers || []).length; intJ++)
+				{
+					if (String(arrSections_a[intI].containers[intJ].name || '').toUpperCase() === 'MENUITEMS')
+					{
+						blnFound = true;
+						arrSections_a[intI].containers[intJ].locked = true;
+					}
+				}
+			}
+		}
+
+		if (objMenuSection === null)
+		{
+			arrSections_a.push(getDefaultSections()[1]);
+		}
+		else if (!blnFound)
+		{
+			objMenuSection.containers = objMenuSection.containers || [];
+			objMenuSection.containers.unshift(getDefaultSections()[1].containers[0]);
+		}
 	}
 
 	// the items of the layout as a flat list, in order: top level first, then each submenu's; separators left out
@@ -306,6 +306,21 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 	// the MENUOPERATION records of this menu brought into line with its items: one per item, written over whatever was
 	// there (an item's own edits to its record - permissions granted later - are kept where the layout has no say:
 	// the layout wins for what it holds), stale ones deleted. cb_a('' | problem)
+	// one MENUOPERATION record saved; cb_a(strError) - empty when it went
+	function saveMenuOperation(objRecord_a, cb_a)
+	{
+		api.saveFile('menuoperation', objRecord_a.code, objRecord_a, function(objSaveResponse_a)
+		{
+			var strError = '';
+
+			if (objSaveResponse_a.error && (objSaveResponse_a.error.length > 0))
+			{
+				strError = objRecord_a.code + ': ' + objSaveResponse_a.error;
+			}
+			cb_a(strError);
+		});
+	}
+
 	function syncMenuOperations(strMenu_a, arrSections_a, cb_a)
 	{
 		var arrEntries = menuItems(arrSections_a);
@@ -360,18 +375,15 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 
 					for (intJ = 0; intJ < arrEntries.length; intJ++)
 					{
-						(function(objRecord_a)
+						saveMenuOperation(menuOperationRecord(arrLayout, strMenu_a, arrEntries[intJ]), function(strError_a)
 						{
-							api.saveFile('menuoperation', objRecord_a.code, objRecord_a, function(objSaveResponse_a)
+							if (strError_a.length > 0)
 							{
-								if (objSaveResponse_a.error && objSaveResponse_a.error.length > 0)
-								{
-									strProblem = objRecord_a.code + ': ' + objSaveResponse_a.error;
-								}
+								strProblem = strError_a;
+							}
 
-								done();
-							});
-						})(menuOperationRecord(arrLayout, strMenu_a, arrEntries[intJ]));
+							done();
+						});
 					}
 
 					for (intJ = 0; intJ < arrStale.length; intJ++)
@@ -387,10 +399,6 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 			}
 		});
 	}
-
-	// ============================================================
-	// FORM EVENTS
-	// ============================================================
 
 	this.Form_allowMultipleInstances = function()
 	{
@@ -418,6 +426,15 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 		return blnResult;
 	};
 
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
+	{
+		var intScreenWidth = api.element(window).width();
+		var intScreenHeight = api.element(window).height();
+
+		return { width: Math.floor(intScreenWidth * 0.9), height: Math.floor(intScreenHeight * 0.9) };
+	};
+
 	this.Form_isDirty = function()
 	{
 		return m_blnDirty;
@@ -443,33 +460,24 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 	{
 	};
 
-	// how big a window this form wants (the host sizes and places it)
-	this.Form_getWindowSize = function()
-	{
-		var intScreenWidth = api.element(window).width();
-		var intScreenHeight = api.element(window).height();
-
-		return { width: Math.floor(intScreenWidth * 0.9), height: Math.floor(intScreenHeight * 0.9) };
-	};
-
 	this.Form_onLoad = function()
 	{
 		api.setFormTitle(m_strFormID, m_blnIsNew ? 'New Menu' : 'Edit Menu: ' + m_strCode);
 
 		api.element('#' + m_strFormID, '.ge-formbody').html(
 			'<div class="gs-form-root">' +
-			'<div class="gs-form-toolbar" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">' +
-			'<button type="button" class="gs-toolbar-btn" data-operation="CLOSE">Close</button>' +
-			'<button type="button" class="gs-toolbar-btn" data-operation="SAVE">Save</button>' +
+			'<div class="gs-form-toolbar ge-form-toolbar" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">' +
+			'<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="CLOSE">Close</button>' +
+			'<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="SAVE">Save</button>' +
 			'<label style="margin-left: 12px;">Code <input type="text" class="form-control form-control-sm ge-menu-code" style="display: inline-block; width: 140px; text-transform: uppercase;" maxlength="40" /></label>' +
 			'<label>Description <input type="text" class="form-control form-control-sm ge-menu-description" style="display: inline-block; width: 220px;" maxlength="80" /></label>' +
 			'<label><input type="checkbox" class="ge-menu-enabled" /> Enabled</label>' +
 			'<span style="margin-left: 12px; font-size: 0.85em; color: #555;">Top level is the bar. For a dropdown, drop a Submenu, drag items into it, and give the top level an item with action SUBMENU and { submenu: "ITS NAME" }. Dragging a submenu container only reorders this list.</span>' +
 			'</div>' +
-			'<div id="' + m_strTargetID + '" class="gsmd gs-form-content" style="overflow:hidden; position:relative;"></div>' +
+			'<div id="' + m_strTargetID + '" class="gsmd gs-form-content ge-form-content" style="overflow:hidden; position:relative;"></div>' +
 			'</div>');
 
-		api.element('#' + m_strFormID, '.gs-toolbar-btn').on('click', function()
+		api.element('#' + m_strFormID, '.ge-formtoolbar-btn').on('click', function()
 		{
 			var strOperation = api.element(this).attr('data-operation');
 
@@ -516,8 +524,14 @@ function frmMenuDesigner(strFormID_a, objOS_a, objParameters_a)
 					m_blnInitialised = true;
 					api.element('#' + m_strTargetID, '.gemd-layoutdata').html('<div style="padding:8px;overflow:auto;"><pre>' + strPretty.replace(/</g, '&lt;') + '</pre></div>');
 				},
-				cbSave:               function() { doSave(); },
-				cbClose:              function() { doClose(); },
+				cbSave:               function()
+				{
+					doSave();
+				},
+				cbClose:              function()
+				{
+					doClose();
+				},
 				target:               '#' + m_strTargetID,
 				datatypes:            m_arrDatatypes,
 				containers:           m_arrContainers,

@@ -21,7 +21,10 @@ function element(strScope_a, strElement_a)
 function getGUID(strPrefix_a)
 {
 	var strPrefix = strPrefix_a;
-	if (strPrefix == undefined) { strPrefix = ''; }
+	if (strPrefix == undefined)
+	{
+		strPrefix = '';
+	}
 
 	return strPrefix + 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c)
 	{
@@ -32,8 +35,37 @@ function getGUID(strPrefix_a)
 	);
 }
 
-function toBoolean(strValue_a)
+function processArray(arr_a, cb_a)
 {
-	return (strValue_a === 'yes' || strValue_a === 'true' || strValue_a === '1' || strValue_a === true);
+	if (arr_a !== null)
+	{
+		var intRowNum = 1;
+		var intI = 0;
+		var blnAbort = false;
+		while ((!blnAbort) && (intI < arr_a.length))
+		{
+			if (arr_a[intI] !== undefined)
+			{
+				if ($.isFunction(cb_a))
+				{
+					blnAbort = cb_a(arr_a[intI], intRowNum, intI);
+				}
+			}
+			intRowNum++;
+			intI++;
+		}
+	}
 }
 
+function toBoolean(strVal_a)
+{
+    var blnResult = false;
+
+    if (strVal_a !== null && strVal_a !== undefined)
+    {
+        var strVal = String(strVal_a).toLowerCase().trim();
+        blnResult = (strVal === 'true' || strVal === 't' || strVal === 'yes' || strVal === 'y' || strVal === '1');
+    }
+
+    return blnResult;
+}

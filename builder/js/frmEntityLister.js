@@ -21,10 +21,8 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 	// PRIVATE
 	// ============================================================
 
-	function getTargetClass()
-	{
-		return 'ge-frmEntityLister-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
-	}
+	// a record of this entity saved or deleted anywhere: refresh
+	var m_cbNotify = null;
 
 	function buildServerResponse(arrItems_a, intOffset_a, intLimit_a, strSearch_a, arrOrder_a)
 	{
@@ -129,6 +127,93 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		};
 	}
 
+	function fetchConfig(cb_a)
+	{
+		api.loadFile(m_strType, m_strEntity, function(objResponse_a)
+		{
+			if (objResponse_a.error && objResponse_a.error.length > 0)
+			{
+				api.print('frmEntityLister: config not found for ' + m_strType + '/' + m_strEntity);
+				m_objConfig = { fields: [], operations: [] };
+
+				if (api.isFunction(cb_a))
+				{
+					cb_a();
+				}
+			}
+			else
+			{
+				m_objConfig = objResponse_a.data || { fields: [], operations: [] };
+				m_objConfig.operations = [];
+
+				// the entity's own operations, or the DEFAULT-ENTITYOPERATION set when it has none of its own
+				api.listFiles('entityoperation', m_strEntity, function(objOwnResponse_a)
+				{
+					var arrOwn = objOwnResponse_a.data || [];
+
+					if (arrOwn.length > 0)
+					{
+						applyOperations(arrOwn);
+					}
+					else
+					{
+						api.listFiles('entityoperation', 'DEFAULT-ENTITYOPERATION', function(objDefaultResponse_a)
+						{
+							applyOperations(objDefaultResponse_a.data || []);
+						});
+					}
+				});
+
+				function applyOperations(arrItems)
+				{
+					for (var intI = 0; intI < arrItems.length; intI++)
+					{
+						var arrSections      = arrItems[intI].sections || [];
+						var strCode          = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'CODE');
+						var strCaption       = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'CAPTION');
+						var strCommand       = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'COMMAND');
+						var strRequires      = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'REQUIRESSELECTION');
+						var strParameters    = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'PARAMETERS');
+						var strOrder         = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'ORDER');
+						var objParameters    = {};
+
+						if (strParameters.length > 0)
+						{
+							try
+							{
+								objParameters = (new Function('return (' + strParameters + ')'))();
+							}
+							catch (objE)
+							{
+								api.print('frmEntityLister: failed to parse parameters for ' + strCode);
+							}
+						}
+
+						m_objConfig.operations.push(
+						{
+							code:               strCode,
+							caption:            strCaption,
+							command:            strCommand,
+							requiresselection:  toBoolean(strRequires),
+							parameters:         objParameters,
+							order:              parseInt(strOrder, 10) || 0
+						});
+					}
+
+					m_objConfig.operations.sort(function(objA_a, objB_a)
+					{
+						return objA_a.order - objB_a.order;
+					});
+
+					if (api.isFunction(cb_a))
+					{
+						cb_a();
+					}
+				}
+			}
+		});
+	}
+
 	function fetchData(cb_a)
 	{
 		api.listFiles(m_strEntity, m_objParameters.prefix || '', function(objResponse_a)
@@ -149,79 +234,9 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		});
 	}
 
-	function renderLister()
+	function getTargetClass()
 	{
-		var strTargetClass = getTargetClass();
-		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
-
-		var strHTML = '<div class="gs-form-root">';
-		strHTML    += '<div class="' + strTargetClass + ' gs-form-content" style="overflow:hidden;"></div>';
-		strHTML    += '</div>';
-
-		objBody.html(strHTML);
-
-		fetchData(function()
-		{
-			var objInitialData = buildServerResponse(m_arrData, 0, 9999, '', []);
-//console.log(">>>" + JSON.stringify(objInitialData) + "<<<");
-			// the lister as a formbuilder form: one lister field filling the window (formUtils' listerForm)
-			m_objForm = listerForm(api, m_strFormID, strTargetClass,
-			{
-				listtype:    'LIST',
-				flow:        'PAGED',
-				allowsearch: true,
-				initialData: objInitialData,
-				cbLoadData: function(objRequest_a, cb_a)
-				{
-					var intOffset  = 0;
-					var intLimit   = 9999;
-					var strSearch  = '';
-					var arrOrder   = [];
-					var arrParams  = objRequest_a.parameters || [];
-
-					for (var intP = 0; intP < arrParams.length; intP++)
-					{
-						var objParam = arrParams[intP];
-
-						if (objParam.name === 'offset') { intOffset = parseInt(objParam.value, 10) || 0; }
-						if (objParam.name === 'limit')  { intLimit  = parseInt(objParam.value, 10) || 9999; }
-						if (objParam.name === 'search') { strSearch = objParam.value || ''; }
-						if (objParam.name === 'order')
-						{
-							try { arrOrder = JSON.parse(objParam.value) || []; }
-							catch (objE) { arrOrder = []; }
-						}
-					}
-
-					fetchData(function()
-					{
-						cb_a(buildServerResponse(m_arrData, intOffset, intLimit, strSearch, arrOrder));
-					});
-				},
-				cbOnOperation: function(strOperation_a, arrRow_a, strID_a)
-				{
-					console.log('frmEntityLister cbOnOperation', strOperation_a, strID_a);
-					onOperation(strOperation_a, strID_a);
-				},
-				cbOnDblClick: function(arrRow_a, strID_a)
-				{
-					console.log('frmEntityLister cbOnDblClick', strID_a);
-					if (strID_a)
-					{
-						setTimeout(function() { onOperation('EDIT', strID_a); }, 100);
-					}
-				}
-			});
-			m_objLister = m_objForm.getLister('LIST', 'ITEMS');
-		});
-	}
-
-	function resizeList()
-	{
-		if ((m_objLister !== null) && api.isFunction(m_objLister.resize))
-		{
-			m_objLister.resize();
-		}
+		return 'ge-frmEntityLister-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
 	}
 
 	function onOperation(strOperation_a, strCode_a)
@@ -351,96 +366,98 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 		}
 	}
 
-	function fetchConfig(cb_a)
+	function renderLister()
 	{
-		api.loadFile(m_strType, m_strEntity, function(objResponse_a)
+		var strTargetClass = getTargetClass();
+		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
+
+		var strHTML = '<div class="gs-form-root">';
+		strHTML    += '<div class="' + strTargetClass + ' gs-form-content ge-form-content" style="overflow:hidden;"></div>';
+		strHTML    += '</div>';
+
+		objBody.html(strHTML);
+
+		fetchData(function()
 		{
-			if (objResponse_a.error && objResponse_a.error.length > 0)
+			var objInitialData = buildServerResponse(m_arrData, 0, 9999, '', []);
+//console.log(">>>" + JSON.stringify(objInitialData) + "<<<");
+			// the lister as a formbuilder form: one lister field filling the window (formUtils' listerForm)
+			m_objForm = listerForm(api, m_strFormID, strTargetClass,
 			{
-				api.print('frmEntityLister: config not found for ' + m_strType + '/' + m_strEntity);
-				m_objConfig = { fields: [], operations: [] };
-
-				if (api.isFunction(cb_a))
+				listtype:    'LIST',
+				flow:        'PAGED',
+				allowsearch: true,
+				initialData: objInitialData,
+				cbLoadData: function(objRequest_a, cb_a)
 				{
-					cb_a();
-				}
-			}
-			else
-			{
-				m_objConfig = objResponse_a.data || { fields: [], operations: [] };
-				m_objConfig.operations = [];
+					var intOffset  = 0;
+					var intLimit   = 9999;
+					var strSearch  = '';
+					var arrOrder   = [];
+					var arrParams  = objRequest_a.parameters || [];
 
-				// the entity's own operations, or the DEFAULT-ENTITYOPERATION set when it has none of its own
-				api.listFiles('entityoperation', m_strEntity, function(objOwnResponse_a)
-				{
-					var arrOwn = objOwnResponse_a.data || [];
+					for (var intP = 0; intP < arrParams.length; intP++)
+					{
+						var objParam = arrParams[intP];
 
-					if (arrOwn.length > 0)
-					{
-						applyOperations(arrOwn);
-					}
-					else
-					{
-						api.listFiles('entityoperation', 'DEFAULT-ENTITYOPERATION', function(objDefaultResponse_a)
+						if (objParam.name === 'offset')
 						{
-							applyOperations(objDefaultResponse_a.data || []);
-						});
-					}
-				});
-
-				function applyOperations(arrItems)
-				{
-					for (var intI = 0; intI < arrItems.length; intI++)
-					{
-						var arrSections      = arrItems[intI].sections || [];
-						var strCode          = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'CODE');
-						var strCaption       = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'CAPTION');
-						var strCommand       = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'COMMAND');
-						var strRequires      = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'REQUIRESSELECTION');
-						var strParameters    = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'PARAMETERS');
-						var strOrder         = getFieldValueByContainerNameAndFieldName(arrSections, 'FORMDATA', 'ORDER');
-						var objParameters    = {};
-
-						if (strParameters.length > 0)
+							intOffset = parseInt(objParam.value, 10) || 0;
+						}
+						if (objParam.name === 'limit')
+						{
+							intLimit  = parseInt(objParam.value, 10) || 9999;
+						}
+						if (objParam.name === 'search')
+						{
+							strSearch = objParam.value || '';
+						}
+						if (objParam.name === 'order')
 						{
 							try
 							{
-								objParameters = (new Function('return (' + strParameters + ')'))();
+								arrOrder = JSON.parse(objParam.value) || [];
 							}
 							catch (objE)
 							{
-								api.print('frmEntityLister: failed to parse parameters for ' + strCode);
+								arrOrder = [];
 							}
 						}
-
-						m_objConfig.operations.push(
-						{
-							code:               strCode,
-							caption:            strCaption,
-							command:            strCommand,
-							requiresselection:  toBoolean(strRequires),
-							parameters:         objParameters,
-							order:              parseInt(strOrder, 10) || 0
-						});
 					}
 
-					m_objConfig.operations.sort(function(objA_a, objB_a)
+					fetchData(function()
 					{
-						return objA_a.order - objB_a.order;
+						cb_a(buildServerResponse(m_arrData, intOffset, intLimit, strSearch, arrOrder));
 					});
-
-					if (api.isFunction(cb_a))
+				},
+				cbOnOperation: function(strOperation_a, arrRow_a, strID_a)
+				{
+					console.log('frmEntityLister cbOnOperation', strOperation_a, strID_a);
+					onOperation(strOperation_a, strID_a);
+				},
+				cbOnDblClick: function(arrRow_a, strID_a)
+				{
+					console.log('frmEntityLister cbOnDblClick', strID_a);
+					if (strID_a)
 					{
-						cb_a();
+						setTimeout(function()
+						{
+							onOperation('EDIT', strID_a);
+						}, 100);
 					}
 				}
-			}
+			});
+			m_objLister = m_objForm.getLister('LIST', 'ITEMS');
 		});
 	}
 
-	// ============================================================
-	// FORM EVENTS
-	// ============================================================
+	function resizeList()
+	{
+		if ((m_objLister !== null) && api.isFunction(m_objLister.resize))
+		{
+			m_objLister.resize();
+		}
+	}
 
 	this.Form_allowMultipleInstances = function()
 	{
@@ -450,6 +467,15 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 	this.Form_canClose = function()
 	{
 		return true;
+	};
+
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
+	{
+		var intScreenWidth = api.element(window).width();
+		var intScreenHeight = api.element(window).height();
+
+		return { width: Math.floor(intScreenWidth * 0.7), height: Math.floor(intScreenHeight * 0.7) };
 	};
 
 	this.Form_isDirty = function()
@@ -486,18 +512,6 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 			m_objLister.refresh();
 		}
 	};
-
-	// how big a window this form wants (the host sizes and places it)
-	this.Form_getWindowSize = function()
-	{
-		var intScreenWidth = api.element(window).width();
-		var intScreenHeight = api.element(window).height();
-
-		return { width: Math.floor(intScreenWidth * 0.7), height: Math.floor(intScreenHeight * 0.7) };
-	};
-
-	// a record of this entity saved or deleted anywhere: refresh
-	var m_cbNotify = null;
 
 	this.Form_onLoad = function()
 	{

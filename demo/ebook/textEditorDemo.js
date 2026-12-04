@@ -2,116 +2,27 @@
     var api = {
         element: function(strScope_a, strClass_a)
         {
+            var objResult = null;
+
             if (arguments.length === 1)
             {
-                return $(strScope_a);
+                objResult = $(strScope_a);
             }
             else
             {
-                return $(strClass_a, strScope_a);
+                objResult = $(strClass_a, strScope_a);
             }
+
+            return objResult;
         }
     };
 
     // ── toast ─────────────────────────────────────────────────────────────────
     var g_intToastTimer = null;
 
-    function showToast(strMsg_a)
-    {
-        var objToast = $('#toast');
-        objToast.text(strMsg_a).show();
-        if (g_intToastTimer) { clearTimeout(g_intToastTimer); }
-        g_intToastTimer = setTimeout(function() { objToast.hide(); }, 2400);
-    }
-
-    // ── MD → HTML conversion ──────────────────────────────────────────────────
-    function mdInline(str_a)
-    {
-        var strOut = $('<div>').text(str_a).html(); // html-encode
-        strOut = strOut.replace(/`([^`]+)`/g, '<code>$1</code>');
-        strOut = strOut.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-        strOut = strOut.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-        strOut = strOut.replace(/__(.+?)__/g, '<strong>$1</strong>');
-        strOut = strOut.replace(/\*(.+?)\*/g, '<em>$1</em>');
-        strOut = strOut.replace(/_(.+?)_/g, '<em>$1</em>');
-        strOut = strOut.replace(/  $/, '<br>');
-        return strOut;
-    }
-
-    function mdToHtml(strMd_a)
-    {
-        var arrLines = strMd_a.split(/\r?\n/);
-        var strOut = '';
-        var blnInPre = false;
-        var blnInOl = false;
-        var blnInUl = false;
-        var intI = 0;
-
-        function closeLists()
-        {
-            if (blnInOl) { strOut += '</ol>'; blnInOl = false; }
-            if (blnInUl) { strOut += '</ul>'; blnInUl = false; }
-        }
-
-        while (intI < arrLines.length)
-        {
-            var strLine    = arrLines[intI];
-            var strTrimmed = strLine.trim();
-
-            if (strTrimmed.match(/^```/))
-            {
-                closeLists();
-                if (!blnInPre) { strOut += '<pre>'; blnInPre = true; }
-                else           { strOut += '</pre>'; blnInPre = false; }
-                intI = intI + 1;
-                continue;
-            }
-
-            if (blnInPre)
-            {
-                strOut += $('<div>').text(strLine).html() + '\n';
-                intI = intI + 1;
-                continue;
-            }
-
-            if      (strTrimmed.match(/^#{4,} /)) { closeLists(); strOut += '<h3>' + mdInline(strTrimmed.replace(/^#{4,} /, '')) + '</h3>'; }
-            else if (strTrimmed.match(/^### /))    { closeLists(); strOut += '<h3>' + mdInline(strTrimmed.replace(/^### /, ''))  + '</h3>'; }
-            else if (strTrimmed.match(/^## /))     { closeLists(); strOut += '<h2>' + mdInline(strTrimmed.replace(/^## /, ''))   + '</h2>'; }
-            else if (strTrimmed.match(/^# /))      { closeLists(); strOut += '<h1>' + mdInline(strTrimmed.replace(/^# /, ''))    + '</h1>'; }
-            else if (strTrimmed.match(/^(\-{3,}|\*{3,}|_{3,})$/)) { closeLists(); strOut += '<hr>'; }
-            else if (strTrimmed.match(/^\d+\.\s+/))
-            {
-                if (blnInUl) { strOut += '</ul>'; blnInUl = false; }
-                if (!blnInOl) { strOut += '<ol>'; blnInOl = true; }
-                strOut += '<li>' + mdInline(strTrimmed.replace(/^\d+\.\s+/, '')) + '</li>';
-            }
-            else if (strTrimmed.match(/^[-*+]\s+/))
-            {
-                if (blnInOl) { strOut += '</ol>'; blnInOl = false; }
-                if (!blnInUl) { strOut += '<ul>'; blnInUl = true; }
-                strOut += '<li>' + mdInline(strTrimmed.replace(/^[-*+]\s+/, '')) + '</li>';
-            }
-            else if (strTrimmed === '') { closeLists(); strOut += '<p><br></p>'; }
-            else                        { closeLists(); strOut += '<p>' + mdInline(strTrimmed) + '</p>'; }
-
-            intI = intI + 1;
-        }
-
-        closeLists();
-        if (blnInPre) { strOut += '</pre>'; }
-
-        return strOut;
-    }
-
-    // ── EPUB builder ──────────────────────────────────────────────────────────
-    function escXml(str_a)
-    {
-        return String(str_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-    }
-
     function buildEpub(strTitle_a, strAuthor_a)
     {
-        var objRich     = $('#ms-editor .gs-texteditor-rich')[0];
+        var objRich     = $('#ms-editor .ge-texteditor-rich')[0];
         var arrChildren = Array.prototype.slice.call(objRich.childNodes);
         var arrChapters = [];
         var objCurrent  = { title: '', html: '' };
@@ -122,7 +33,10 @@
             var objNode = arrChildren[intI];
             if (objNode.nodeType === 1 && objNode.tagName === 'H1')
             {
-                if (objCurrent.html.trim().length > 0 || objCurrent.title.length > 0) { arrChapters.push(objCurrent); }
+                if (objCurrent.html.trim().length > 0 || objCurrent.title.length > 0)
+                {
+                    arrChapters.push(objCurrent);
+                }
                 objCurrent = { title: objNode.innerText || '', html: '' };
             }
             else
@@ -131,11 +45,21 @@
             }
             intI = intI + 1;
         }
-        if (objCurrent.html.trim().length > 0 || objCurrent.title.length > 0) { arrChapters.push(objCurrent); }
-        if (arrChapters.length === 0) { arrChapters.push({ title: '', html: objRich.innerHTML }); }
+        if (objCurrent.html.trim().length > 0 || objCurrent.title.length > 0)
+        {
+            arrChapters.push(objCurrent);
+        }
+        if (arrChapters.length === 0)
+        {
+            arrChapters.push({ title: '', html: objRich.innerHTML });
+        }
 
         var objZip  = new JSZip();
-        var strUUID = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c_a) { var r = Math.random()*16|0; return (c_a==='x'?r:(r&0x3|0x8)).toString(16); });
+        var strUUID = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c_a)
+        {
+            var r = Math.random()*16|0;
+            return (c_a==='x'?r:(r&0x3|0x8)).toString(16);
+        });
         var strNow  = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 
         objZip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
@@ -215,77 +139,10 @@
         return objZip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE', compressionOptions: { level: 9 } });
     }
 
-
-    // ── Rich HTML → CyborgWiki conversion ────────────────────────────────────
-    function richToWiki(objEl_a)
+    // ── EPUB builder ──────────────────────────────────────────────────────────
+    function escXml(str_a)
     {
-        var arrLines = [];
-        var arrNodes = Array.prototype.slice.call(objEl_a.childNodes);
-        var intI = 0;
-
-        while (intI < arrNodes.length)
-        {
-            var objNode = arrNodes[intI];
-            arrLines.push(nodeToWiki(objNode));
-            intI = intI + 1;
-        }
-
-        return arrLines.join('\n');
-    }
-
-    function nodeToWiki(objNode_a)
-    {
-        if (objNode_a.nodeType === 3) // text node
-        {
-            return objNode_a.nodeValue;
-        }
-
-        if (objNode_a.nodeType !== 1)
-        {
-            return '';
-        }
-
-        var strTag     = objNode_a.tagName.toUpperCase();
-        var strInner   = innerNodesToWiki(objNode_a);
-        var strText    = objNode_a.innerText || objNode_a.textContent || '';
-
-        switch (strTag)
-        {
-            case 'H1':   return '= ' + strText.trim() + ' =';
-            case 'H2':   return '== ' + strText.trim() + ' ==';
-            case 'H3':   return '=== ' + strText.trim() + ' ===';
-            case 'H4':
-            case 'H5':
-            case 'H6':   return '==== ' + strText.trim() + ' ====';
-            case 'B':
-            case 'STRONG': return "'''" + strInner + "'''";
-            case 'I':
-            case 'EM':   return "''" + strInner + "''";
-            case 'HR':   return '- - - -';
-            case 'BR':   return '';
-            case 'PRE':
-            case 'CODE': return '<code>' + strText + '</code>';
-            case 'A':
-                var strHref  = objNode_a.getAttribute('href') || '';
-                var strLabel = strText.trim();
-                return '[' + strHref + '|' + strLabel + ']';
-            case 'UL':
-                return listToWiki(objNode_a, '*');
-            case 'OL':
-                return listToWiki(objNode_a, '#');
-            case 'LI':
-                return strInner;
-            case 'TABLE':
-                return tableToWiki(objNode_a);
-            case 'P':
-                var strPContent = strInner.trim();
-                return strPContent.length === 0 ? '' : strPContent;
-            case 'DIV':
-            case 'SPAN':
-                return strInner;
-            default:
-                return strInner;
-        }
+        return String(str_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     }
 
     function innerNodesToWiki(objEl_a)
@@ -318,50 +175,224 @@
         return strOut.replace(/\n$/, '');
     }
 
-    function tableToWiki(objEl_a)
+    // ── MD → HTML conversion ──────────────────────────────────────────────────
+    function mdInline(str_a)
     {
-        var strOut  = '{|\n';
-        var arrRows = objEl_a.querySelectorAll('tr');
-        var intR = 0;
+        var strOut = $('<div>').text(str_a).html(); // html-encode
+        strOut = strOut.replace(/`([^`]+)`/g, '<code>$1</code>');
+        strOut = strOut.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+        strOut = strOut.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        strOut = strOut.replace(/__(.+?)__/g, '<strong>$1</strong>');
+        strOut = strOut.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        strOut = strOut.replace(/_(.+?)_/g, '<em>$1</em>');
+        strOut = strOut.replace(/  $/, '<br>');
+        return strOut;
+    }
 
-        while (intR < arrRows.length)
+    function mdToHtml(strMd_a)
+    {
+        var arrLines = strMd_a.split(/\r?\n/);
+        var strOut = '';
+        var blnInPre = false;
+        var blnInOl = false;
+        var blnInUl = false;
+        var intI = 0;
+
+        function closeLists()
         {
-            var arrCells = Array.prototype.slice.call(arrRows[intR].childNodes).filter(function(objN_a)
+            if (blnInOl)
             {
-                return objN_a.nodeType === 1 && (objN_a.tagName === 'TD' || objN_a.tagName === 'TH');
-            });
-
-            if (arrCells.length === 0)
-            {
-                intR = intR + 1;
-                continue;
+                strOut += '</ol>';
+                blnInOl = false;
             }
-
-            var blnHeader = arrCells[0].tagName === 'TH';
-            var strPrefix = blnHeader ? '! ' : '| ';
-            var strSep    = blnHeader ? ' !! ' : ' || ';
-            var arrVals   = [];
-            var intC = 0;
-
-            while (intC < arrCells.length)
+            if (blnInUl)
             {
-                arrVals.push(innerNodesToWiki(arrCells[intC]).trim());
-                intC = intC + 1;
+                strOut += '</ul>';
+                blnInUl = false;
             }
-
-            if (intR > 0) { strOut += '|-\n'; }
-            strOut += strPrefix + arrVals.join(strSep) + '\n';
-            intR = intR + 1;
         }
 
-        strOut += '|}';
+        while (intI < arrLines.length)
+        {
+            var strLine    = arrLines[intI];
+            var strTrimmed = strLine.trim();
+
+            if (strTrimmed.match(/^```/))
+            {
+                closeLists();
+                if (!blnInPre)
+                {
+                    strOut += '<pre>';
+                    blnInPre = true;
+                }
+                else
+                {
+                    strOut += '</pre>';
+                    blnInPre = false;
+                }
+            }
+            else if (blnInPre)
+            {
+                strOut += $('<div>').text(strLine).html() + '\n';
+            }
+            else if (strTrimmed.match(/^#{4,} /))
+            {
+                closeLists();
+                strOut += '<h3>' + mdInline(strTrimmed.replace(/^#{4,} /, '')) + '</h3>';
+            }
+            else if (strTrimmed.match(/^### /))
+            {
+                closeLists();
+                strOut += '<h3>' + mdInline(strTrimmed.replace(/^### /, ''))  + '</h3>';
+            }
+            else if (strTrimmed.match(/^## /))
+            {
+                closeLists();
+                strOut += '<h2>' + mdInline(strTrimmed.replace(/^## /, ''))   + '</h2>';
+            }
+            else if (strTrimmed.match(/^# /))
+            {
+                closeLists();
+                strOut += '<h1>' + mdInline(strTrimmed.replace(/^# /, ''))    + '</h1>';
+            }
+            else if (strTrimmed.match(/^(\-{3,}|\*{3,}|_{3,})$/))
+            {
+                closeLists();
+                strOut += '<hr>';
+            }
+            else if (strTrimmed.match(/^\d+\.\s+/))
+            {
+                if (blnInUl)
+                {
+                    strOut += '</ul>';
+                    blnInUl = false;
+                }
+                if (!blnInOl)
+                {
+                    strOut += '<ol>';
+                    blnInOl = true;
+                }
+                strOut += '<li>' + mdInline(strTrimmed.replace(/^\d+\.\s+/, '')) + '</li>';
+            }
+            else if (strTrimmed.match(/^[-*+]\s+/))
+            {
+                if (blnInOl)
+                {
+                    strOut += '</ol>';
+                    blnInOl = false;
+                }
+                if (!blnInUl)
+                {
+                    strOut += '<ul>';
+                    blnInUl = true;
+                }
+                strOut += '<li>' + mdInline(strTrimmed.replace(/^[-*+]\s+/, '')) + '</li>';
+            }
+            else if (strTrimmed === '')
+            {
+                closeLists();
+                strOut += '<p><br></p>';
+            }
+            else
+            {
+                closeLists();
+                strOut += '<p>' + mdInline(strTrimmed) + '</p>';
+            }
+
+            intI = intI + 1;
+        }
+
+        closeLists();
+        if (blnInPre)
+        {
+            strOut += '</pre>';
+        }
+
         return strOut;
+    }
+
+    function nodeToWiki(objNode_a)
+    {
+        var strResult = '';
+        var strTag = '';
+        var strInner = '';
+        var strText = '';
+        var strPContent = '';
+
+        if (objNode_a.nodeType === 3) // text node
+        {
+            strResult = objNode_a.nodeValue;
+        }
+        else if (objNode_a.nodeType === 1)
+        {
+            strTag   = objNode_a.tagName.toUpperCase();
+            strInner = innerNodesToWiki(objNode_a);
+            strText  = objNode_a.innerText || objNode_a.textContent || '';
+
+            switch (strTag)
+            {
+                case 'H1':
+                    strResult = '= ' + strText.trim() + ' =';
+                    break;
+                case 'H2':
+                    strResult = '== ' + strText.trim() + ' ==';
+                    break;
+                case 'H3':
+                    strResult = '=== ' + strText.trim() + ' ===';
+                    break;
+                case 'H4':
+                case 'H5':
+                case 'H6':
+                    strResult = '==== ' + strText.trim() + ' ====';
+                    break;
+                case 'B':
+                case 'STRONG':
+                    strResult = "'''" + strInner + "'''";
+                    break;
+                case 'I':
+                case 'EM':
+                    strResult = "''" + strInner + "''";
+                    break;
+                case 'HR':
+                    strResult = '- - - -';
+                    break;
+                case 'BR':
+                    strResult = '';
+                    break;
+                case 'PRE':
+                case 'CODE':
+                    strResult = '<code>' + strText + '</code>';
+                    break;
+                case 'A':
+                    strResult = '[' + (objNode_a.getAttribute('href') || '') + '|' + strText.trim() + ']';
+                    break;
+                case 'UL':
+                    strResult = listToWiki(objNode_a, '*');
+                    break;
+                case 'OL':
+                    strResult = listToWiki(objNode_a, '#');
+                    break;
+                case 'TABLE':
+                    strResult = tableToWiki(objNode_a);
+                    break;
+                case 'P':
+                    strPContent = strInner.trim();
+                    strResult = (strPContent.length === 0) ? '' : strPContent;
+                    break;
+                default:
+                    // LI, DIV, SPAN and the rest: what is inside
+                    strResult = strInner;
+                    break;
+            }
+        }
+
+        return strResult;
     }
 
     // ── cbOnOperation handler ─────────────────────────────────────────────────
     function onOperation(strCode_a, strCurrentValue_a)
     {
-        var objRich = $('#ms-editor .gs-texteditor-rich');
+        var objRich = $('#ms-editor .ge-texteditor-rich');
 
         switch (strCode_a)
         {
@@ -407,7 +438,10 @@
 
             case 'WIKI-RICH':
                 var strWikiRaw = objRich[0].innerText || '';
-                if (strWikiRaw.trim().length === 0) { break; }
+                if (strWikiRaw.trim().length === 0)
+                {
+                    break;
+                }
                 objRich.html(cyborgWikiToHtml(strWikiRaw, '', '', []));
                 showToast('Wiki converted to rich text');
                 break;
@@ -419,7 +453,10 @@
 
             case 'MD-RICH':
                 var strRaw = objRich[0].innerText || '';
-                if (strRaw.trim().length === 0) { break; }
+                if (strRaw.trim().length === 0)
+                {
+                    break;
+                }
                 objRich.html(mdToHtml(strRaw));
                 showToast('Markdown converted');
                 break;
@@ -427,7 +464,11 @@
             case 'EPUB':
                 var strTitle  = $('#input-title').val().trim()  || 'My Book';
                 var strAuthor = $('#input-author').val().trim() || 'Unknown Author';
-                if ((objRich[0].innerText || '').trim().length === 0) { alert('Nothing to export.'); break; }
+                if ((objRich[0].innerText || '').trim().length === 0)
+                {
+                    alert('Nothing to export.');
+                    break;
+                }
                 showToast('Building EPUB\u2026');
                 buildEpub(strTitle, strAuthor).then(function(objBlob_a)
                 {
@@ -449,8 +490,80 @@
         }
     }
 
+    // ── Rich HTML → CyborgWiki conversion ────────────────────────────────────
+    function richToWiki(objEl_a)
+    {
+        var arrLines = [];
+        var arrNodes = Array.prototype.slice.call(objEl_a.childNodes);
+        var intI = 0;
+
+        while (intI < arrNodes.length)
+        {
+            var objNode = arrNodes[intI];
+            arrLines.push(nodeToWiki(objNode));
+            intI = intI + 1;
+        }
+
+        return arrLines.join('\n');
+    }
+
+    function showToast(strMsg_a)
+    {
+        var objToast = $('#toast');
+        objToast.text(strMsg_a).show();
+        if (g_intToastTimer)
+        {
+            clearTimeout(g_intToastTimer);
+        }
+        g_intToastTimer = setTimeout(function()
+        {
+            objToast.hide();
+        }, 2400);
+    }
+
+    function tableToWiki(objEl_a)
+    {
+        var strOut  = '{|\n';
+        var arrRows = objEl_a.querySelectorAll('tr');
+        var intR = 0;
+
+        while (intR < arrRows.length)
+        {
+            var arrCells = Array.prototype.slice.call(arrRows[intR].childNodes).filter(function(objN_a)
+            {
+                return objN_a.nodeType === 1 && (objN_a.tagName === 'TD' || objN_a.tagName === 'TH');
+            });
+
+            // (a row with no cells is passed over)
+            if (arrCells.length > 0)
+            {
+                var blnHeader = arrCells[0].tagName === 'TH';
+                var strPrefix = blnHeader ? '! ' : '| ';
+                var strSep    = blnHeader ? ' !! ' : ' || ';
+                var arrVals   = [];
+                var intC = 0;
+
+                while (intC < arrCells.length)
+                {
+                    arrVals.push(innerNodesToWiki(arrCells[intC]).trim());
+                    intC = intC + 1;
+                }
+
+                if (intR > 0)
+                {
+                    strOut += '|-\n';
+                }
+                strOut += strPrefix + arrVals.join(strSep) + '\n';
+            }
+            intR = intR + 1;
+        }
+
+        strOut += '|}';
+        return strOut;
+    }
+
     // ── paste intercept: always plain text into rich editor ───────────────────
-    $(document).on('paste', '#ms-editor .gs-texteditor-rich', function(objEvt_a)
+    $(document).on('paste', '#ms-editor .ge-texteditor-rich', function(objEvt_a)
     {
         objEvt_a.preventDefault();
         var strPlain = (objEvt_a.originalEvent || objEvt_a).clipboardData.getData('text/plain');
@@ -488,36 +601,40 @@
     // ── structure panel ───────────────────────────────────────────────────────
     $('#btn-structure').on('click', function()
     {
-        var arrH = $('#ms-editor .gs-texteditor-rich').find('h1, h2, h3');
+        var arrH = $('#ms-editor .ge-texteditor-rich').find('h1, h2, h3');
         var objList  = $('#struct-list');
         var objBadge = $('#struct-badge');
+
+        var strHTML = '';
+        var intI = 0;
 
         if (arrH.length === 0)
         {
             objList.html('<div style="padding:12px; font-size:12px; color:#adb5bd;">No headings found.</div>');
             objBadge.hide();
-            return;
         }
-
-        var strHTML = '';
-        var intI = 0;
-
-        while (intI < arrH.length)
+        else
         {
-            var objH    = arrH[intI];
-            var strTag  = objH.tagName.toLowerCase();
-            var strSafe = $('<div>').text(objH.innerText).html();
-            strHTML += '<div class="struct-item ' + strTag + '" data-idx="' + intI + '">' + strSafe + '</div>';
-            intI = intI + 1;
+            while (intI < arrH.length)
+            {
+                var objH    = arrH[intI];
+                var strTag  = objH.tagName.toLowerCase();
+                var strSafe = $('<div>').text(objH.innerText).html();
+                strHTML += '<div class="struct-item ge-structitem ' + strTag + '" data-idx="' + intI + '">' + strSafe + '</div>';
+                intI = intI + 1;
+            }
+
+            objList.html(strHTML);
+            objBadge.text(arrH.length).show();
+
+            objList.find('.ge-structitem').on('click', function()
+            {
+                var intIdx = parseInt($(this).attr('data-idx'), 10);
+                var objTarget = $('#ms-editor .ge-texteditor-rich').find('h1, h2, h3')[intIdx];
+                if (objTarget)
+                {
+                    objTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
         }
-
-        objList.html(strHTML);
-        objBadge.text(arrH.length).show();
-
-        objList.find('.struct-item').on('click', function()
-        {
-            var intIdx = parseInt($(this).attr('data-idx'), 10);
-            var objTarget = $('#ms-editor .gs-texteditor-rich').find('h1, h2, h3')[intIdx];
-            if (objTarget) { objTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-        });
     });

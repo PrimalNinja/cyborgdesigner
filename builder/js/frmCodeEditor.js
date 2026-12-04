@@ -29,150 +29,6 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 	// PRIVATE
 	// ============================================================
 
-	// the code box as tall as the window leaves it: the content area's height less the editor's own toolbar and
-	// status line (the gutter follows the box); called once drawn and from Form_onResize
-	function fitEditor()
-	{
-		var objContent = api.element('#' + m_strFormID, '.gs-form-content');
-		var objWrapper = api.element('#' + m_strFormID, '.ge-texteditor-code-wrapper');
-		var objCode = api.element('#' + m_strFormID, '.ge-texteditor-code');
-		var objGutter = api.element('#' + m_strFormID, '.ge-texteditor-code-gutter');
-		var intHeight = 0;
-
-		if ((objContent.length > 0) && (objWrapper.length > 0) && (objCode.length > 0) && (objContent.innerHeight() > 0))
-		{
-			intHeight = objContent.innerHeight() - 20;
-			objContent.find('.ge-texteditor-container').children().each(function()
-			{
-				if (!api.element(this).is(objWrapper))
-				{
-					intHeight -= api.element(this).outerHeight(true);
-				}
-			});
-			intHeight = Math.max(80, intHeight);
-			objWrapper.css('height', intHeight + 'px');
-			objCode.css({ height: intHeight + 'px', resize: 'none' });
-			if (objGutter.length > 0)
-			{
-				objGutter.css('height', intHeight + 'px');
-			}
-		}
-	}
-
-	function getTargetClass()
-	{
-		return 'ge-frmCodeEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
-	}
-
-	// the text document's code: <entity>.js - a form's js beside its layout (formlayout/<entity>.js); any other hook
-	// point is <entity>--<hookpoint>.js
-	function getStorageCode()
-	{
-		var strEntity = (m_strEntity || '').toLowerCase();
-		var strHook = (m_strHookPoint || 'FORM').toUpperCase();
-
-		return ((strHook === 'FORM') ? strEntity : (strEntity + '--' + strHook.toLowerCase())) + '.js';
-	}
-
-	function fetchSource(cb_a)
-	{
-		var strStorageCode = getStorageCode();
-
-		api.loadFile(m_strType, strStorageCode, function(objResponse_a)
-		{
-			if (objResponse_a.error && objResponse_a.error.length > 0)
-			{
-				// not found is normal for a new hook - start with the template, if any
-				m_strSource = m_strTemplate;
-				m_blnStored = false;
-			}
-			else
-			{
-				// a text document is its text; an older code record its source
-				m_strSource = (typeof objResponse_a.data === 'string') ? objResponse_a.data : String((objResponse_a.data || {}).source || '');
-				m_blnStored = true;
-			}
-
-			if (api.isFunction(cb_a))
-			{
-				cb_a();
-			}
-		});
-	}
-
-	function renderEditor()
-	{
-		var strTargetClass = getTargetClass();
-		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
-		var blnReadOnly    = (m_strMode === 'view');
-
-		var strHTML = '<div class="gs-form-root">';
-		strHTML    += '<div class="gs-form-toolbar">';
-		strHTML    += '<button type="button" class="gs-toolbar-btn" data-operation="CLOSE">Close</button>';
-
-		if (!blnReadOnly)
-		{
-			strHTML += '<button type="button" class="gs-toolbar-btn" data-operation="SAVE">Save</button>';
-		}
-
-		if (!blnReadOnly)
-		{
-			// dimmed, not hidden, while there is no document to delete (the editor opened on the default copy)
-			strHTML += '<button type="button" class="gs-toolbar-btn" data-operation="DELETE"' + (m_blnStored ? '' : ' disabled') + '>Delete</button>';
-		}
-
-		strHTML += '</div>';
-		strHTML += '<div class="gs-form-content" style="padding:10px;">';
-		strHTML += '<div class="' + strTargetClass + '"></div>';
-		strHTML += '</div>';
-		strHTML += '</div>';
-
-		objBody.html(strHTML);
-
-		api.element('#' + m_strFormID, '.gs-toolbar-btn').on('click', function()
-		{
-			var strOperation = api.element(this).attr('data-operation');
-			onToolbarOperation(strOperation);
-		});
-
-		m_objEditor = new textEditor(api, m_strFormID,
-		{
-			target:          strTargetClass,
-			mode:            'CODE',
-			language:        m_strLanguage,
-			readonly:        blnReadOnly,
-			rows:            20,
-			showlinenumbers: true,
-			showstatus:      true,
-			allowload:       false,   // persistence is owned by this form's Save, not the editor's file buttons
-			allowsave:       false,
-			initialvalue:    m_strSource,
-			placeholder:     'Enter ' + m_strLanguage + ' code...',
-			cbOnChange: function(strValue_a)
-			{
-				m_blnDirty = true;
-			}
-		});
-
-		setTimeout(fitEditor, 0);
-	}
-
-	function onToolbarOperation(strOperation_a)
-	{
-		if (strOperation_a === 'CLOSE')
-		{
-			doClose();
-		}
-		else if (strOperation_a === 'SAVE')
-		{
-			doSave();
-		}
-		else if (strOperation_a === 'DELETE')
-		{
-			doDelete();
-		}
-	}
-
 	function doClose()
 	{
 		api.closeForm(m_strFormID);
@@ -242,9 +98,149 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 		}
 	}
 
-	// ============================================================
-	// FORM EVENTS
-	// ============================================================
+	function fetchSource(cb_a)
+	{
+		var strStorageCode = getStorageCode();
+
+		api.loadFile(m_strType, strStorageCode, function(objResponse_a)
+		{
+			if (objResponse_a.error && objResponse_a.error.length > 0)
+			{
+				// not found is normal for a new hook - start with the template, if any
+				m_strSource = m_strTemplate;
+				m_blnStored = false;
+			}
+			else
+			{
+				// a text document is its text; an older code record its source
+				m_strSource = (typeof objResponse_a.data === 'string') ? objResponse_a.data : String((objResponse_a.data || {}).source || '');
+				m_blnStored = true;
+			}
+
+			if (api.isFunction(cb_a))
+			{
+				cb_a();
+			}
+		});
+	}
+
+	// the code box as tall as the window leaves it: the content area's height less the editor's own toolbar and
+	// status line (the gutter follows the box); called once drawn and from Form_onResize
+	function fitEditor()
+	{
+		var objContent = api.element('#' + m_strFormID, '.ge-form-content');
+		var objWrapper = api.element('#' + m_strFormID, '.ge-texteditor-code-wrapper');
+		var objCode = api.element('#' + m_strFormID, '.ge-texteditor-code');
+		var objGutter = api.element('#' + m_strFormID, '.ge-texteditor-code-gutter');
+		var intHeight = 0;
+
+		if ((objContent.length > 0) && (objWrapper.length > 0) && (objCode.length > 0) && (objContent.innerHeight() > 0))
+		{
+			intHeight = objContent.innerHeight() - 20;
+			objContent.find('.ge-texteditor-container').children().each(function()
+			{
+				if (!api.element(this).is(objWrapper))
+				{
+					intHeight -= api.element(this).outerHeight(true);
+				}
+			});
+			intHeight = Math.max(80, intHeight);
+			objWrapper.css('height', intHeight + 'px');
+			objCode.css({ height: intHeight + 'px', resize: 'none' });
+			if (objGutter.length > 0)
+			{
+				objGutter.css('height', intHeight + 'px');
+			}
+		}
+	}
+
+	// the text document's code: <entity>.js - a form's js beside its layout (formlayout/<entity>.js); any other hook
+	// point is <entity>--<hookpoint>.js
+	function getStorageCode()
+	{
+		var strEntity = (m_strEntity || '').toLowerCase();
+		var strHook = (m_strHookPoint || 'FORM').toUpperCase();
+
+		return ((strHook === 'FORM') ? strEntity : (strEntity + '--' + strHook.toLowerCase())) + '.js';
+	}
+
+	function getTargetClass()
+	{
+		return 'ge-frmCodeEditor-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
+	}
+
+	function onToolbarOperation(strOperation_a)
+	{
+		if (strOperation_a === 'CLOSE')
+		{
+			doClose();
+		}
+		else if (strOperation_a === 'SAVE')
+		{
+			doSave();
+		}
+		else if (strOperation_a === 'DELETE')
+		{
+			doDelete();
+		}
+	}
+
+	function renderEditor()
+	{
+		var strTargetClass = getTargetClass();
+		var objBody        = api.element('#' + m_strFormID, '.ge-formbody');
+		var blnReadOnly    = (m_strMode === 'view');
+
+		var strHTML = '<div class="gs-form-root">';
+		strHTML    += '<div class="gs-form-toolbar ge-form-toolbar">';
+		strHTML    += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="CLOSE">Close</button>';
+
+		if (!blnReadOnly)
+		{
+			strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="SAVE">Save</button>';
+		}
+
+		if (!blnReadOnly)
+		{
+			// dimmed, not hidden, while there is no document to delete (the editor opened on the default copy)
+			strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="DELETE"' + (m_blnStored ? '' : ' disabled') + '>Delete</button>';
+		}
+
+		strHTML += '</div>';
+		strHTML += '<div class="gs-form-content ge-form-content" style="padding:10px;">';
+		strHTML += '<div class="' + strTargetClass + '"></div>';
+		strHTML += '</div>';
+		strHTML += '</div>';
+
+		objBody.html(strHTML);
+
+		api.element('#' + m_strFormID, '.ge-formtoolbar-btn').on('click', function()
+		{
+			var strOperation = api.element(this).attr('data-operation');
+			onToolbarOperation(strOperation);
+		});
+
+		m_objEditor = new textEditor(api, m_strFormID,
+		{
+			target:          strTargetClass,
+			mode:            'CODE',
+			language:        m_strLanguage,
+			readonly:        blnReadOnly,
+			rows:            20,
+			showlinenumbers: true,
+			showstatus:      true,
+			allowload:       false,   // persistence is owned by this form's Save, not the editor's file buttons
+			allowsave:       false,
+			initialvalue:    m_strSource,
+			placeholder:     'Enter ' + m_strLanguage + ' code...',
+			cbOnChange: function(strValue_a)
+			{
+				m_blnDirty = true;
+			}
+		});
+
+		setTimeout(fitEditor, 0);
+	}
 
 	this.Form_allowMultipleInstances = function()
 	{
@@ -272,6 +268,15 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 		return blnCanClose;
 	};
 
+	// how big a window this form wants (the host sizes and places it)
+	this.Form_getWindowSize = function()
+	{
+		var intScreenWidth = api.element(window).width();
+		var intScreenHeight = api.element(window).height();
+
+		return { width: Math.min(820, Math.floor(intScreenWidth * 0.6)), height: Math.min(680, Math.floor(intScreenHeight * 0.8)) };
+	};
+
 	this.Form_isDirty = function()
 	{
 		return m_blnDirty;
@@ -295,15 +300,6 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 
 	this.Form_onFocus = function(objParameters_a)
 	{
-	};
-
-	// how big a window this form wants (the host sizes and places it)
-	this.Form_getWindowSize = function()
-	{
-		var intScreenWidth = api.element(window).width();
-		var intScreenHeight = api.element(window).height();
-
-		return { width: Math.min(820, Math.floor(intScreenWidth * 0.6)), height: Math.min(680, Math.floor(intScreenHeight * 0.8)) };
 	};
 
 	this.Form_onLoad = function()

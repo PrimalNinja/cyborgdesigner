@@ -19,66 +19,46 @@ function os(objOptions_a)
 	// PRIVATE
 	// ============================================================
 
-	function registerForm(strFormName_a, strFormGUID_a, objFormInstance_a)
-	{
-		m_arrRegisteredForms.push(
-		{
-			formName: strFormName_a,
-			formGUID: strFormGUID_a,
-			formInstance: objFormInstance_a
-		});
-	}
+	this.host = 'standalone';
 
-	function unregisterForm(strFormGUID_a)
-	{
-		var arrUpdated = [];
-		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
-		{
-			if (m_arrRegisteredForms[intI].formGUID !== strFormGUID_a)
-			{
-				arrUpdated.push(m_arrRegisteredForms[intI]);
-			}
-		}
-		m_arrRegisteredForms = arrUpdated;
-	}
+	// notifications between forms: a saved or deleted record tells every lister of that entity to refresh
+	var m_arrNotifyCB = [];
 
-	function isFormRegistered(strFormName_a)
+	// in-page dialogs (the browser's own are blocked in some hosts)
+	var m_objDialogs = new dialogs(function(strScope_a, strElement_a)
 	{
-		var blnResult = false;
-		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
-		{
-			if (m_arrRegisteredForms[intI].formName === strFormName_a)
-			{
-				blnResult = true;
-			}
-		}
-		return blnResult;
-	}
+		return m_objThis.element(strScope_a, strElement_a);
+	});
 
-	function getRegisteredForm(strFormName_a)
-	{
-		var objResult = null;
-		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
-		{
-			if (objResult === null && m_arrRegisteredForms[intI].formName === strFormName_a)
-			{
-				objResult = m_arrRegisteredForms[intI];
-			}
-		}
-		return objResult;
-	}
+	var m_arrProjectChangedCB = [];
 
-	function getRegisteredFormByGUID(strFormGUID_a)
+	function callServer(objData_a, objErrorResponse_a, cb_a)
 	{
-		var objResult = null;
-		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
+		var objAjax =
 		{
-			if (objResult === null && m_arrRegisteredForms[intI].formGUID === strFormGUID_a)
+			url: 'ws/server.php',
+			method: 'POST',
+			data: objData_a,
+			dataType: 'json',
+			success: function(objResponse_a)
 			{
-				objResult = m_arrRegisteredForms[intI];
+				if (m_objThis.isFunction(cb_a))
+				{
+					cb_a(objResponse_a);
+				}
+			},
+			error: function(objXHR_a)
+			{
+				if (m_objThis.isFunction(cb_a))
+				{
+					var objResponse = objErrorResponse_a;
+					objResponse.error = 'Request failed: ' + objXHR_a.status;
+					cb_a(objResponse);
+				}
 			}
-		}
-		return objResult;
+		};
+
+		$.ajax(objAjax);
 	}
 
 	function createFormDOM(strFormGUID_a)
@@ -89,7 +69,7 @@ function os(objOptions_a)
 		{
 			var objForm = document.createElement('div');
 			objForm.id = strFormGUID_a;
-			objForm.className = 'gs-form gs-resizable';
+			objForm.className = 'gs-form ge-form gs-resizable ge-resizable';
 			objForm.style.zIndex = m_intZOrder;
 
 			var objTitleBar = document.createElement('div');
@@ -139,9 +119,114 @@ function os(objOptions_a)
 		}
 	}
 
+	function getRegisteredForm(strFormName_a)
+	{
+		var objResult = null;
+		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
+		{
+			if (objResult === null && m_arrRegisteredForms[intI].formName === strFormName_a)
+			{
+				objResult = m_arrRegisteredForms[intI];
+			}
+		}
+		return objResult;
+	}
+
+	function getRegisteredFormByGUID(strFormGUID_a)
+	{
+		var objResult = null;
+		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
+		{
+			if (objResult === null && m_arrRegisteredForms[intI].formGUID === strFormGUID_a)
+			{
+				objResult = m_arrRegisteredForms[intI];
+			}
+		}
+		return objResult;
+	}
+
+	function initialise()
+	{
+		document.addEventListener('keydown', function(objEvent_a)
+		{
+			if (objEvent_a.key === 'Escape')
+			{
+				var strTarget = '';
+
+				if (m_strFocusedGUID.length > 0)
+				{
+					strTarget = m_strFocusedGUID;
+				}
+				else if (m_arrFormStack.length > 0)
+				{
+					strTarget = m_arrFormStack[m_arrFormStack.length - 1];
+				}
+
+				if (strTarget.length > 0)
+				{
+					m_objThis.closeForm(strTarget);
+				}
+			}
+		});
+	}
+
+	function isFormRegistered(strFormName_a)
+	{
+		var blnResult = false;
+		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
+		{
+			if (m_arrRegisteredForms[intI].formName === strFormName_a)
+			{
+				blnResult = true;
+			}
+		}
+		return blnResult;
+	}
+
+	function makeDraggable(objForm_a, objHandle_a, strFormGUID_a)
+	{
+		var intDragX = 0;
+		var intDragY = 0;
+		var intStartLeft = 0;
+		var intStartTop = 0;
+
+		m_objThis.element(objHandle_a).on('mousedown', function(objEvent_a)
+		{
+			objEvent_a.preventDefault();
+			intDragX = objEvent_a.clientX;
+			intDragY = objEvent_a.clientY;
+			intStartLeft = parseInt(objForm_a.style.left, 10) || 0;
+			intStartTop = parseInt(objForm_a.style.top, 10) || 0;
+
+			m_objThis.element('body').css('cursor', 'none');
+
+			m_objThis.element(document).on('mousemove.drag', function(objMoveEvent_a)
+			{
+				var intDeltaX = objMoveEvent_a.clientX - intDragX;
+				var intDeltaY = objMoveEvent_a.clientY - intDragY;
+				m_objThis.element(objForm_a).css('left', (intStartLeft + intDeltaX) + 'px');
+				m_objThis.element(objForm_a).css('top', (intStartTop + intDeltaY) + 'px');
+			});
+
+			m_objThis.element(document).on('mouseup.drag', function()
+			{
+				m_objThis.element('body').css('cursor', '');
+				m_objThis.element(document).off('mousemove.drag');
+				m_objThis.element(document).off('mouseup.drag');
+			});
+		});
+
+		m_objThis.element(objHandle_a).on('mouseup', function()
+		{
+			m_intZOrder++;
+			objForm_a.style.zIndex = m_intZOrder;
+			m_strFocusedGUID = strFormGUID_a;
+		});
+	}
+
 	function makeResizable(objForm_a, strFormGUID_a)
 	{
-		if (objForm_a.className.indexOf('gs-resizable') >= 0)
+		if (objForm_a.className.indexOf('ge-resizable') >= 0)
 		{
 			var objHandle = document.createElement('div');
 			objHandle.className = 'gs-form-resizehandle';
@@ -196,44 +281,13 @@ function os(objOptions_a)
 		}
 	}
 
-	function makeDraggable(objForm_a, objHandle_a, strFormGUID_a)
+	function registerForm(strFormName_a, strFormGUID_a, objFormInstance_a)
 	{
-		var intDragX = 0;
-		var intDragY = 0;
-		var intStartLeft = 0;
-		var intStartTop = 0;
-
-		m_objThis.element(objHandle_a).on('mousedown', function(objEvent_a)
+		m_arrRegisteredForms.push(
 		{
-			objEvent_a.preventDefault();
-			intDragX = objEvent_a.clientX;
-			intDragY = objEvent_a.clientY;
-			intStartLeft = parseInt(objForm_a.style.left, 10) || 0;
-			intStartTop = parseInt(objForm_a.style.top, 10) || 0;
-
-			m_objThis.element('body').css('cursor', 'none');
-
-			m_objThis.element(document).on('mousemove.drag', function(objMoveEvent_a)
-			{
-				var intDeltaX = objMoveEvent_a.clientX - intDragX;
-				var intDeltaY = objMoveEvent_a.clientY - intDragY;
-				m_objThis.element(objForm_a).css('left', (intStartLeft + intDeltaX) + 'px');
-				m_objThis.element(objForm_a).css('top', (intStartTop + intDeltaY) + 'px');
-			});
-
-			m_objThis.element(document).on('mouseup.drag', function()
-			{
-				m_objThis.element('body').css('cursor', '');
-				m_objThis.element(document).off('mousemove.drag');
-				m_objThis.element(document).off('mouseup.drag');
-			});
-		});
-
-		m_objThis.element(objHandle_a).on('mouseup', function()
-		{
-			m_intZOrder++;
-			objForm_a.style.zIndex = m_intZOrder;
-			m_strFocusedGUID = strFormGUID_a;
+			formName: strFormName_a,
+			formGUID: strFormGUID_a,
+			formInstance: objFormInstance_a
 		});
 	}
 
@@ -266,113 +320,18 @@ function os(objOptions_a)
 		});
 	}
 
-	function initialise()
+	function unregisterForm(strFormGUID_a)
 	{
-		document.addEventListener('keydown', function(objEvent_a)
+		var arrUpdated = [];
+		for (var intI = 0; intI < m_arrRegisteredForms.length; intI++)
 		{
-			if (objEvent_a.key === 'Escape')
+			if (m_arrRegisteredForms[intI].formGUID !== strFormGUID_a)
 			{
-				var strTarget = '';
-
-				if (m_strFocusedGUID.length > 0)
-				{
-					strTarget = m_strFocusedGUID;
-				}
-				else if (m_arrFormStack.length > 0)
-				{
-					strTarget = m_arrFormStack[m_arrFormStack.length - 1];
-				}
-
-				if (strTarget.length > 0)
-				{
-					m_objThis.closeForm(strTarget);
-				}
+				arrUpdated.push(m_arrRegisteredForms[intI]);
 			}
-		});
+		}
+		m_arrRegisteredForms = arrUpdated;
 	}
-
-	// ============================================================
-	// PUBLIC
-	// ============================================================
-
-	this.element = function(strScope_a, strElement_a)
-	{
-		var objResult = null;
-
-		if (strElement_a === undefined)
-		{
-			objResult = $(strScope_a);
-		}
-		else
-		{
-			objResult = $(strElement_a, strScope_a);
-		}
-
-		return objResult;
-	};
-
-	this.isFunction = function(fn_a)
-	{
-		var getType = {};
-		return fn_a && getType.toString.call(fn_a) === '[object Function]';
-	};
-
-	this.print = function(strMessage_a)
-	{
-		console.log(strMessage_a);
-	};
-
-	this.openForm = function(strFormName_a, objParameters_a, cb_a)
-	{
-		var blnAllowMultiple = true;
-
-		try
-		{
-			var objTest = new window[strFormName_a]('', m_objThis, null);
-			if (m_objThis.isFunction(objTest.Form_allowMultipleInstances))
-			{
-				blnAllowMultiple = objTest.Form_allowMultipleInstances();
-			}
-		}
-		catch(e)
-		{
-			blnAllowMultiple = true;
-		}
-
-		if (!blnAllowMultiple && isFormRegistered(strFormName_a))
-		{
-			var objExisting = getRegisteredForm(strFormName_a);
-			if (objExisting && m_objThis.isFunction(objExisting.formInstance.Form_onFocus))
-			{
-				objExisting.formInstance.Form_onFocus(objParameters_a);
-			}
-		}
-		else
-		{
-			if (m_objThis.isFunction(cb_a))
-			{
-				m_arrCB.push(cb_a);
-			}
-
-			m_intZOrder++;
-			var strFormGUID = 'frm-' + getGUID('');
-
-			createFormDOM(strFormGUID);
-
-			m_strFocusedGUID = strFormGUID;
-
-			var objFormInstance = new window[strFormName_a](strFormGUID, m_objThis, objParameters_a);
-			registerForm(strFormName_a, strFormGUID, objFormInstance);
-			m_arrFormStack.push(strFormGUID);
-
-			sizeAndCentreForm(strFormGUID, objFormInstance);
-
-			if (m_objThis.isFunction(objFormInstance.Form_onLoad))
-			{
-				objFormInstance.Form_onLoad();
-			}
-		}
-	};
 
 	this.closeForm = function(strFormGUID_a)
 	{
@@ -429,56 +388,12 @@ function os(objOptions_a)
 		}
 	};
 
-	this.setFormTitle = function(strFormGUID_a, strTitle_a)
+	this.deleteFile = function(strType_a, strCode_a, cb_a)
 	{
-		$('#' + strFormGUID_a + ' .ge-form-title').text(strTitle_a);
+		var objData = { action: 'delete', type: strType_a, code: strCode_a };
+		var objErrorResponse = { error: '' };
+		callServer(objData, objErrorResponse, cb_a);
 	};
-
-	// ============================================================
-	// PROJECT STORE
-	// ============================================================
-
-	this.host = 'standalone';
-
-	// notifications between forms: a saved or deleted record tells every lister of that entity to refresh
-	var m_arrNotifyCB = [];
-
-	this.onNotify = function(cb_a)
-	{
-		if (m_objThis.isFunction(cb_a))
-		{
-			m_arrNotifyCB.push(cb_a);
-		}
-
-		return cb_a;
-	};
-
-	this.offNotify = function(cb_a)
-	{
-		var intI = 0;
-
-		for (intI = m_arrNotifyCB.length - 1; intI >= 0; intI--)
-		{
-			if (m_arrNotifyCB[intI] === cb_a)
-			{
-				m_arrNotifyCB.splice(intI, 1);
-			}
-		}
-	};
-
-	this.notify = function(strEvent_a, objData_a)
-	{
-		var intI = 0;
-		var arrCopy = m_arrNotifyCB.slice(0);
-
-		for (intI = 0; intI < arrCopy.length; intI++)
-		{
-			arrCopy[intI](strEvent_a, objData_a || {});
-		}
-	};
-
-	// in-page dialogs (the browser's own are blocked in some hosts)
-	var m_objDialogs = new dialogs(function(strScope_a, strElement_a) { return m_objThis.element(strScope_a, strElement_a); });
 
 	this.dialogAlert = function(strMessage_a, cb_a)
 	{
@@ -495,7 +410,75 @@ function os(objOptions_a)
 		m_objDialogs.prompt(strMessage_a, strDefault_a, cb_a);
 	};
 
-	var m_arrProjectChangedCB = [];
+	this.element = function(strScope_a, strElement_a)
+	{
+		var objResult = null;
+
+		if (strElement_a === undefined)
+		{
+			objResult = $(strScope_a);
+		}
+		else
+		{
+			objResult = $(strElement_a, strScope_a);
+		}
+
+		return objResult;
+	};
+
+	this.isFunction = function(fn_a)
+	{
+		var getType = {};
+		return fn_a && getType.toString.call(fn_a) === '[object Function]';
+	};
+
+	this.listFiles = function(strType_a, strPrefix_a, cb_a)
+	{
+		var objData = { action: 'list', type: strType_a, prefix: strPrefix_a || '' };
+		var objErrorResponse = { error: '', data: [] };
+		callServer(objData, objErrorResponse, cb_a);
+	};
+
+	this.loadFile = function(strType_a, strCode_a, cb_a)
+	{
+		var objData = { action: 'load', type: strType_a, code: strCode_a };
+		var objErrorResponse = { error: '', data: null };
+		callServer(objData, objErrorResponse, cb_a);
+	};
+
+	this.notify = function(strEvent_a, objData_a)
+	{
+		var intI = 0;
+		var arrCopy = m_arrNotifyCB.slice(0);
+
+		for (intI = 0; intI < arrCopy.length; intI++)
+		{
+			arrCopy[intI](strEvent_a, objData_a || {});
+		}
+	};
+
+	this.offNotify = function(cb_a)
+	{
+		var intI = 0;
+
+		for (intI = m_arrNotifyCB.length - 1; intI >= 0; intI--)
+		{
+			if (m_arrNotifyCB[intI] === cb_a)
+			{
+				m_arrNotifyCB.splice(intI, 1);
+			}
+		}
+	};
+
+	this.onNotify = function(cb_a)
+	{
+		if (m_objThis.isFunction(cb_a))
+		{
+			m_arrNotifyCB.push(cb_a);
+		}
+
+		return cb_a;
+	};
 
 	// the host (startup) registers what to redraw when another project is loaded; forms call projectChanged()
 	this.onProjectChanged = function(cb_a)
@@ -504,6 +487,63 @@ function os(objOptions_a)
 		{
 			m_arrProjectChangedCB.push(cb_a);
 		}
+	};
+
+	this.openForm = function(strFormName_a, objParameters_a, cb_a)
+	{
+		var blnAllowMultiple = true;
+
+		try
+		{
+			var objTest = new window[strFormName_a]('', m_objThis, null);
+			if (m_objThis.isFunction(objTest.Form_allowMultipleInstances))
+			{
+				blnAllowMultiple = objTest.Form_allowMultipleInstances();
+			}
+		}
+		catch(e)
+		{
+			blnAllowMultiple = true;
+		}
+
+		if (!blnAllowMultiple && isFormRegistered(strFormName_a))
+		{
+			var objExisting = getRegisteredForm(strFormName_a);
+			if (objExisting && m_objThis.isFunction(objExisting.formInstance.Form_onFocus))
+			{
+				objExisting.formInstance.Form_onFocus(objParameters_a);
+			}
+		}
+		else
+		{
+			if (m_objThis.isFunction(cb_a))
+			{
+				m_arrCB.push(cb_a);
+			}
+
+			m_intZOrder++;
+			var strFormGUID = 'frm-' + getGUID('');
+
+			createFormDOM(strFormGUID);
+
+			m_strFocusedGUID = strFormGUID;
+
+			var objFormInstance = new window[strFormName_a](strFormGUID, m_objThis, objParameters_a);
+			registerForm(strFormName_a, strFormGUID, objFormInstance);
+			m_arrFormStack.push(strFormGUID);
+
+			sizeAndCentreForm(strFormGUID, objFormInstance);
+
+			if (m_objThis.isFunction(objFormInstance.Form_onLoad))
+			{
+				objFormInstance.Form_onLoad();
+			}
+		}
+	};
+
+	this.print = function(strMessage_a)
+	{
+		console.log(strMessage_a);
 	};
 
 	this.projectChanged = function()
@@ -516,60 +556,19 @@ function os(objOptions_a)
 		}
 	};
 
-	// ============================================================
-	// SERVER
-	// ============================================================
-
-	function callServer(objData_a, objErrorResponse_a, cb_a)
-	{
-		var objAjax =
-		{
-			url: 'ws/server.php',
-			method: 'POST',
-			data: objData_a,
-			dataType: 'json',
-			success: function(objResponse_a)
-			{
-				if (m_objThis.isFunction(cb_a))
-				{
-					cb_a(objResponse_a);
-				}
-			},
-			error: function(objXHR_a)
-			{
-				if (m_objThis.isFunction(cb_a))
-				{
-					var objResponse = objErrorResponse_a;
-					objResponse.error = 'Request failed: ' + objXHR_a.status;
-					cb_a(objResponse);
-				}
-			}
-		};
-
-		$.ajax(objAjax);
-	}
-
 	// one of the builder's own files from js/ or css/ beside this page (the default form's text for Code, a package's
 	// runtime files): cb_a(strText | null)
 	this.readRuntimeFile = function(strName_a, cb_a)
 	{
 		var strFolder = (/\.css$/i.test(strName_a)) ? 'css/' : 'js/';
 
-		$.ajax({ url: strFolder + strName_a, dataType: 'text', cache: true, success: function(strText_a) { cb_a(strText_a); }, error: function() { cb_a(null); } });
-	};
-
-	this.deleteFile = function(strType_a, strCode_a, cb_a)
-	{
-		var objData = { action: 'delete', type: strType_a, code: strCode_a };
-		var objErrorResponse = { error: '' };
-		callServer(objData, objErrorResponse, cb_a);
-	};
-
-	this.loadFile = function(strType_a, strCode_a, cb_a)
-	{
-		var objData = { action: 'load', type: strType_a, code: strCode_a };
-		var objErrorResponse = { error: '', data: null };
-		callServer(objData, objErrorResponse, cb_a);
+		$.ajax({ url: strFolder + strName_a, dataType: 'text', cache: true, success: function(strText_a)
+		{
+			cb_a(strText_a);
+		}, error: function()
+		{
+			cb_a(null);
+		} });
 	};
 
 	this.saveFile = function(strType_a, strCode_a, objData_a, cb_a)
@@ -579,11 +578,9 @@ function os(objOptions_a)
 		callServer(objData, objErrorResponse, cb_a);
 	};
 
-	this.listFiles = function(strType_a, strPrefix_a, cb_a)
+	this.setFormTitle = function(strFormGUID_a, strTitle_a)
 	{
-		var objData = { action: 'list', type: strType_a, prefix: strPrefix_a || '' };
-		var objErrorResponse = { error: '', data: [] };
-		callServer(objData, objErrorResponse, cb_a);
+		$('#' + strFormGUID_a + ' .ge-form-title').text(strTitle_a);
 	};
 
 	initialise();

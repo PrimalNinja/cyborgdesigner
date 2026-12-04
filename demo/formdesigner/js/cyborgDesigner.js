@@ -26,19 +26,57 @@ function cyborgDesigner(objOptions_a)
 	var m_strPropertyLayout = getGUID('proplayout-');
 	var m_intNewIndex = 1; // unique row id for options
     
-    if (m_objOptions.target === undefined) { m_objOptions.target = ""; }
-    if (m_objOptions.datatypeTarget === undefined) { m_objOptions.datatypeTarget = ""; }
-    if (m_objOptions.layoutEditorTarget === undefined) { m_objOptions.layoutEditorTarget = ""; }
-	if (m_objOptions.propertyEditorTarget === undefined) { m_objOptions.propertyEditorTarget = ""; }
-	if (m_objOptions.layoutPreviewTarget === undefined) { m_objOptions.layoutPreviewTarget = ""; }
-	if (m_objOptions.layoutDataTarget === undefined) { m_objOptions.layoutDataTarget = ""; }
+    if (m_objOptions.target === undefined)
+    {
+        m_objOptions.target = "";
+    }
+    if (m_objOptions.datatypeTarget === undefined)
+    {
+        m_objOptions.datatypeTarget = "";
+    }
+    if (m_objOptions.layoutEditorTarget === undefined)
+    {
+        m_objOptions.layoutEditorTarget = "";
+    }
+	if (m_objOptions.propertyEditorTarget === undefined)
+	{
+		m_objOptions.propertyEditorTarget = "";
+	}
+	if (m_objOptions.layoutPreviewTarget === undefined)
+	{
+		m_objOptions.layoutPreviewTarget = "";
+	}
+	if (m_objOptions.layoutDataTarget === undefined)
+	{
+		m_objOptions.layoutDataTarget = "";
+	}
 
-    if (m_objOptions.datatypes === undefined) { m_objOptions.datatypes = []; }
-    if (m_objOptions.containers === undefined) { m_objOptions.containers = []; }
-	if (m_objOptions.nativeDatatypes === undefined) { m_objOptions.nativeDatatypes = []; }
-    if (m_objOptions.layoutSections === undefined) { m_objOptions.layoutSections = []; }
+    if (m_objOptions.datatypes === undefined)
+    {
+        m_objOptions.datatypes = [];
+    }
+    if (m_objOptions.containers === undefined)
+    {
+        m_objOptions.containers = [];
+    }
+	if (m_objOptions.nativeDatatypes === undefined)
+	{
+		m_objOptions.nativeDatatypes = [];
+	}
+    if (m_objOptions.layoutSections === undefined)
+    {
+        m_objOptions.layoutSections = [];
+    }
 
     // helpers
+
+	// initialisers
+
+	// privates
+
+	// event handler helpers
+
+	// event handlers
 
 	function activateTab(strTabName_a) 
 	{
@@ -52,7 +90,7 @@ function cyborgDesigner(objOptions_a)
 			m_strCurrentTab = strTabName_a;
 		}
 	}
-	
+
 	function buildDefaultDescription(objField_a) 
 	{
 		var arrParts = [];
@@ -101,233 +139,6 @@ function cyborgDesigner(objOptions_a)
 	function doNothing()
 	{
 	}
-	
-	function findSchemaByType(strType_a) 
-	{
-		var objResult = null;
-		var intI;
-		
-		for (intI = 0; intI < m_objOptions.datatypes.length; intI++) 
-		{
-			if (m_objOptions.datatypes[intI].type === strType_a) 
-			{
-				objResult = m_objOptions.datatypes[intI];
-				break;
-			}
-		}
-		
-		if (objResult === null)
-		{
-			if (m_objOptions.containers) 
-			{
-				for (intI = 0; intI < m_objOptions.containers.length; intI++) 
-				{
-					if (m_objOptions.containers[intI].type === strType_a) 
-					{
-						objResult = m_objOptions.containers[intI];
-						break;
-					}
-				}
-			}
-			
-			if (objResult === null)
-			{
-				for (intI = 0; intI < m_objOptions.nativeDatatypes.length; intI++) 
-				{
-					if (m_objOptions.nativeDatatypes[intI].type === strType_a) 
-					{
-						objResult = m_objOptions.nativeDatatypes[intI];
-						break;
-					}
-				}
-			}
-		}
-		
-		return objResult;
-	}
-
-	function isFunction(fn_a)
-	{
-		var getType = {};
-		return fn_a && getType.toString.call(fn_a) === '[object Function]';
-	}
-
-	function logConsole()
-	{
-		if (DEBUG)
-		{
-			// Convert arguments to array and join them with spaces
-			var args = Array.prototype.slice.call(arguments);
-			var message = "";
-			for (var intI = 0; intI < args.length; intI++) 
-			{
-				if (intI > 0) message += " ";
-				if (typeof args[intI] === 'object') 
-				{
-					message += JSON.stringify(args[intI]);
-				} 
-				else 
-				{
-					message += String(args[intI]);
-				}
-			}
-			console.log(message);
-		}
-	}	
-
-	function logLayoutStructure() 
-	{
-		logConsole("=== CURRENT LAYOUT STRUCTURE ===");
-		
-		for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-		{
-			var section = m_objOptions.layoutSections[intI];
-			logConsole("SECTION[" + intI + "]: " + section.id + " (" + section.caption + ")");
-			
-			if (section.containers && section.containers.length > 0) 
-			{
-				for (var intJ = 0; intJ < section.containers.length; intJ++) 
-				{
-					var container = section.containers[intJ];
-					logConsole("  CONTAINER[" + intJ + "]: " + container.id + " (" + container.type + ")");
-					
-					if (container.children && container.children.length > 0) 
-					{
-						for (var intK = 0; intK < container.children.length; intK++) 
-						{
-							var child = container.children[intK];
-							logConsole("    CHILD[" + intK + "]: " + child.id + " (" + child.type + ") - " + (child.caption || "no caption"));
-						}
-					} 
-					else 
-					{
-						logConsole("    (no children)");
-					}
-				}
-			} 
-			else 
-			{
-				logConsole("  (no containers)");
-			}
-		}
-		
-		logConsole("=== END LAYOUT STRUCTURE ===");
-	}
-
-	// initialisers
-    
-	function initDropZones() 
-	{
-		logConsole("=== Initializing Drop Zones ===");
-
-		// Section-to-section drops (FIRST - highest priority for sections)
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-layouteditor-section', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-layouteditor-section', onDrop_Section);
-		logConsole("Bound section drop handlers");
-
-		// Field-to-field drops (SECOND - highest priority for fields)
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-layouteditor-field', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-layouteditor-field', onDrop_Field);
-		logConsole("Bound field drop handlers");
-
-		// Container content for fields (THIRD priority)
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-vertical-content', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-vertical-content', onDrop_Container);
-
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-horizontal-content', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-horizontal-content', onDrop_Container);
-		logConsole("Bound container content drop handlers");
-
-		// Specific header handlers
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-horizontal-header', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-horizontal-header', onDrop_ContainerHeader);
-		
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-vertical-header', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-vertical-header', onDrop_ContainerHeader);
-		
-		// Section content for fields and containers (FOURTH priority)
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-section-content', onDragOver);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-section-content', onDrop_SectionContent);
-		logConsole("Bound section content drop handlers");
-
-		// Layout area for sections (LOWEST priority)
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', onDragOver_Layout);
-		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', onDrop_Layout);
-		logConsole("Bound layout drop handlers");
-
-		logConsole("=== Drop Zones Initialized ===");
-	}
-
-    function initialise()
-    {
-		initialiseTargets();
-		initialiseTabs();
-        renderDatatypes();
-        renderLayout();
-        initDropZones();
-    }
-	
-	function initialiseTabs()
-	{
-		if (m_objOptions.target.length > 0)
-		{
-			// Default: show layout editor tab below 1920px
-			if (m_objOptions.cbElement(window).width() <= 1920) 
-			{
-				activateTab('layouteditor');
-			}
-			
-			m_objOptions.cbElement(m_objOptions.target, '.gecd-tabbutton').on('click', function() 
-			{
-				activateTab(m_objOptions.cbElement(this).data('tab'));
-			});
-			
-			m_objOptions.cbElement(window).on('resize', function() 
-			{
-				activateTab(m_strCurrentTab);
-			});
-		}
-	}
-	
-	function initialiseTargets()
-	{
-		var strHTML = "";
-		
-		if (m_objOptions.target.length > 0)
-		{
-			strHTML = '<div class="gscd-container">' +
-				'<div class="gecd-datatypes gscd-datatypes"></div>' +
-				'<div class="gscd-tabs">' +
-					'<div class="gecd-tabbar gscd-tabbar">' +
-						'<button class="gecd-tabbutton gscd-tabbutton" data-tab="layouteditor">Layout</button>' +
-						'<button class="gecd-tabbutton gscd-tabbutton" data-tab="propertyeditor">Properties</button>';
-						if (m_objOptions.cbPreviewRenderer)
-						{
-							strHTML += '<button class="gecd-tabbutton gscd-tabbutton" data-tab="layoutpreview">Preview</button>';
-						}
-						if (m_objOptions.cbDataRenderer)
-						{
-							strHTML += '<button class="gecd-tabbutton gscd-tabbutton" data-tab="layoutdata">Data</button>';
-						}
-					strHTML += '</div>' +
-					'<div class="gecd-layouteditor gscd-layouteditor"></div>' +
-					'<div class="gecd-propertyeditor gscd-propertyeditor">Property Editor</div>' +
-					'<div class="gecd-layoutpreview gscd-layoutpreview">Layout Preview</div>' +
-					'<div class="gecd-layoutdata gscd-layoutdata">Layout Data</div>' +
-				'</div>' +
-				'</div>';
-				
-			m_objOptions.cbElement(m_objOptions.target).html(strHTML);
-		}
-
-		if (m_objOptions.datatypeTarget.length === 0) { m_objOptions.datatypeTarget = m_objOptions.target + " .gecd-datatypes"; }
-		if (m_objOptions.layoutEditorTarget.length === 0) { m_objOptions.layoutEditorTarget = m_objOptions.target + " .gecd-layouteditor"; }
-		if (m_objOptions.propertyEditorTarget.length === 0) { m_objOptions.propertyEditorTarget = m_objOptions.target + " .gecd-propertyeditor"; }
-		if (m_objOptions.layoutPreviewTarget.length === 0) { m_objOptions.layoutPreviewTarget = m_objOptions.target + " .gecd-layoutpreview"; }
-		if (m_objOptions.layoutDataTarget.length === 0) { m_objOptions.layoutDataTarget = m_objOptions.target + " .gecd-layoutdata"; }
-	}
-	
-	// privates
 
 	function findContainerByID(strContainerID_a) 
 	{
@@ -513,6 +324,50 @@ function cyborgDesigner(objOptions_a)
 		return objResult;
 	}
 
+	function findSchemaByType(strType_a) 
+	{
+		var objResult = null;
+		var intI;
+		
+		for (intI = 0; intI < m_objOptions.datatypes.length; intI++) 
+		{
+			if (m_objOptions.datatypes[intI].type === strType_a) 
+			{
+				objResult = m_objOptions.datatypes[intI];
+				break;
+			}
+		}
+		
+		if (objResult === null)
+		{
+			if (m_objOptions.containers) 
+			{
+				for (intI = 0; intI < m_objOptions.containers.length; intI++) 
+				{
+					if (m_objOptions.containers[intI].type === strType_a) 
+					{
+						objResult = m_objOptions.containers[intI];
+						break;
+					}
+				}
+			}
+			
+			if (objResult === null)
+			{
+				for (intI = 0; intI < m_objOptions.nativeDatatypes.length; intI++) 
+				{
+					if (m_objOptions.nativeDatatypes[intI].type === strType_a) 
+					{
+						objResult = m_objOptions.nativeDatatypes[intI];
+						break;
+					}
+				}
+			}
+		}
+		
+		return objResult;
+	}
+
 	function findSectionByID(strSectionID_a) 
 	{
 		var objResult = null;
@@ -577,6 +432,132 @@ function cyborgDesigner(objOptions_a)
 		return objResult;
 	}
 
+	function initDropZones() 
+	{
+		logConsole("=== Initializing Drop Zones ===");
+
+		// Section-to-section drops (FIRST - highest priority for sections)
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-layouteditor-section', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-layouteditor-section', onDrop_Section);
+		logConsole("Bound section drop handlers");
+
+		// Field-to-field drops (SECOND - highest priority for fields)
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-layouteditor-field', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-layouteditor-field', onDrop_Field);
+		logConsole("Bound field drop handlers");
+
+		// Container content for fields (THIRD priority)
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-vertical-content', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-vertical-content', onDrop_Container);
+
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-horizontal-content', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-horizontal-content', onDrop_Container);
+		logConsole("Bound container content drop handlers");
+
+		// Specific header handlers
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-horizontal-header', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-horizontal-header', onDrop_ContainerHeader);
+		
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-vertical-header', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-vertical-header', onDrop_ContainerHeader);
+		
+		// Section content for fields and containers (FOURTH priority)
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', '.gecd-section-content', onDragOver);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', '.gecd-section-content', onDrop_SectionContent);
+		logConsole("Bound section content drop handlers");
+
+		// Layout area for sections (LOWEST priority)
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('dragover', onDragOver_Layout);
+		m_objOptions.cbElement(m_objOptions.layoutEditorTarget).on('drop', onDrop_Layout);
+		logConsole("Bound layout drop handlers");
+
+		logConsole("=== Drop Zones Initialized ===");
+	}
+
+    function initialise()
+    {
+		initialiseTargets();
+		initialiseTabs();
+        renderDatatypes();
+        renderLayout();
+        initDropZones();
+    }
+
+	function initialiseTabs()
+	{
+		if (m_objOptions.target.length > 0)
+		{
+			// Default: show layout editor tab below 1920px
+			if (m_objOptions.cbElement(window).width() <= 1920) 
+			{
+				activateTab('layouteditor');
+			}
+			
+			m_objOptions.cbElement(m_objOptions.target, '.gecd-tabbutton').on('click', function() 
+			{
+				activateTab(m_objOptions.cbElement(this).data('tab'));
+			});
+			
+			m_objOptions.cbElement(window).on('resize', function() 
+			{
+				activateTab(m_strCurrentTab);
+			});
+		}
+	}
+
+	function initialiseTargets()
+	{
+		var strHTML = "";
+		
+		if (m_objOptions.target.length > 0)
+		{
+			strHTML = '<div class="gscd-container gecd-container">' +
+				'<div class="gecd-datatypes gscd-datatypes"></div>' +
+				'<div class="gscd-tabs">' +
+					'<div class="gecd-tabbar gscd-tabbar">' +
+						'<button class="gecd-tabbutton gscd-tabbutton" data-tab="layouteditor">Layout</button>' +
+						'<button class="gecd-tabbutton gscd-tabbutton" data-tab="propertyeditor">Properties</button>';
+						if (m_objOptions.cbPreviewRenderer)
+						{
+							strHTML += '<button class="gecd-tabbutton gscd-tabbutton" data-tab="layoutpreview">Preview</button>';
+						}
+						if (m_objOptions.cbDataRenderer)
+						{
+							strHTML += '<button class="gecd-tabbutton gscd-tabbutton" data-tab="layoutdata">Data</button>';
+						}
+					strHTML += '</div>' +
+					'<div class="gecd-layouteditor gscd-layouteditor"></div>' +
+					'<div class="gecd-propertyeditor gscd-propertyeditor">Property Editor</div>' +
+					'<div class="gecd-layoutpreview gscd-layoutpreview">Layout Preview</div>' +
+					'<div class="gecd-layoutdata gscd-layoutdata">Layout Data</div>' +
+				'</div>' +
+				'</div>';
+				
+			m_objOptions.cbElement(m_objOptions.target).html(strHTML);
+		}
+
+		if (m_objOptions.datatypeTarget.length === 0)
+		{
+			m_objOptions.datatypeTarget = m_objOptions.target + " .gecd-datatypes";
+		}
+		if (m_objOptions.layoutEditorTarget.length === 0)
+		{
+			m_objOptions.layoutEditorTarget = m_objOptions.target + " .gecd-layouteditor";
+		}
+		if (m_objOptions.propertyEditorTarget.length === 0)
+		{
+			m_objOptions.propertyEditorTarget = m_objOptions.target + " .gecd-propertyeditor";
+		}
+		if (m_objOptions.layoutPreviewTarget.length === 0)
+		{
+			m_objOptions.layoutPreviewTarget = m_objOptions.target + " .gecd-layoutpreview";
+		}
+		if (m_objOptions.layoutDataTarget.length === 0)
+		{
+			m_objOptions.layoutDataTarget = m_objOptions.target + " .gecd-layoutdata";
+		}
+	}
+
 	function insertContainerAtPosition(objSource_a, objTarget_a, objParent_a) 
 	{
 		logConsole("=== insertContainerAtPosition called ===");
@@ -600,60 +581,64 @@ function cyborgDesigner(objOptions_a)
 		else 
 		{
 			logConsole("ERROR: Parent has neither containers nor children!");
-			return;
-		}
-		
-		// Find source index BEFORE removing it
-		for (intI = 0; intI < arrContainers.length; intI++) 
-		{
-			if (arrContainers[intI].id === objSource_a.id) 
-			{
-				intSourceIndex = intI;
-				break;
-			}
-		}
-		
-		// Find target index BEFORE removing source
-		intTargetIndex = -1;
-		for (intI = 0; intI < arrContainers.length; intI++) 
-		{
-			if (arrContainers[intI].id === objTarget_a.id) 
-			{
-				intTargetIndex = intI;
-				break;
-			}
-		}
-		
-		logConsole("Source index:", intSourceIndex);
-		logConsole("Target index:", intTargetIndex);
-		
-		// Remove the source from the parent if present
-		if (intSourceIndex !== -1) 
-		{
-			arrContainers.splice(intSourceIndex, 1);
-			logConsole("Removed source from index:", intSourceIndex);
-			
-			// Adjust target index if source was removed before target
-			if (intSourceIndex < intTargetIndex) 
-			{
-				intTargetIndex--;
-				logConsole("Adjusted target index to:", intTargetIndex);
-			}
 		}
 
-		if (intTargetIndex !== -1) 
+		// (nothing to move among when the parent has neither)
+		if (arrContainers !== undefined)
 		{
-			arrContainers.splice(intTargetIndex, 0, objSource_a);
-			logConsole("Inserted source at index:", intTargetIndex);
-		} 
-		else 
-		{
-			arrContainers.push(objSource_a);
-			logConsole("Appended source to end");
+
+			// Find source index BEFORE removing it
+			for (intI = 0; intI < arrContainers.length; intI++) 
+			{
+				if (arrContainers[intI].id === objSource_a.id) 
+				{
+					intSourceIndex = intI;
+					break;
+				}
+			}
+
+			// Find target index BEFORE removing source
+			intTargetIndex = -1;
+			for (intI = 0; intI < arrContainers.length; intI++) 
+			{
+				if (arrContainers[intI].id === objTarget_a.id) 
+				{
+					intTargetIndex = intI;
+					break;
+				}
+			}
+
+			logConsole("Source index:", intSourceIndex);
+			logConsole("Target index:", intTargetIndex);
+
+			// Remove the source from the parent if present
+			if (intSourceIndex !== -1) 
+			{
+				arrContainers.splice(intSourceIndex, 1);
+				logConsole("Removed source from index:", intSourceIndex);
+
+				// Adjust target index if source was removed before target
+				if (intSourceIndex < intTargetIndex) 
+				{
+					intTargetIndex--;
+					logConsole("Adjusted target index to:", intTargetIndex);
+				}
+			}
+
+			if (intTargetIndex !== -1) 
+			{
+				arrContainers.splice(intTargetIndex, 0, objSource_a);
+				logConsole("Inserted source at index:", intTargetIndex);
+			} 
+			else 
+			{
+				arrContainers.push(objSource_a);
+				logConsole("Appended source to end");
+			}
+
+			logLayoutStructure(); // Log AFTER
+			logConsole("=== insertContainerAtPosition complete ===");
 		}
-		
-		logLayoutStructure(); // Log AFTER
-		logConsole("=== insertContainerAtPosition complete ===");
 	}
 
 	function insertSectionAtPosition(objSource_a, objTarget_a) 
@@ -731,6 +716,1758 @@ function cyborgDesigner(objOptions_a)
 			logConsole("  [" + intI + "]:", m_objOptions.layoutSections[intI].id, m_objOptions.layoutSections[intI].caption);
 		}
 		logConsole("=== insertSectionAtPosition complete ===");
+	}
+
+	function isFunction(fn_a)
+	{
+		var getType = {};
+		return fn_a && getType.toString.call(fn_a) === '[object Function]';
+	}
+
+	function logConsole()
+	{
+		if (DEBUG)
+		{
+			// Convert arguments to array and join them with spaces
+			var args = Array.prototype.slice.call(arguments);
+			var message = "";
+			for (var intI = 0; intI < args.length; intI++) 
+			{
+				if (intI > 0)
+				{
+					message += " ";
+				}
+				if (typeof args[intI] === 'object') 
+				{
+					message += JSON.stringify(args[intI]);
+				} 
+				else 
+				{
+					message += String(args[intI]);
+				}
+			}
+			console.log(message);
+		}
+	}	
+
+	function logLayoutStructure() 
+	{
+		logConsole("=== CURRENT LAYOUT STRUCTURE ===");
+		
+		for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+		{
+			var section = m_objOptions.layoutSections[intI];
+			logConsole("SECTION[" + intI + "]: " + section.id + " (" + section.caption + ")");
+			
+			if (section.containers && section.containers.length > 0) 
+			{
+				for (var intJ = 0; intJ < section.containers.length; intJ++) 
+				{
+					var container = section.containers[intJ];
+					logConsole("  CONTAINER[" + intJ + "]: " + container.id + " (" + container.type + ")");
+					
+					if (container.children && container.children.length > 0) 
+					{
+						for (var intK = 0; intK < container.children.length; intK++) 
+						{
+							var child = container.children[intK];
+							logConsole("    CHILD[" + intK + "]: " + child.id + " (" + child.type + ") - " + (child.caption || "no caption"));
+						}
+					} 
+					else 
+					{
+						logConsole("    (no children)");
+					}
+				}
+			} 
+			else 
+			{
+				logConsole("  (no containers)");
+			}
+		}
+		
+		logConsole("=== END LAYOUT STRUCTURE ===");
+	}
+
+	function onClick_ContainerHeader(objEvent_a)
+	{
+		objEvent_a.stopPropagation();
+		var strContainerID = m_objOptions.cbElement(this).closest('[data-container-id]').attr('data-container-id');
+		renderProperties(null, strContainerID, null);
+	}
+
+	function onClick_CopyField(objEvent_a)
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
+		if (strFieldID)
+		{
+			var objParent = findParentContainerOfField(strFieldID);
+			if (objParent)
+			{
+				var intIndex = -1;
+				for (var intI = 0; intI < objParent.children.length; intI++)
+				{
+					if (objParent.children[intI].id === strFieldID)
+					{
+						intIndex = intI;
+						break;
+					}
+				}
+
+				if (intIndex !== -1)
+				{
+					var objCopy = JSON.parse(JSON.stringify(objParent.children[intIndex]));
+					objCopy.id      = getGUID('field-');
+					objCopy.caption = 'Copy of ' + objCopy.caption;
+
+					objParent.children.splice(intIndex + 1, 0, objCopy);
+					renderLayout();
+				}
+			}
+		}
+	}
+
+	function onClick_Field(objEvent_a) 
+	{
+		objEvent_a.stopPropagation();
+
+		var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
+		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
+		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
+
+		renderProperties(strSectionID, strContainerID, strFieldID);
+	}
+
+	function onClick_Layout(objEvent_a)
+	{
+		if (objEvent_a.target === m_objOptions.cbElement(this)[0]) 
+		{
+			m_objOptions.cbElement(m_objOptions.propertyEditorTarget).empty();
+		}
+	}
+
+	function onClick_Remove(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+		
+		logConsole("=== onClick_Remove ===");
+		logLayoutStructure();
+
+		var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
+		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
+		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
+		var blnHandled = false;
+		
+		logConsole("onClick_Remove called with:", {sectionID: strSectionID, fieldID: strFieldID, containerID: strContainerID});
+		
+		// Try field removal
+		if (!blnHandled) 
+		{
+			blnHandled = onClick_RemoveField(strFieldID);
+		}
+		
+		// Try container removal
+		if (!blnHandled) 
+		{
+			blnHandled = onClick_RemoveContainer(strContainerID);
+		}
+		
+		// Try section removal
+		if (!blnHandled) 
+		{
+			blnHandled = onClick_RemoveSection(strSectionID);
+		}
+		
+		// If nothing was removed, log it
+		if (!blnHandled) 
+		{
+			logConsole("Nothing was removed - no valid ID found");
+		}
+
+		logLayoutStructure();
+		logConsole("=== End onClick_Remove ===");
+	}
+
+	function onClick_RemoveContainer(strContainerID_a) 
+	{
+		var blnResult = false;
+		
+		if (strContainerID_a) 
+		{
+			logConsole("Attempting to remove container:", strContainerID_a);
+			var objRemovedContainer = removeContainerFromAnywhere(strContainerID_a);
+			
+			if (objRemovedContainer) 
+			{
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		return blnResult;
+	}
+
+	function onClick_RemoveField(strFieldID_a) 
+	{
+		var blnResult = false;
+		
+		if (strFieldID_a) 
+		{
+			logConsole("Attempting to remove field:", strFieldID_a);
+			var objRemovedField = removeFieldFromAnywhere(strFieldID_a);
+			logConsole("Field removal result:", objRemovedField);
+			
+			if (objRemovedField) 
+			{
+				logConsole("About to call renderLayout()");
+				renderLayout();
+				logConsole("renderLayout() completed");
+				blnResult = true;
+			}
+		}
+		
+		return blnResult;
+	}
+
+	function onClick_RemoveSection(strSectionID_a) 
+	{
+		var blnResult = false;
+		
+		if (strSectionID_a) 
+		{
+			logConsole("Attempting to remove section:", strSectionID_a);
+			
+			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+			{
+				if (m_objOptions.layoutSections[intI].id === strSectionID_a) 
+				{
+					m_objOptions.layoutSections.splice(intI, 1);
+					renderLayout();
+					blnResult = true;
+					break;
+				}
+			}
+		}
+		
+		return blnResult;
+	}
+
+	function onClick_SectionHeader(objEvent_a)
+	{
+		objEvent_a.stopPropagation();
+		var strSectionID = m_objOptions.cbElement(this).closest('[data-section-id]').attr('data-section-id');
+		renderProperties(strSectionID, null, null);
+	}
+
+	function onDblClick_ContainerHeader(objEvent_a)
+	{
+		objEvent_a.stopPropagation();
+
+		var strContainerID = m_objOptions.cbElement(this).closest('[data-container-id]').attr('data-container-id');
+		logConsole("Double-clicked container ID:", strContainerID);
+		renderProperties(null, strContainerID, null);
+
+		activateTab('propertyeditor');
+	}
+
+	function onDblClick_Field(objEvent_a) 
+	{
+		objEvent_a.stopPropagation();
+
+		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
+		renderProperties(null, null, strFieldID);
+
+		activateTab('propertyeditor');
+	}
+
+	function onDblClick_SectionHeader(objEvent_a)
+	{
+		objEvent_a.stopPropagation();
+		
+		var strSectionID = m_objOptions.cbElement(this).closest('[data-section-id]').attr('data-section-id');
+		renderProperties(strSectionID, null, null);
+
+		activateTab('propertyeditor');
+	}
+
+    function onDragOver(objEvent_a) 
+    {
+        objEvent_a.preventDefault();
+    }
+
+    function onDragOver_Layout(objEvent_a) 
+    {
+        objEvent_a.preventDefault();
+    }
+
+	function onDragStart_Container(objEvent_a)
+	{
+		logConsole("=== onDragStart_Container FIRED ===");
+		logConsole("Dragging m_objOptions.cbElement:", objEvent_a.target.tagName, "classes:", m_objOptions.cbElement(objEvent_a.target).attr('class'));
+		
+		// Check if this is from sidebar (containertype) or existing container
+		var strContainerType = m_objOptions.cbElement(this).attr('data-container-type');
+		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
+		
+		logConsole("Container type:", strContainerType);
+		logConsole("Container ID:", strContainerID);
+		
+		if (strContainerType !== undefined) 
+		{
+			// Dragging from sidebar
+			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'container:' + strContainerType);
+			logConsole("Set data: container:" + strContainerType);
+		} 
+		else if (strContainerID !== undefined) 
+		{
+			// Dragging existing container
+			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'existingcontainer:' + strContainerID);
+			logConsole("Set data: existingcontainer:" + strContainerID);
+			objEvent_a.stopPropagation();
+		}
+		else 
+		{
+			logConsole("ERROR: No container type or ID found!");
+		}
+	}
+
+	function onDragStart_Datatype(objEvent_a)
+	{
+		var strDatatype = m_objOptions.cbElement(this).attr('data-datatype-type');
+		var strNativeDatatype = m_objOptions.cbElement(this).attr('data-native-datatype-type');
+		
+		if (strDatatype !== undefined) 
+		{
+			// Regular datatype
+			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'datatype:' + strDatatype);
+		} 
+		else if (strNativeDatatype !== undefined) 
+		{
+			// Native datatype
+			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'nativedatatype:' + strNativeDatatype);
+		}
+	}
+
+    function onDragStart_Field(objEvent_a)
+    {
+        var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
+        objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'field:' + strFieldID);
+        objEvent_a.stopPropagation();
+    }
+
+    function onDragStart_LayoutSection(objEvent_a)
+    {
+        var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
+        objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'section:' + strSectionID);
+    }
+
+	function onDrop_Container(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		logConsole("=== onDrop_Container ===");
+		logLayoutStructure();
+		
+		logConsole("Event target:", objEvent_a.target.tagName, "classes:", m_objOptions.cbElement(objEvent_a.target).attr('class'));
+		logConsole("Closest container:", m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container, .gecd-horizontal-container').attr('data-container-id'));
+		
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		logConsole("Drag data:", strData);
+		
+		var blnHandled = false;
+		
+		// Handle section drops on containers (insert section before the container's parent section)
+		if (strData.startsWith(DRAG_SECTION) || (strData.startsWith(DRAG_CONTAINER) && 
+			getContainerPropertiesByDragData(strData) && 
+			getContainerPropertiesByDragData(strData).type === 'layoutsection')) 
+		{
+			blnHandled = onDrop_Container_LayoutSection(objEvent_a, strData);
+		}
+		
+		if (!blnHandled) 
+		{
+			// Get target container for other operations
+			var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container, .gecd-horizontal-container').attr('data-container-id');
+			var objTarget_a = findContainerByID(strTargetID);
+			
+			if (objTarget_a) 
+			{
+				// Handle existing container repositioning
+				if (!blnHandled) 
+				{
+					blnHandled = onDrop_Container_ExistingContainer(objEvent_a, strData, objTarget_a);
+				}
+
+				// Handle new container from sidebar
+				if (!blnHandled) 
+				{
+					blnHandled = onDrop_Container_NewContainer(objEvent_a, strData, objTarget_a);
+				}
+
+				// Handle field drops
+				if (!blnHandled) 
+				{
+					blnHandled = onDrop_Container_Field(strData, objTarget_a);
+				}
+
+				// Handle datatype drops
+				if (!blnHandled) 
+				{
+					blnHandled = onDrop_Container_Datatype(strData, objTarget_a);
+				}
+
+				// If we get here, the drop wasn't handled
+				if (!blnHandled && objTarget_a.type === 'verticalcontainer') 
+				{
+					logConsole("Vertical Containers can only contain Fields, not other containers.");
+				}
+			}
+		}
+
+		logLayoutStructure();
+		
+		logConsole("=== End onDrop_Container ===");
+	}
+
+	function onDrop_Container_Datatype(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_Container_Datatype ===");
+		logLayoutStructure();
+		
+		var blnResult = false;
+		var objNewField;
+		var objSourceDatatype;
+		
+		if (objTarget_a.type === 'verticalcontainer') 
+		{
+			if (strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
+			{
+				objSourceDatatype = getNativeDatatypePropertiesByDragData(strData_a);
+				if (objSourceDatatype) 
+				{
+					objNewField = createFieldFromDatatype(objSourceDatatype);
+
+					objTarget_a.children = objTarget_a.children || [];
+					objTarget_a.children.push(objNewField);
+					renderLayout();
+					blnResult = true;
+				}
+			} 
+			else if (strData_a.startsWith(DRAG_DATATYPE)) 
+			{
+				objSourceDatatype = getDatatypePropertiesByDragData(strData_a);
+				if (objSourceDatatype) 
+				{
+					objNewField = createFieldFromDatatype(objSourceDatatype);
+
+					objTarget_a.children = objTarget_a.children || [];
+					objTarget_a.children.push(objNewField);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Container_Datatype ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Container_ExistingContainer(objEvent_a, strData_a, objTarget_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		logConsole("=== onDrop_Container_ExistingContainer ===");
+		logLayoutStructure();
+
+		var blnAbort = false;
+		var blnResult = false;
+		var objParent = null;
+		
+		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER)) 
+		{
+			var strSourceID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
+			var objSource = findContainerByID(strSourceID);
+			
+			if (objSource && objTarget_a && objSource.id !== objTarget_a.id) 
+			{
+				// CHECK THIS FIRST - before any other logic
+				var objSourceParent = findParentOfContainer(objSource.id);
+				if (objSourceParent && objSourceParent.id === objTarget_a.id) 
+				{
+					logConsole("Source container is already in target container - no move needed");
+					blnAbort = true;
+				}
+			}
+			
+			if (!blnAbort)
+			{
+				logConsole("=== onDrop_Container_ExistingContainer ===");
+				logConsole("Source ID: " + strSourceID);
+				logConsole("Target container: " + (objTarget_a ? objTarget_a.type + " (" + objTarget_a.id + ")" : "null"));
+				logConsole("Drop target element: " + objEvent_a.target.tagName + " with classes: " + (m_objOptions.cbElement(objEvent_a.target).attr('class') || 'none'));
+				
+				if (objSource && objTarget_a && objSource.id !== objTarget_a.id) 
+				{
+					// Remove source container from its current location first
+					// logConsole("Removing source container from current location...");
+					// removeContainerFromAnywhere(strSourceID);
+					
+					// Check what type of drop target this is
+					var bIsHorizontalDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-horizontal-dropzone');
+					var bIsVerticalDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-vertical-dropzone');
+					var bIsSectionDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-section-dropzone');
+					var bIsVerticalHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-header').length > 0;
+					var bIsHorizontalHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-header').length > 0;
+					var bIsSectionHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-section-header').length > 0;
+					
+					logConsole("Drop analysis:");
+					logConsole("  Is horizontal dropzone: " + bIsHorizontalDropzone);
+					logConsole("  Is vertical dropzone: " + bIsVerticalDropzone);
+					logConsole("  Is section dropzone: " + bIsSectionDropzone);
+					logConsole("  Is vertical header: " + bIsVerticalHeader);
+					logConsole("  Is horizontal header: " + bIsHorizontalHeader);
+					logConsole("  Is section header: " + bIsSectionHeader);
+					
+					// CASES 3 & 4: Dropping on any container header (reorder - insert before target)
+					if (bIsVerticalHeader || bIsHorizontalHeader) 
+					{
+						logConsole("CASE 3&4: Reordering - inserting before target container");
+						
+						// Get the container that owns this header, not the generic closest container
+						var strHeaderContainerID;
+						if (bIsHorizontalHeader) 
+						{
+							strHeaderContainerID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id');
+						} 
+						else 
+						{
+							strHeaderContainerID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container').attr('data-container-id');
+						}
+						
+						var objHeaderTarget = findContainerByID(strHeaderContainerID);
+						objParent = findParentOfContainer(objHeaderTarget.id);
+						
+						if (objParent) 
+						{
+							// Remove source container from its current location first
+							logConsole("Removing source container from current location...");
+							removeContainerFromAnywhere(strSourceID);
+							
+							logConsole("Found parent, inserting before target");
+							insertContainerAtPosition(objSource, objHeaderTarget, objParent);
+							renderLayout();
+							blnResult = true;
+						}
+					}
+					// CASE 1: Dropping on a horizontal container's dropzone (add to the right)
+					else if (bIsHorizontalDropzone && objSource.type === 'verticalcontainer') 
+					{
+						logConsole("CASE 1: Adding vertical container to horizontal container");
+						var objHorizontalContainer = findContainerByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id'));
+						if (objHorizontalContainer) 
+						{
+							// Remove source container from its current location first
+							logConsole("Removing source container from current location...");
+							removeContainerFromAnywhere(strSourceID);
+							
+							objHorizontalContainer.children = objHorizontalContainer.children || [];
+							objHorizontalContainer.children.push(objSource);
+							renderLayout();
+							blnResult = true;
+						}
+					}
+					// CASE 2: Dropping on a section's dropzone (add to the end of section)
+					else if (bIsSectionDropzone) 
+					{
+						logConsole("CASE 2: Adding container to end of section");
+						var objSection = findSectionByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id'));
+						if (objSection) 
+						{
+							// Remove source container from its current location first
+							logConsole("Removing source container from current location...");
+							removeContainerFromAnywhere(strSourceID);
+							
+							objSection.containers = objSection.containers || [];
+							objSection.containers.push(objSource);
+							renderLayout();
+							blnResult = true;
+						}
+					}
+					// CASE 5: Dropping on a horizontal container's content area (but not dropzone)
+					else if (objTarget_a.type === 'horizontalcontainer' && objSource.type === 'verticalcontainer') 
+					{
+						logConsole("CASE 4: Adding vertical container to horizontal container content");
+
+						logConsole("Pre-validation - Source ID:", objSource.id);
+						logConsole("Pre-validation - Target ID:", objTarget.id);
+
+						// Remove source container from its current location first
+						logConsole("Removing source container from current location...");
+						removeContainerFromAnywhere(strSourceID);
+						
+						objTarget_a.children = objTarget_a.children || [];
+						objTarget_a.children.push(objSource);
+						renderLayout();
+						blnResult = true;
+					}
+					// CASE 6: Default reordering behavior (insert before target)
+					else 
+					{
+						logConsole("CASE 5: Default reordering behavior");
+						objParent = findParentOfContainer(objTarget_a.id);
+						if (objParent) 
+						{
+							// Remove source container from its current location first
+							logConsole("Removing source container from current location...");
+							removeContainerFromAnywhere(strSourceID);
+							
+							logConsole("Inserting container before target");
+							insertContainerAtPosition(objSource, objTarget_a, objParent);
+							renderLayout();
+							blnResult = true;
+						}
+						else 
+						{
+							logConsole("No parent found - cannot reorder");
+						}
+					}
+				}
+				else 
+				{
+					logConsole("Invalid drop conditions:");
+					logConsole("  Source exists: " + !!objSource);
+					logConsole("  Target exists: " + !!objTarget_a);
+					logConsole("  Different IDs: " + (objSource && objTarget_a && objSource.id !== objTarget_a.id));
+				}
+				
+				logConsole("Result: " + blnResult);
+				logConsole("=== End onDrop_Container_ExistingContainer ===");
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Container_ExistingContainer ===");
+			
+		return blnResult;
+	}
+
+	function onDrop_Container_Field(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_Container_Field ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_FIELD) && objTarget_a.type === 'verticalcontainer') 
+		{
+			var strFieldID = strData_a.substring(DRAG_FIELD.length);
+			var objField = removeFieldFromAnywhere(strFieldID);
+			if (objField) 
+			{
+				objTarget_a.children = objTarget_a.children || [];
+				objTarget_a.children.push(objField);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Container_Field ===");
+				
+		return blnResult;
+	}
+
+	function onDrop_Container_LayoutSection(objEvent_a, strData_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		logConsole("=== onDrop_Container_LayoutSection ===");
+		logLayoutStructure();
+
+		var intI;
+		var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id');
+		var objTarget = findSectionByID(strTargetID);
+		var blnResult = false;
+		
+		if (objTarget) 
+		{
+			if (strData_a.startsWith(DRAG_SECTION)) 
+			{
+				var strSourceID = strData_a.substring(DRAG_SECTION.length);
+				if (strSourceID !== strTargetID) 
+				{
+					var objSource = null;
+					var intSourceIndex = -1;
+					
+					for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+					{
+						if (m_objOptions.layoutSections[intI].id === strSourceID) 
+						{
+							objSource = m_objOptions.layoutSections[intI];
+							intSourceIndex = intI;
+							break;
+						}
+					}
+					
+					if (objSource && intSourceIndex !== -1) 
+					{
+						m_objOptions.layoutSections.splice(intSourceIndex, 1);
+						insertSectionAtPosition(objSource, objTarget);
+						renderLayout();
+						blnResult = true;
+					}
+				}
+			} 
+			else if (strData_a.startsWith(DRAG_CONTAINER)) 
+			{
+				var objContainer = getContainerPropertiesByDragData(strData_a);
+				
+				if (objContainer && objContainer.type === 'layoutsection') 
+				{
+					var objNewSection = 
+					{
+						id: getGUID('section-'),
+						caption: objContainer.caption,
+						visible: false,
+						containers: [],
+						fields: []
+					};
+					insertSectionAtPosition(objNewSection, objTarget);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Container_LayoutSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Container_NewContainer(objEvent_a, strData_a, objTarget_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		logConsole("=== onDrop_Container_NewContainer ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_CONTAINER)) 
+		{
+			var objSource = getContainerPropertiesByDragData(strData_a);
+			
+			if (objSource) 
+			{
+				var objNewContainer = 
+				{
+					id: getGUID('container-'),
+					type: objSource.type,
+					caption: objSource.caption,
+					children: []
+				};
+				
+				// Initialize with 2 vertical containers for horizontal container
+				if (objSource.type === 'horizontalcontainer') 
+				{
+					objNewContainer.children = [
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
+					];
+				}
+				
+				// Check if we're dropping on a dropzone (should add at end)
+				var bIsDropZone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-horizontal-dropzone') || m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-vertical-dropzone');
+				
+				// If dropping on a horizontal container or its dropzone, add to the right
+				if (objTarget_a.type === 'horizontalcontainer' || bIsDropZone) 
+				{
+					var objHorizontalContainer;
+					if (objTarget_a.type === 'horizontalcontainer')
+					{
+						objHorizontalContainer = objTarget_a;
+					}
+					else
+					{
+						objHorizontalContainer = findContainerByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id'));
+					}
+					
+					if (objHorizontalContainer && objNewContainer.type === 'verticalcontainer') 
+					{
+						objHorizontalContainer.children = objHorizontalContainer.children || [];
+						objHorizontalContainer.children.push(objNewContainer);
+						renderLayout();
+						blnResult = true;
+					}
+				} 
+				else 
+				{
+					// Otherwise, insert before target container
+					var objParent = findParentOfContainer(objTarget_a.id);
+					if (objParent) 
+					{
+						insertContainerAtPosition(objNewContainer, objTarget_a, objParent);
+						renderLayout();
+						blnResult = true;
+					}
+				}
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Container_NewContainer ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_ContainerHeader(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		logConsole("=== onDrop_ContainerHeader ===");
+		logLayoutStructure();
+
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		var objHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-header, .gecd-vertical-header');
+		var objContainer = objHeader.parent();
+		var strTargetID = objContainer.attr('data-container-id');
+		var objTarget = findContainerByID(strTargetID);
+		var objParent = findParentOfContainer(strTargetID);
+
+		var blnHandled = false;
+
+		// Handle reorder: existing container
+		if (!blnHandled && strData.startsWith(DRAG_EXISTING_CONTAINER))
+		{
+			var strSourceID = strData.substring(DRAG_EXISTING_CONTAINER.length);
+			var objSource = findContainerByID(strSourceID);
+			if (objSource && objSource.id !== objTarget.id)
+			{
+				if (objParent)
+				{
+					removeContainerFromAnywhere(objSource.id);
+
+					insertContainerAtPosition(objSource, objTarget, objParent);
+					renderLayout();
+					blnHandled = true;
+				}
+			}
+		}
+
+		// Handle new container from sidebar
+		if (!blnHandled && strData.startsWith(DRAG_CONTAINER))
+		{
+			var objSourceType = getContainerPropertiesByDragData(strData);
+			if (objSourceType)
+			{
+				var objNewContainer = {
+					id: getGUID('container-'),
+					type: objSourceType.type,
+					caption: objSourceType.caption,
+					children: []
+				};
+				if (objSourceType.type === 'horizontalcontainer')
+				{
+					objNewContainer.children = [
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
+					];
+				}
+				if (objParent)
+				{
+					insertContainerAtPosition(objNewContainer, objTarget, objParent);
+					renderLayout();
+					blnHandled = true;
+				}
+			}
+		}
+
+		logLayoutStructure();
+		logConsole("=== End onDrop_Container_LayoutSection ===");
+	}
+
+	function onDrop_Field(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		var strTargetID = m_objOptions.cbElement(this).attr('data-field-id');
+		var blnHandled = false;
+		
+		if (strTargetID) 
+		{
+			// Try field-to-field reorder
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_Field_FieldReorder(strData, strTargetID);
+			}
+
+			// Try new datatype creation
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_Field_NewDatatype(strData, strTargetID);
+			}
+
+			// Try existing container drop
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_Field_ExistingContainer(strData, strTargetID);
+			}
+
+			// Try new container creation
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_Field_NewContainer(strData, strTargetID);
+			}
+
+			// Try layout section handling
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_Field_LayoutSection(strData, strTargetID);
+			}
+
+			// If nothing handled the drop, it's invalid
+			if (!blnHandled) 
+			{
+				logConsole("Invalid drop on field:", strData);
+			}
+		}
+	}
+
+	function onDrop_Field_ExistingContainer(strData_a, strTargetID_a) 
+	{
+		logConsole("=== onDrop_Field_ExistingContainer ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER))
+		{
+			var strSourceID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
+			var objSource = findContainerByID(strSourceID);
+			var objTarget = findParentContainerOfField(strTargetID_a);
+			
+			if (objSource && objTarget && objSource.type === 'verticalcontainer') 
+			{
+				var objParent = findParentOfContainer(objTarget.id);
+				if (objParent) 
+				{
+					removeContainerFromAnywhere(strSourceID);
+
+					insertContainerAtPosition(objSource, objTarget, objParent);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Field_ExistingContainer ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Field_FieldReorder(strData_a, strTargetID_a) 
+	{
+		logConsole("=== onDrop_Field_FieldReorder ===");
+		logLayoutStructure();
+
+		var intI;
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_FIELD)) 
+		{
+			var strSourceID = strData_a.substring(DRAG_FIELD.length);
+			
+			if (strSourceID !== strTargetID_a) 
+			{
+				var objSourceParent = findParentContainerOfField(strSourceID);
+				var objTarget = findParentContainerOfField(strTargetID_a);
+				var intSourceIndex = -1, targetIndex = -1, objSource = null, objTargetField = null;
+				
+				if (objSourceParent && objTarget) 
+				{
+					for (intI = 0; intI < objSourceParent.children.length; intI++) 
+					{
+						if (objSourceParent.children[intI].id === strSourceID) 
+						{
+							objSource = objSourceParent.children[intI]; 
+							intSourceIndex = intI;
+						}
+					}
+					for (intI = 0; intI < objTarget.children.length; intI++) 
+					{
+						if (objTarget.children[intI].id === strTargetID_a) 
+						{
+							objTargetField = objTarget.children[intI]; 
+							targetIndex = intI;
+						}
+					}
+					
+					if (intSourceIndex !== -1 && objSource && targetIndex !== -1 && objTargetField) 
+					{
+						objSourceParent.children.splice(intSourceIndex, 1);
+						if (objSourceParent === objTarget && intSourceIndex < targetIndex)
+						{
+							targetIndex--;
+						}
+						objTarget.children.splice(targetIndex, 0, objSource);
+						renderLayout();
+						blnResult = true;
+					}
+				}
+			}
+		}
+
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Field_FieldReorder ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Field_LayoutSection(strData_a, strTargetID_a) 
+	{
+		logConsole("=== onDrop_Field_LayoutSection ===");
+		logLayoutStructure();
+
+		var intI;
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_SECTION) || (strData_a.startsWith(DRAG_CONTAINER) && 
+			 getContainerPropertiesByDragData(strData_a) &&
+			 getContainerPropertiesByDragData(strData_a).type === 'layoutsection')) 
+		 {
+			// Find the section containing this field
+			var objTarget = findParentContainerOfField(strTargetID_a);
+			
+			if (objTarget) 
+			{
+				for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+				{
+					var objSection = m_objOptions.layoutSections[intI];
+					if (objSection.containers) 
+					{
+						for (var intJ = 0; intJ < objSection.containers.length; intJ++) 
+						{
+							if (findFieldParentRecursive(objSection.containers[intJ], strTargetID_a)) 
+							{
+								objTarget = objSection;
+								break;
+							}
+						}
+					}
+					if (objTarget)
+					{
+						break;
+					}
+				}
+				
+				if (objTarget) 
+				{
+					if (strData_a.startsWith(DRAG_SECTION)) 
+					{
+						var strSourceID = strData_a.substring(DRAG_SECTION.length);
+						if (strSourceID !== objTarget.id) 
+						{
+							var objSource = null;
+							var intSourceIndex = -1;
+							
+							for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+							{
+								if (m_objOptions.layoutSections[intI].id === strSourceID) 
+								{
+									objSource = m_objOptions.layoutSections[intI];
+									intSourceIndex = intI;
+									break;
+								}
+							}
+							
+							if (objSource && intSourceIndex !== -1) 
+							{
+								m_objOptions.layoutSections.splice(intSourceIndex, 1);
+								insertSectionAtPosition(objSource, objTarget);
+								renderLayout();
+								blnResult = true;
+							}
+						}
+					} 
+					else if (strData_a.startsWith(DRAG_CONTAINER)) 
+					{
+						var objContainer = getContainerPropertiesByDragData(strData_a);
+						
+						if (objContainer && objContainer.type === 'layoutsection') 
+						{
+							var objNewSection = 
+							{
+								id: getGUID('section-'),
+								caption: objContainer.caption,
+								visible: false,
+								containers: [],
+								fields: []
+							};
+							insertSectionAtPosition(objNewSection, objTarget);
+							renderLayout();
+							blnResult = true;
+						}
+					}
+				}
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Field_LayoutSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Field_NewContainer(strData_a, strTargetID_a) 
+	{
+		logConsole("=== onDrop_Field_NewContainer ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_CONTAINER)) 
+		{
+			var objSource = getContainerPropertiesByDragData(strData_a);
+			var objTarget = findParentContainerOfField(strTargetID_a);
+			var objParent = findParentOfContainer(objTarget.id);
+
+			if (objSource && objTarget && objParent) 
+			{
+				var objNewContainer = 
+				{
+					id: getGUID('container-'),
+					type: objSource.type,
+					caption: objSource.caption,
+					children: []
+				};
+				
+				// Initialize with 2 vertical containers for horizontal container
+				if (objSource.type === 'horizontalcontainer') 
+				{
+					objNewContainer.children = [
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
+					];
+				}
+				
+				insertContainerAtPosition(objNewContainer, objTarget, objParent);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Field_NewContainer ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Field_NewDatatype(strData_a, strTargetID_a) 
+	{
+		logConsole("=== onDrop_Field_NewDatatype ===");
+		logLayoutStructure();
+
+		var intI;
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_DATATYPE) || strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
+		{
+			var objTarget = findParentContainerOfField(strTargetID_a);
+			
+			if (objTarget) 
+			{
+				var intTargetIndex = -1;
+				for (intI = 0; intI < objTarget.children.length; intI++) 
+				{
+					if (objTarget.children[intI].id === strTargetID_a) 
+					{					
+						intTargetIndex = intI; 
+						break; 
+					}
+				}
+				
+				var objNewField = null;
+				if (strData_a.startsWith(DRAG_DATATYPE)) 
+				{
+					var objSourceDatatype = getDatatypePropertiesByDragData(strData_a);
+					if (objSourceDatatype) 
+					{
+						objNewField = createFieldFromDatatype(objSourceDatatype);
+					}
+				} 
+				else if (strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
+				{
+					var objSourceNative = getNativeDatatypePropertiesByDragData(strData_a);
+					if (objSourceNative) 
+					{
+						objNewField = createFieldFromDatatype(objSourceNative);
+					}
+				}
+				
+				if (objNewField && intTargetIndex !== -1) 
+				{
+					objTarget.children.splice(intTargetIndex, 0, objNewField);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Field_NewDatatype ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Layout(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		var blnHandled = false;
+		
+		// Try new layout section creation from sidebar
+		if (!blnHandled) 
+		{
+			blnHandled = onDrop_Layout_NewLayoutSection(strData);
+		}
+		
+		// Try existing section repositioning
+		if (!blnHandled) 
+		{
+			blnHandled = onDrop_Layout_ExistingSection(strData);
+		}
+		
+		// If nothing handled the drop, it's an unknown drop type
+		if (!blnHandled) 
+		{
+			logConsole("Unknown drop type on layout area:", strData);
+		}
+	}
+
+	function onDrop_Layout_ExistingSection(strData_a) 
+	{
+		logConsole("=== onDrop_Layout_ExistingSection ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_SECTION)) 
+		{
+			var strSectionID = strData_a.substring(DRAG_SECTION.length);
+			var objSection = null;
+			var intSourceIndex = -1;
+			
+			// Find the section to move
+			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+			{
+				if (m_objOptions.layoutSections[intI].id === strSectionID) 
+				{
+					objSection = m_objOptions.layoutSections[intI];
+					intSourceIndex = intI;
+					break;
+				}
+			}
+			
+			if (objSection && intSourceIndex !== -1) 
+			{
+				// Remove from current position
+				m_objOptions.layoutSections.splice(intSourceIndex, 1);
+				// Add to end (could be enhanced to drop at specific position)
+				m_objOptions.layoutSections.push(objSection);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Layout_ExistingSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Layout_NewLayoutSection(strData_a) 
+	{
+		logConsole("=== onDrop_Layout_NewLayoutSection ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_CONTAINER)) 
+		{
+			var objContainer = getContainerPropertiesByDragData(strData_a);
+			
+			if (objContainer && objContainer.type === 'layoutsection') 
+			{
+				var objNewSection = 
+				{
+					id: getGUID('section-'),
+					caption: objContainer.caption,
+					visible: false,
+					containers: [],
+					fields: []
+				};
+				m_objOptions.layoutSections.push(objNewSection);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Layout_NewLayoutSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Section(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id');
+		var objTarget = findSectionByID(strTargetID);
+		var blnHandled = false;
+
+		// Move/reorder existing section
+		if (!blnHandled && strData.startsWith(DRAG_SECTION)) 
+		{
+			var strSourceID = strData.substring(DRAG_SECTION.length);
+			if (strSourceID !== strTargetID)
+			{
+				// Remove the source section and insert before target
+				var objSource = null;
+				for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+				{
+					if (m_objOptions.layoutSections[intI].id === strSourceID) 
+					{
+						objSource = m_objOptions.layoutSections.splice(intI, 1)[0];
+						break;
+					}
+				}
+				if (objSource && objTarget) 
+				{
+					insertSectionAtPosition(objSource, objTarget);
+					renderLayout();
+					blnHandled = true;
+				}
+			}
+		}
+
+		// Add NEW section from sidebar before the target
+		if (!blnHandled && strData.startsWith(DRAG_CONTAINER)) 
+		{
+			var objContainerType = getContainerPropertiesByDragData(strData);
+			if (objContainerType && objContainerType.type === 'layoutsection') 
+			{
+				var objNewSection = {
+					id: getGUID('section-'),
+					caption: objContainerType.caption,
+					visible: false,
+					containers: [],
+					fields: []
+				};
+				insertSectionAtPosition(objNewSection, objTarget);
+				renderLayout();
+				blnHandled = true;
+			}
+		}
+	}
+
+	function onDrop_Section_ExistingSection(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_Section_ExistingSection ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_SECTION)) 
+		{
+			var strSourceID = strData_a.substring(DRAG_SECTION.length);
+			
+			if (strSourceID !== objTarget_a.id)
+			{
+				// Find and remove source section
+				var objSource = null;
+				var intSourceIndex = -1;
+				
+				for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+				{
+					if (m_objOptions.layoutSections[intI].id === strSourceID) 
+					{
+						objSource = m_objOptions.layoutSections[intI];
+						intSourceIndex = intI;
+						break;
+					}
+				}
+				
+				if (objSource && intSourceIndex !== -1) 
+				{
+					// Remove from current position
+					m_objOptions.layoutSections.splice(intSourceIndex, 1);
+					
+					// Insert before target section
+					insertSectionAtPosition(objSource, objTarget_a);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Section_ExistingSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_Section_NewLayoutSection(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_Section_NewLayoutSection ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_CONTAINER)) 
+		{
+			var objContainer = getContainerPropertiesByDragData(strData_a);
+			
+			if (objContainer && objContainer.type === 'layoutsection') 
+			{
+				var objNewSection = 
+				{
+					id: getGUID('section-'),
+					caption: objContainer.caption,
+					visible: false,
+					containers: [],
+					fields: []
+				};
+				
+				// Insert before target section
+				insertSectionAtPosition(objNewSection, objTarget_a);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_Section_NewLayoutSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_SectionContent(objEvent_a) 
+	{
+		objEvent_a.preventDefault();
+		objEvent_a.stopPropagation();
+		
+		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
+		var strSectionID = m_objOptions.cbElement(this).closest('.gecd-layouteditor-section').attr('data-section-id');
+		var blnHandled = false;
+		
+		// Find the target section
+		var objTarget = null;
+		for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+		{
+			if (m_objOptions.layoutSections[intI].id === strSectionID) 
+			{
+				objTarget = m_objOptions.layoutSections[intI];
+				break;
+			}
+		}
+		
+		if (objTarget) 
+		{
+			// Try layout section handling (existing section or new layout section)
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_SectionContent_LayoutSection(strData, objTarget);
+			}
+			
+			// Try existing container drop
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_SectionContent_ExistingContainer(strData, objTarget);
+			}
+			
+			// Try new container creation
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_SectionContent_NewContainer(strData, objTarget);
+			}
+			
+			// Try to handle invalid field drops (this will log the error and return true if it's a field)
+			if (!blnHandled) 
+			{
+				blnHandled = onDrop_SectionContent_InvalidField(strData);
+			}
+			
+			// If nothing handled the drop, it's an unknown drop type
+			if (!blnHandled) 
+			{
+				logConsole("Unknown drop type on section:", strData);
+			}
+		}
+	}
+
+	function onDrop_SectionContent_ExistingContainer(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_SectionContent_ExistingContainer ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER)) 
+		{
+			var strContainerID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
+			var objContainer = removeContainerFromAnywhere(strContainerID);
+			
+			if (objContainer && (objContainer.type === 'verticalcontainer' || objContainer.type === 'horizontalcontainer')) 
+			{
+				objTarget_a.containers = objTarget_a.containers || [];
+				objTarget_a.containers.push(objContainer);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_SectionContent_ExistingContainer ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_SectionContent_InvalidField(strData_a) 
+	{
+		logConsole("=== onDrop_SectionContent_InvalidField ===");
+		logLayoutStructure();
+
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_FIELD) || strData_a.startsWith(DRAG_DATATYPE) || strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
+		{
+			logConsole("Fields can only be dropped on Vertical Containers, not directly on Layout Sections.");
+			blnResult = true; // Return true because we "handled" it (by rejecting it)
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_SectionContent_InvalidField ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_SectionContent_LayoutSection(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_SectionContent_LayoutSection ===");
+		logLayoutStructure();
+
+		var intI;
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_SECTION) || (strData_a.startsWith(DRAG_CONTAINER) && 
+			 getContainerPropertiesByDragData(strData_a) && 
+			 getContainerPropertiesByDragData(strData_a).type === 'layoutsection')) 
+		{
+			
+			if (strData_a.startsWith(DRAG_SECTION)) 
+			{
+				var strSourceID = strData_a.substring(DRAG_SECTION.length);
+				if (strSourceID !== objTarget_a.id) 
+				{
+					var objSource = null;
+					var intSourceIndex = -1;
+					
+					for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+					{
+						if (m_objOptions.layoutSections[intI].id === strSourceID) 
+						{
+							objSource = m_objOptions.layoutSections[intI];
+							intSourceIndex = intI;
+							break;
+						}
+					}
+					
+					if (objSource && intSourceIndex !== -1) 
+					{
+						m_objOptions.layoutSections.splice(intSourceIndex, 1);
+						insertSectionAtPosition(objSource, objTarget_a);
+						renderLayout();
+						blnResult = true;
+					}
+				}
+			} 
+			else if (strData_a.startsWith(DRAG_CONTAINER)) 
+			{
+				var objContainer = getContainerPropertiesByDragData(strData_a);
+				
+				if (objContainer && objContainer.type === 'layoutsection') 
+				{
+					var objNewSection = 
+					{
+						id: getGUID('section-'),
+						caption: objContainer.caption,
+						visible: false,
+						containers: [],
+						fields: []
+					};
+					insertSectionAtPosition(objNewSection, objTarget_a);
+					renderLayout();
+					blnResult = true;
+				}
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_SectionContent_LayoutSection ===");
+		
+		return blnResult;
+	}
+
+	function onDrop_SectionContent_NewContainer(strData_a, objTarget_a) 
+	{
+		logConsole("=== onDrop_SectionContent_NewContainer ===");
+		logLayoutStructure();
+		
+		var blnResult = false;
+		
+		if (strData_a.startsWith(DRAG_CONTAINER)) 
+		{
+			var objContainer = getContainerPropertiesByDragData(strData_a);
+			
+			if (objContainer && (objContainer.type === 'verticalcontainer' || objContainer.type === 'horizontalcontainer')) 
+			{
+				var objNewContainer = 
+				{
+					id: getGUID('container-'),
+					type: objContainer.type,
+					caption: objContainer.caption,
+					children: []
+				};
+				
+				// Initialize with 2 vertical containers for horizontal container
+				if (objContainer.type === 'horizontalcontainer') 
+				{
+					objNewContainer.children = [
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
+						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
+					];
+				}
+				
+				objTarget_a.containers = objTarget_a.containers || [];
+				objTarget_a.containers.push(objNewContainer);
+				renderLayout();
+				blnResult = true;
+			}
+		}
+		
+		if (blnResult) 
+		{
+			logLayoutStructure();
+		}
+		
+		logConsole("Result: " + blnResult);
+		logConsole("=== End onDrop_SectionContent_NewContainer ===");
+		
+		return blnResult;
 	}
 
 	function removeContainerFromAnywhere(strContainerID_a) 
@@ -1247,6 +2984,92 @@ function cyborgDesigner(objOptions_a)
 		var strPropName;
 		var varValue;
 		
+		function addOptionRow(objElement_a) 
+		{
+			var strDataType = objElement_a.attr('data-datatype');
+			var strPropName = objElement_a.attr('data-propname');
+			
+			var objTable = objElement_a.find('table tbody');
+			var objAddRow = objTable.find('.gecd-option-addrow');
+			var arrDataRows = objTable.find('tr:not(.gecd-option-addrow)');
+			
+			// Get the schema to rebuild the row structure
+			var objSchema = findSchemaByType(strDataType);
+			if (objSchema)
+			{
+				var strNewRow = '<tr>';
+				
+				// Add input fields
+				for (var intI = 0; intI < objSchema.properties.length; intI++) 
+				{
+					var objProp = objSchema.properties[intI];
+					var strFullPropName = strDataType + '-' + m_intNewIndex + '-' + strPropName + '-' + objProp.name;
+					strNewRow += '<td><input type="text" class="form-control form-control-sm gecd-prop-' + strFullPropName + '" data-prop-name="' + strFullPropName + '" value=""></td>';
+				}
+				m_intNewIndex++;
+				
+				// Add - button
+				strNewRow += '<td><button type="button" class="btn btn-sm btn-danger gecd-option-remove">−</button></td>';
+				strNewRow += '</tr>';
+				
+				// Insert before the add row
+				objAddRow.before(strNewRow);
+				
+				// Re-bind events for the new button within this specific property layout
+				bindOptionEvents();
+			}
+		}
+
+		function bindOptionEvents() 
+		{
+			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .gecd-option-add').off('click');
+			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .gecd-option-remove').off('click');
+			
+			// Bind add button - scoped to this property layout
+			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .gecd-option-add').on('click', function() 
+			{
+				var objElement = m_objOptions.cbElement(this).closest('.gecd-options');
+				addOptionRow(objElement);
+			});
+			
+			// Bind remove buttons - scoped to this property layout  
+			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .gecd-option-remove').on('click', function() 
+			{
+				removeOptionRow(this);
+			});
+		}
+
+		function findContainerByID_Flat(strContainerID_a) 
+		{
+			var objResult = null;
+			var objContainer;
+			var objSection;
+			
+			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
+			{
+				objSection = m_objOptions.layoutSections[intI];
+				if (objSection.containers) 
+				{
+					for (var intJ = 0; intJ < objSection.containers.length; intJ++) 
+					{
+						objContainer = objSection.containers[intJ];
+						if (objContainer.id === strContainerID_a) 
+						{
+							objResult = objContainer;
+							break;
+						}
+					}
+				}
+				
+				if (objResult !== null)
+				{
+					break;
+				}
+			}
+			
+			return objResult;
+		}
+
 		// Locate selected object and schema
 		function findFieldByID(strFieldID_a) 
 		{
@@ -1308,37 +3131,6 @@ function cyborgDesigner(objOptions_a)
 			return objResult;
 		}
 
-		function findContainerByID_Flat(strContainerID_a) 
-		{
-			var objResult = null;
-			var objContainer;
-			var objSection;
-			
-			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-			{
-				objSection = m_objOptions.layoutSections[intI];
-				if (objSection.containers) 
-				{
-					for (var intJ = 0; intJ < objSection.containers.length; intJ++) 
-					{
-						objContainer = objSection.containers[intJ];
-						if (objContainer.id === strContainerID_a) 
-						{
-							objResult = objContainer;
-							break;
-						}
-					}
-				}
-				
-				if (objResult !== null)
-				{
-					break;
-				}
-			}
-			
-			return objResult;
-		}
-
 		function findSectionByID(strSectionID_a) 
 		{
 			var objResult = null;
@@ -1354,6 +3146,12 @@ function cyborgDesigner(objOptions_a)
 				}
 			}
 			return objResult;
+		}
+
+		function removeOptionRow(objElement_a) 
+		{
+			var objRow = m_objOptions.cbElement(objElement_a).closest('tr');
+			objRow.remove();
 		}
 
 		function renderMetaProperty(strType_a, strPropertyName_a, strLabel_a, strValue_a, blnEditable_a)
@@ -1389,7 +3187,7 @@ function cyborgDesigner(objOptions_a)
 
 			return strMetaHtml;
 		}
-		
+
 		// note: the heirarchical option is flattened for the form and we need to unflatten it 
 		// 		 upon submit, so we are putting the datatype in front followed by propertyname, then index
 		function renderOption(objSelected_a, objProp_a, strDataType_a, blnMulti_a)
@@ -1473,7 +3271,7 @@ function cyborgDesigner(objOptions_a)
 								
 								strResult += '<td><input type="text" class="form-control form-control-sm gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '"></td>';
 							}
-							//strResult += '<td><button type="button" class="btn btn-sm btn-danger">−</button></td>';
+							//strResult += '<td><button type="button" class="btn btn-sm btn-danger gecd-option-remove">−</button></td>';
 							strResult += '<td></td>'; // No - button on first row
 							strResult += '</tr>';
 							m_intNewIndex++;
@@ -1489,7 +3287,7 @@ function cyborgDesigner(objOptions_a)
 								
 								strResult += '<td><input type="text" class="form-control form-control-sm gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '"></td>';
 							}
-							strResult += '<td><button type="button" class="btn btn-sm btn-danger">−</button></td>';
+							strResult += '<td><button type="button" class="btn btn-sm btn-danger gecd-option-remove">−</button></td>';
 							//strResult += '<td></td>'; // No - button on first row
 							strResult += '</tr>';
 							m_intNewIndex++;
@@ -1497,12 +3295,12 @@ function cyborgDesigner(objOptions_a)
 					}
 
 					// Empty row with + button (only if multi)
-					strResult += '<tr class="add-row">';
+					strResult += '<tr class="add-row gecd-option-addrow">';
 						for (intI = 0; intI < objSchema.properties.length; intI++) 
 						{
 							strResult += '<td></td>'; // Empty cells
 						}
-						strResult += '<td><button type="button" class="btn btn-sm btn-success">+</button></td>';
+						strResult += '<td><button type="button" class="btn btn-sm btn-success gecd-option-add">+</button></td>';
 					strResult += '</tr>';
 				}
 				else
@@ -1521,7 +3319,10 @@ function cyborgDesigner(objOptions_a)
 						}
 						
 						varValue = objSelected_a[strPropName];
-						if (varValue === undefined) { varValue = ''; }
+						if (varValue === undefined)
+						{
+							varValue = '';
+						}
 						
 						strPropName = strDataType_a + '--' + objProp_a.name + '-' + objProp.name;
 						strResult += '<td><input type="text" class="form-control form-control-sm gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '"></td>';
@@ -1539,67 +3340,6 @@ function cyborgDesigner(objOptions_a)
 			} 
 			
 			return strResult;
-		}
-
-		function bindOptionEvents() 
-		{
-			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .btn-success').off('click');
-			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .btn-danger').off('click');
-			
-			// Bind add button - scoped to this property layout
-			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .btn-success').on('click', function() 
-			{
-				var objElement = m_objOptions.cbElement(this).closest('.gecd-options');
-				addOptionRow(objElement);
-			});
-			
-			// Bind remove buttons - scoped to this property layout  
-			m_objOptions.cbElement('#' + m_strPropertyLayout, '.gecd-options .btn-danger').on('click', function() 
-			{
-				removeOptionRow(this);
-			});
-		}
-
-		function addOptionRow(objElement_a) 
-		{
-			var strDataType = objElement_a.attr('data-datatype');
-			var strPropName = objElement_a.attr('data-propname');
-			
-			var objTable = objElement_a.find('table tbody');
-			var objAddRow = objTable.find('.add-row');
-			var arrDataRows = objTable.find('tr:not(.add-row)');
-			
-			// Get the schema to rebuild the row structure
-			var objSchema = findSchemaByType(strDataType);
-			if (objSchema)
-			{
-				var strNewRow = '<tr>';
-				
-				// Add input fields
-				for (var intI = 0; intI < objSchema.properties.length; intI++) 
-				{
-					var objProp = objSchema.properties[intI];
-					var strFullPropName = strDataType + '-' + m_intNewIndex + '-' + strPropName + '-' + objProp.name;
-					strNewRow += '<td><input type="text" class="form-control form-control-sm gecd-prop-' + strFullPropName + '" data-prop-name="' + strFullPropName + '" value=""></td>';
-				}
-				m_intNewIndex++;
-				
-				// Add - button
-				strNewRow += '<td><button type="button" class="btn btn-sm btn-danger">−</button></td>';
-				strNewRow += '</tr>';
-				
-				// Insert before the add row
-				objAddRow.before(strNewRow);
-				
-				// Re-bind events for the new button within this specific property layout
-				bindOptionEvents();
-			}
-		}
-
-		function removeOptionRow(objElement_a) 
-		{
-			var objRow = m_objOptions.cbElement(objElement_a).closest('tr');
-			objRow.remove();
 		}
 
 		if (strFieldID_a) 
@@ -1664,78 +3404,76 @@ function cyborgDesigner(objOptions_a)
 				{
 					objProp = objSchema.properties[intI];
 					strPropName = objProp.name;
-					// Skip meta-properties if they appear in schema (avoid duplication)
-					if (strPropName === 'id' || strPropName === 'type' || strPropName === 'caption' || strPropName === 'container')
+					// meta-properties are not drawn again if they appear in the schema (avoid duplication)
+					if ((strPropName !== 'id') && (strPropName !== 'type') && (strPropName !== 'caption') && (strPropName !== 'container'))
 					{
-						continue;
-					}
-					
-					varValue = '';
-					if (objSelected[strPropName] !== undefined && objSelected[strPropName] !== null) 
-					{
-						varValue = objSelected[strPropName];
-					}
-					strInputHtml = '';
+						varValue = '';
+						if (objSelected[strPropName] !== undefined && objSelected[strPropName] !== null) 
+						{
+							varValue = objSelected[strPropName];
+						}
+						strInputHtml = '';
 
-					if (objProp.datatype === 'nativetextbox') 
-					{
-						strInputHtml = '<input type="text" class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '">';
-					} 
-					else if (objProp.datatype === 'nativemultilinetextbox') 
-					{
-						var intRows = objProp.lines | 0;
-						intRows = parseInt(intRows, 10);
-						if (intRows > 0)
+						if (objProp.datatype === 'nativetextbox') 
 						{
-							strInputHtml = '<textarea class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" rows="' + intRows + '">' + varValue + '</textarea>';
-						}
-						else
+							strInputHtml = '<input type="text" class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '">';
+						} 
+						else if (objProp.datatype === 'nativemultilinetextbox') 
 						{
-							strInputHtml = '<textarea class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '">' + varValue + '</textarea>';
-						}
-					} 
-					else if (objProp.datatype === 'nativeyesno') 
-					{
-						blnChecked = toBoolean(varValue);
-						strInputHtml = '<div class="form-check">' +
-									  '<input type="checkbox" class="form-check-input gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '"';
-						if (blnChecked) 
+							var intRows = objProp.lines | 0;
+							intRows = parseInt(intRows, 10);
+							if (intRows > 0)
+							{
+								strInputHtml = '<textarea class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" rows="' + intRows + '">' + varValue + '</textarea>';
+							}
+							else
+							{
+								strInputHtml = '<textarea class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '">' + varValue + '</textarea>';
+							}
+						} 
+						else if (objProp.datatype === 'nativeyesno') 
 						{
-							strInputHtml += ' checked';
-						}
-						strInputHtml += '>' +
-									  '<label class="form-check-label" for="gecd-prop-' + strPropName + '">Yes / No</label>' +
-									  '</div>';
-					} 
-					else if (objProp.datatype === 'nativelistoption') 
-					{
-						m_intNewIndex = 0;
-						strInputHtml = renderOption(objSelected, objProp, objProp.datatype, false);
-					}
-					else if (Array.isArray(objProp.datatype)) 
-					{
-						m_intNewIndex = 0;
-						strInputHtml = '<div>';
-						for (intJ = 0; intJ < objProp.datatype.length; intJ++) 
+							blnChecked = toBoolean(varValue);
+							strInputHtml = '<div class="form-check">' +
+										  '<input type="checkbox" class="form-check-input gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '"';
+							if (blnChecked) 
+							{
+								strInputHtml += ' checked';
+							}
+							strInputHtml += '>' +
+										  '<label class="form-check-label" for="gecd-prop-' + strPropName + '">Yes / No</label>' +
+										  '</div>';
+						} 
+						else if (objProp.datatype === 'nativelistoption') 
 						{
-							strInputHtml += renderOption(objSelected, objProp, objProp.datatype[intJ], true);
+							m_intNewIndex = 0;
+							strInputHtml = renderOption(objSelected, objProp, objProp.datatype, false);
 						}
-						strInputHtml += '</div>';
-					} 
-					else 
-					{
-						// catch all
-						strInputHtml = '<input type="text" class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '">';
-					}
+						else if (Array.isArray(objProp.datatype)) 
+						{
+							m_intNewIndex = 0;
+							strInputHtml = '<div>';
+							for (intJ = 0; intJ < objProp.datatype.length; intJ++) 
+							{
+								strInputHtml += renderOption(objSelected, objProp, objProp.datatype[intJ], true);
+							}
+							strInputHtml += '</div>';
+						} 
+						else 
+						{
+							// catch all
+							strInputHtml = '<input type="text" class="form-control gecd-prop-' + strPropName + '" data-prop-name="' + strPropName + '" value="' + varValue + '">';
+						}
 
-					strHTML += '<div class="mb-3">' +
-							  '<label class="form-label" for="gecd-prop-' + strPropName + '">' + objProp.label + '</label>' +
-							  strInputHtml +
-							  '</div>';
+						strHTML += '<div class="mb-3">' +
+								  '<label class="form-label" for="gecd-prop-' + strPropName + '">' + objProp.label + '</label>' +
+								  strInputHtml +
+								  '</div>';
+					}
 				}
 			}
 
-			strHTML += '<div class="cecd-savecancel"><div class="mb-3 d-flex" style="gap:10px;">' +
+			strHTML += '<div class="cecd-savecancel gecd-savecancel"><div class="mb-3 d-flex" style="gap:10px;">' +
 					  '<button class="gecd-btn-save btn btn-primary" type="submit">Save Properties</button>' +
 					  '<button class="gecd-btn-cancel btn btn-secondary" type="button">Cancel</button>' +
 					  '</div></div></form>';
@@ -1817,12 +3555,12 @@ function cyborgDesigner(objOptions_a)
 					}
 				});
 				
-				m_objOptions.cbElement(m_objOptions.propertyEditorTarget, '.cecd-savecancel').prepend('<div class="alert alert-success mb-3">Properties saved.</div>');
+				m_objOptions.cbElement(m_objOptions.propertyEditorTarget, '.gecd-savecancel').prepend('<div class="alert alert-success mb-3 gecd-saved">Properties saved.</div>');
 				renderLayout();
 				
 				setTimeout(function()
 				{
-					m_objOptions.cbElement(m_objOptions.propertyEditorTarget).find('.alert-success').remove();
+					m_objOptions.cbElement(m_objOptions.propertyEditorTarget).find('.gecd-saved').remove();
 				}, 1300);
 			});
 
@@ -1831,1679 +3569,6 @@ function cyborgDesigner(objOptions_a)
 				objEvent_a.preventDefault();
 				renderProperties(strSectionID_a, strContainerID_a, strFieldID_a);
 			});
-		}
-	}
-   
-    // event handler helpers
-
-	function onClick_CopyField(objEvent_a)
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
-		if (!strFieldID) { return; }
-
-		var objParent = findParentContainerOfField(strFieldID);
-		if (!objParent) { return; }
-
-		var intIndex = -1;
-		for (var intI = 0; intI < objParent.children.length; intI++)
-		{
-			if (objParent.children[intI].id === strFieldID)
-			{
-				intIndex = intI;
-				break;
-			}
-		}
-
-		if (intIndex === -1) { return; }
-
-		var objCopy = JSON.parse(JSON.stringify(objParent.children[intIndex]));
-		objCopy.id      = getGUID('field-');
-		objCopy.caption = 'Copy of ' + objCopy.caption;
-
-		objParent.children.splice(intIndex + 1, 0, objCopy);
-		renderLayout();
-	}
-
-	function onClick_RemoveContainer(strContainerID_a) 
-	{
-		var blnResult = false;
-		
-		if (strContainerID_a) 
-		{
-			logConsole("Attempting to remove container:", strContainerID_a);
-			var objRemovedContainer = removeContainerFromAnywhere(strContainerID_a);
-			
-			if (objRemovedContainer) 
-			{
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		return blnResult;
-	}
-
-	function onClick_RemoveField(strFieldID_a) 
-	{
-		var blnResult = false;
-		
-		if (strFieldID_a) 
-		{
-			logConsole("Attempting to remove field:", strFieldID_a);
-			var objRemovedField = removeFieldFromAnywhere(strFieldID_a);
-			logConsole("Field removal result:", objRemovedField);
-			
-			if (objRemovedField) 
-			{
-				logConsole("About to call renderLayout()");
-				renderLayout();
-				logConsole("renderLayout() completed");
-				blnResult = true;
-			}
-		}
-		
-		return blnResult;
-	}
-
-	function onClick_RemoveSection(strSectionID_a) 
-	{
-		var blnResult = false;
-		
-		if (strSectionID_a) 
-		{
-			logConsole("Attempting to remove section:", strSectionID_a);
-			
-			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-			{
-				if (m_objOptions.layoutSections[intI].id === strSectionID_a) 
-				{
-					m_objOptions.layoutSections.splice(intI, 1);
-					renderLayout();
-					blnResult = true;
-					break;
-				}
-			}
-		}
-		
-		return blnResult;
-	}
-
-	function onDrop_Container(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		logConsole("=== onDrop_Container ===");
-		logLayoutStructure();
-		
-		logConsole("Event target:", objEvent_a.target.tagName, "classes:", m_objOptions.cbElement(objEvent_a.target).attr('class'));
-		logConsole("Closest container:", m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container, .gecd-horizontal-container').attr('data-container-id'));
-		
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		logConsole("Drag data:", strData);
-		
-		var blnHandled = false;
-		
-		// Handle section drops on containers (insert section before the container's parent section)
-		if (strData.startsWith(DRAG_SECTION) || (strData.startsWith(DRAG_CONTAINER) && 
-			getContainerPropertiesByDragData(strData) && 
-			getContainerPropertiesByDragData(strData).type === 'layoutsection')) 
-		{
-			blnHandled = onDrop_Container_LayoutSection(objEvent_a, strData);
-		}
-		
-		if (!blnHandled) 
-		{
-			// Get target container for other operations
-			var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container, .gecd-horizontal-container').attr('data-container-id');
-			var objTarget_a = findContainerByID(strTargetID);
-			
-			if (objTarget_a) 
-			{
-				// Handle existing container repositioning
-				if (!blnHandled) 
-				{
-					blnHandled = onDrop_Container_ExistingContainer(objEvent_a, strData, objTarget_a);
-				}
-
-				// Handle new container from sidebar
-				if (!blnHandled) 
-				{
-					blnHandled = onDrop_Container_NewContainer(objEvent_a, strData, objTarget_a);
-				}
-
-				// Handle field drops
-				if (!blnHandled) 
-				{
-					blnHandled = onDrop_Container_Field(strData, objTarget_a);
-				}
-
-				// Handle datatype drops
-				if (!blnHandled) 
-				{
-					blnHandled = onDrop_Container_Datatype(strData, objTarget_a);
-				}
-
-				// If we get here, the drop wasn't handled
-				if (!blnHandled && objTarget_a.type === 'verticalcontainer') 
-				{
-					logConsole("Vertical Containers can only contain Fields, not other containers.");
-				}
-			}
-		}
-
-		logLayoutStructure();
-		
-		logConsole("=== End onDrop_Container ===");
-	}
-
-	function onDrop_Container_Datatype(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_Container_Datatype ===");
-		logLayoutStructure();
-		
-		var blnResult = false;
-		var objNewField;
-		var objSourceDatatype;
-		
-		if (objTarget_a.type === 'verticalcontainer') 
-		{
-			if (strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
-			{
-				objSourceDatatype = getNativeDatatypePropertiesByDragData(strData_a);
-				if (objSourceDatatype) 
-				{
-					objNewField = createFieldFromDatatype(objSourceDatatype);
-
-					objTarget_a.children = objTarget_a.children || [];
-					objTarget_a.children.push(objNewField);
-					renderLayout();
-					blnResult = true;
-				}
-			} 
-			else if (strData_a.startsWith(DRAG_DATATYPE)) 
-			{
-				objSourceDatatype = getDatatypePropertiesByDragData(strData_a);
-				if (objSourceDatatype) 
-				{
-					objNewField = createFieldFromDatatype(objSourceDatatype);
-
-					objTarget_a.children = objTarget_a.children || [];
-					objTarget_a.children.push(objNewField);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Container_Datatype ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Container_ExistingContainer(objEvent_a, strData_a, objTarget_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		logConsole("=== onDrop_Container_ExistingContainer ===");
-		logLayoutStructure();
-
-		var blnAbort = false;
-		var blnResult = false;
-		var objParent = null;
-		
-		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER)) 
-		{
-			var strSourceID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
-			var objSource = findContainerByID(strSourceID);
-			
-			if (objSource && objTarget_a && objSource.id !== objTarget_a.id) 
-			{
-				// CHECK THIS FIRST - before any other logic
-				var objSourceParent = findParentOfContainer(objSource.id);
-				if (objSourceParent && objSourceParent.id === objTarget_a.id) 
-				{
-					logConsole("Source container is already in target container - no move needed");
-					blnAbort = true;
-				}
-			}
-			
-			if (!blnAbort)
-			{
-				logConsole("=== onDrop_Container_ExistingContainer ===");
-				logConsole("Source ID: " + strSourceID);
-				logConsole("Target container: " + (objTarget_a ? objTarget_a.type + " (" + objTarget_a.id + ")" : "null"));
-				logConsole("Drop target element: " + objEvent_a.target.tagName + " with classes: " + (m_objOptions.cbElement(objEvent_a.target).attr('class') || 'none'));
-				
-				if (objSource && objTarget_a && objSource.id !== objTarget_a.id) 
-				{
-					// Remove source container from its current location first
-					// logConsole("Removing source container from current location...");
-					// removeContainerFromAnywhere(strSourceID);
-					
-					// Check what type of drop target this is
-					var bIsHorizontalDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-horizontal-dropzone');
-					var bIsVerticalDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-vertical-dropzone');
-					var bIsSectionDropzone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-section-dropzone');
-					var bIsVerticalHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-header').length > 0;
-					var bIsHorizontalHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-header').length > 0;
-					var bIsSectionHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-section-header').length > 0;
-					
-					logConsole("Drop analysis:");
-					logConsole("  Is horizontal dropzone: " + bIsHorizontalDropzone);
-					logConsole("  Is vertical dropzone: " + bIsVerticalDropzone);
-					logConsole("  Is section dropzone: " + bIsSectionDropzone);
-					logConsole("  Is vertical header: " + bIsVerticalHeader);
-					logConsole("  Is horizontal header: " + bIsHorizontalHeader);
-					logConsole("  Is section header: " + bIsSectionHeader);
-					
-					// CASES 3 & 4: Dropping on any container header (reorder - insert before target)
-					if (bIsVerticalHeader || bIsHorizontalHeader) 
-					{
-						logConsole("CASE 3&4: Reordering - inserting before target container");
-						
-						// Get the container that owns this header, not the generic closest container
-						var strHeaderContainerID;
-						if (bIsHorizontalHeader) 
-						{
-							strHeaderContainerID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id');
-						} 
-						else 
-						{
-							strHeaderContainerID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-vertical-container').attr('data-container-id');
-						}
-						
-						var objHeaderTarget = findContainerByID(strHeaderContainerID);
-						objParent = findParentOfContainer(objHeaderTarget.id);
-						
-						if (objParent) 
-						{
-							// Remove source container from its current location first
-							logConsole("Removing source container from current location...");
-							removeContainerFromAnywhere(strSourceID);
-							
-							logConsole("Found parent, inserting before target");
-							insertContainerAtPosition(objSource, objHeaderTarget, objParent);
-							renderLayout();
-							blnResult = true;
-						}
-					}
-					// CASE 1: Dropping on a horizontal container's dropzone (add to the right)
-					else if (bIsHorizontalDropzone && objSource.type === 'verticalcontainer') 
-					{
-						logConsole("CASE 1: Adding vertical container to horizontal container");
-						var objHorizontalContainer = findContainerByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id'));
-						if (objHorizontalContainer) 
-						{
-							// Remove source container from its current location first
-							logConsole("Removing source container from current location...");
-							removeContainerFromAnywhere(strSourceID);
-							
-							objHorizontalContainer.children = objHorizontalContainer.children || [];
-							objHorizontalContainer.children.push(objSource);
-							renderLayout();
-							blnResult = true;
-						}
-					}
-					// CASE 2: Dropping on a section's dropzone (add to the end of section)
-					else if (bIsSectionDropzone) 
-					{
-						logConsole("CASE 2: Adding container to end of section");
-						var objSection = findSectionByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id'));
-						if (objSection) 
-						{
-							// Remove source container from its current location first
-							logConsole("Removing source container from current location...");
-							removeContainerFromAnywhere(strSourceID);
-							
-							objSection.containers = objSection.containers || [];
-							objSection.containers.push(objSource);
-							renderLayout();
-							blnResult = true;
-						}
-					}
-					// CASE 5: Dropping on a horizontal container's content area (but not dropzone)
-					else if (objTarget_a.type === 'horizontalcontainer' && objSource.type === 'verticalcontainer') 
-					{
-						logConsole("CASE 4: Adding vertical container to horizontal container content");
-
-						logConsole("Pre-validation - Source ID:", objSource.id);
-						logConsole("Pre-validation - Target ID:", objTarget.id);
-
-						// Remove source container from its current location first
-						logConsole("Removing source container from current location...");
-						removeContainerFromAnywhere(strSourceID);
-						
-						objTarget_a.children = objTarget_a.children || [];
-						objTarget_a.children.push(objSource);
-						renderLayout();
-						blnResult = true;
-					}
-					// CASE 6: Default reordering behavior (insert before target)
-					else 
-					{
-						logConsole("CASE 5: Default reordering behavior");
-						objParent = findParentOfContainer(objTarget_a.id);
-						if (objParent) 
-						{
-							// Remove source container from its current location first
-							logConsole("Removing source container from current location...");
-							removeContainerFromAnywhere(strSourceID);
-							
-							logConsole("Inserting container before target");
-							insertContainerAtPosition(objSource, objTarget_a, objParent);
-							renderLayout();
-							blnResult = true;
-						}
-						else 
-						{
-							logConsole("No parent found - cannot reorder");
-						}
-					}
-				}
-				else 
-				{
-					logConsole("Invalid drop conditions:");
-					logConsole("  Source exists: " + !!objSource);
-					logConsole("  Target exists: " + !!objTarget_a);
-					logConsole("  Different IDs: " + (objSource && objTarget_a && objSource.id !== objTarget_a.id));
-				}
-				
-				logConsole("Result: " + blnResult);
-				logConsole("=== End onDrop_Container_ExistingContainer ===");
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Container_ExistingContainer ===");
-			
-		return blnResult;
-	}
-
-	function onDrop_Container_Field(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_Container_Field ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_FIELD) && objTarget_a.type === 'verticalcontainer') 
-		{
-			var strFieldID = strData_a.substring(DRAG_FIELD.length);
-			var objField = removeFieldFromAnywhere(strFieldID);
-			if (objField) 
-			{
-				objTarget_a.children = objTarget_a.children || [];
-				objTarget_a.children.push(objField);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Container_Field ===");
-				
-		return blnResult;
-	}
-
-	function onDrop_Container_LayoutSection(objEvent_a, strData_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		logConsole("=== onDrop_Container_LayoutSection ===");
-		logLayoutStructure();
-
-		var intI;
-		var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id');
-		var objTarget = findSectionByID(strTargetID);
-		var blnResult = false;
-		
-		if (objTarget) 
-		{
-			if (strData_a.startsWith(DRAG_SECTION)) 
-			{
-				var strSourceID = strData_a.substring(DRAG_SECTION.length);
-				if (strSourceID !== strTargetID) 
-				{
-					var objSource = null;
-					var intSourceIndex = -1;
-					
-					for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-					{
-						if (m_objOptions.layoutSections[intI].id === strSourceID) 
-						{
-							objSource = m_objOptions.layoutSections[intI];
-							intSourceIndex = intI;
-							break;
-						}
-					}
-					
-					if (objSource && intSourceIndex !== -1) 
-					{
-						m_objOptions.layoutSections.splice(intSourceIndex, 1);
-						insertSectionAtPosition(objSource, objTarget);
-						renderLayout();
-						blnResult = true;
-					}
-				}
-			} 
-			else if (strData_a.startsWith(DRAG_CONTAINER)) 
-			{
-				var objContainer = getContainerPropertiesByDragData(strData_a);
-				
-				if (objContainer && objContainer.type === 'layoutsection') 
-				{
-					var objNewSection = 
-					{
-						id: getGUID('section-'),
-						caption: objContainer.caption,
-						visible: false,
-						containers: [],
-						fields: []
-					};
-					insertSectionAtPosition(objNewSection, objTarget);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Container_LayoutSection ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_ContainerHeader(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		logConsole("=== onDrop_ContainerHeader ===");
-		logLayoutStructure();
-
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		var objHeader = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-header, .gecd-vertical-header');
-		var objContainer = objHeader.parent();
-		var strTargetID = objContainer.attr('data-container-id');
-		var objTarget = findContainerByID(strTargetID);
-		var objParent = findParentOfContainer(strTargetID);
-
-		var blnHandled = false;
-
-		// Handle reorder: existing container
-		if (!blnHandled && strData.startsWith(DRAG_EXISTING_CONTAINER))
-		{
-			var strSourceID = strData.substring(DRAG_EXISTING_CONTAINER.length);
-			var objSource = findContainerByID(strSourceID);
-			if (objSource && objSource.id !== objTarget.id)
-			{
-				if (objParent)
-				{
-					removeContainerFromAnywhere(objSource.id);
-
-					insertContainerAtPosition(objSource, objTarget, objParent);
-					renderLayout();
-					blnHandled = true;
-				}
-			}
-		}
-
-		// Handle new container from sidebar
-		if (!blnHandled && strData.startsWith(DRAG_CONTAINER))
-		{
-			var objSourceType = getContainerPropertiesByDragData(strData);
-			if (objSourceType)
-			{
-				var objNewContainer = {
-					id: getGUID('container-'),
-					type: objSourceType.type,
-					caption: objSourceType.caption,
-					children: []
-				};
-				if (objSourceType.type === 'horizontalcontainer')
-				{
-					objNewContainer.children = [
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
-					];
-				}
-				if (objParent)
-				{
-					insertContainerAtPosition(objNewContainer, objTarget, objParent);
-					renderLayout();
-					blnHandled = true;
-				}
-			}
-		}
-
-		logLayoutStructure();
-		logConsole("=== End onDrop_Container_LayoutSection ===");
-	}
-
-	function onDrop_Container_NewContainer(objEvent_a, strData_a, objTarget_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		logConsole("=== onDrop_Container_NewContainer ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_CONTAINER)) 
-		{
-			var objSource = getContainerPropertiesByDragData(strData_a);
-			
-			if (objSource) 
-			{
-				var objNewContainer = 
-				{
-					id: getGUID('container-'),
-					type: objSource.type,
-					caption: objSource.caption,
-					children: []
-				};
-				
-				// Initialize with 2 vertical containers for horizontal container
-				if (objSource.type === 'horizontalcontainer') 
-				{
-					objNewContainer.children = [
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
-					];
-				}
-				
-				// Check if we're dropping on a dropzone (should add at end)
-				var bIsDropZone = m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-horizontal-dropzone') || m_objOptions.cbElement(objEvent_a.target).hasClass('gecd-vertical-dropzone');
-				
-				// If dropping on a horizontal container or its dropzone, add to the right
-				if (objTarget_a.type === 'horizontalcontainer' || bIsDropZone) 
-				{
-					var objHorizontalContainer;
-					if (objTarget_a.type === 'horizontalcontainer')
-					{
-						objHorizontalContainer = objTarget_a;
-					}
-					else
-					{
-						objHorizontalContainer = findContainerByID(m_objOptions.cbElement(objEvent_a.target).closest('.gecd-horizontal-container').attr('data-container-id'));
-					}
-					
-					if (objHorizontalContainer && objNewContainer.type === 'verticalcontainer') 
-					{
-						objHorizontalContainer.children = objHorizontalContainer.children || [];
-						objHorizontalContainer.children.push(objNewContainer);
-						renderLayout();
-						blnResult = true;
-					}
-				} 
-				else 
-				{
-					// Otherwise, insert before target container
-					var objParent = findParentOfContainer(objTarget_a.id);
-					if (objParent) 
-					{
-						insertContainerAtPosition(objNewContainer, objTarget_a, objParent);
-						renderLayout();
-						blnResult = true;
-					}
-				}
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Container_NewContainer ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Field_ExistingContainer(strData_a, strTargetID_a) 
-	{
-		logConsole("=== onDrop_Field_ExistingContainer ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER)) {
-			var strSourceID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
-			var objSource = findContainerByID(strSourceID);
-			var objTarget = findParentContainerOfField(strTargetID_a);
-			
-			if (objSource && objTarget && objSource.type === 'verticalcontainer') 
-			{
-				var objParent = findParentOfContainer(objTarget.id);
-				if (objParent) 
-				{
-					removeContainerFromAnywhere(strSourceID);
-
-					insertContainerAtPosition(objSource, objTarget, objParent);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Field_ExistingContainer ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Field_FieldReorder(strData_a, strTargetID_a) 
-	{
-		logConsole("=== onDrop_Field_FieldReorder ===");
-		logLayoutStructure();
-
-		var intI;
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_FIELD)) 
-		{
-			var strSourceID = strData_a.substring(DRAG_FIELD.length);
-			
-			if (strSourceID !== strTargetID_a) 
-			{
-				var objSourceParent = findParentContainerOfField(strSourceID);
-				var objTarget = findParentContainerOfField(strTargetID_a);
-				var intSourceIndex = -1, targetIndex = -1, objSource = null, objTargetField = null;
-				
-				if (objSourceParent && objTarget) 
-				{
-					for (intI = 0; intI < objSourceParent.children.length; intI++) 
-					{
-						if (objSourceParent.children[intI].id === strSourceID) 
-						{
-							objSource = objSourceParent.children[intI]; 
-							intSourceIndex = intI;
-						}
-					}
-					for (intI = 0; intI < objTarget.children.length; intI++) 
-					{
-						if (objTarget.children[intI].id === strTargetID_a) 
-						{
-							objTargetField = objTarget.children[intI]; 
-							targetIndex = intI;
-						}
-					}
-					
-					if (intSourceIndex !== -1 && objSource && targetIndex !== -1 && objTargetField) 
-					{
-						objSourceParent.children.splice(intSourceIndex, 1);
-						if (objSourceParent === objTarget && intSourceIndex < targetIndex) targetIndex--;
-						objTarget.children.splice(targetIndex, 0, objSource);
-						renderLayout();
-						blnResult = true;
-					}
-				}
-			}
-		}
-
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Field_FieldReorder ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Field_LayoutSection(strData_a, strTargetID_a) 
-	{
-		logConsole("=== onDrop_Field_LayoutSection ===");
-		logLayoutStructure();
-
-		var intI;
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_SECTION) || (strData_a.startsWith(DRAG_CONTAINER) && 
-			 getContainerPropertiesByDragData(strData_a) &&
-			 getContainerPropertiesByDragData(strData_a).type === 'layoutsection')) 
-		 {
-			// Find the section containing this field
-			var objTarget = findParentContainerOfField(strTargetID_a);
-			
-			if (objTarget) 
-			{
-				for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-				{
-					var objSection = m_objOptions.layoutSections[intI];
-					if (objSection.containers) 
-					{
-						for (var intJ = 0; intJ < objSection.containers.length; intJ++) 
-						{
-							if (findFieldParentRecursive(objSection.containers[intJ], strTargetID_a)) 
-							{
-								objTarget = objSection;
-								break;
-							}
-						}
-					}
-					if (objTarget) break;
-				}
-				
-				if (objTarget) 
-				{
-					if (strData_a.startsWith(DRAG_SECTION)) 
-					{
-						var strSourceID = strData_a.substring(DRAG_SECTION.length);
-						if (strSourceID !== objTarget.id) 
-						{
-							var objSource = null;
-							var intSourceIndex = -1;
-							
-							for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-							{
-								if (m_objOptions.layoutSections[intI].id === strSourceID) 
-								{
-									objSource = m_objOptions.layoutSections[intI];
-									intSourceIndex = intI;
-									break;
-								}
-							}
-							
-							if (objSource && intSourceIndex !== -1) 
-							{
-								m_objOptions.layoutSections.splice(intSourceIndex, 1);
-								insertSectionAtPosition(objSource, objTarget);
-								renderLayout();
-								blnResult = true;
-							}
-						}
-					} 
-					else if (strData_a.startsWith(DRAG_CONTAINER)) 
-					{
-						var objContainer = getContainerPropertiesByDragData(strData_a);
-						
-						if (objContainer && objContainer.type === 'layoutsection') 
-						{
-							var objNewSection = 
-							{
-								id: getGUID('section-'),
-								caption: objContainer.caption,
-								visible: false,
-								containers: [],
-								fields: []
-							};
-							insertSectionAtPosition(objNewSection, objTarget);
-							renderLayout();
-							blnResult = true;
-						}
-					}
-				}
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Field_LayoutSection ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Field_NewContainer(strData_a, strTargetID_a) 
-	{
-		logConsole("=== onDrop_Field_NewContainer ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_CONTAINER)) 
-		{
-			var objSource = getContainerPropertiesByDragData(strData_a);
-			var objTarget = findParentContainerOfField(strTargetID_a);
-			var objParent = findParentOfContainer(objTarget.id);
-
-			if (objSource && objTarget && objParent) 
-			{
-				var objNewContainer = 
-				{
-					id: getGUID('container-'),
-					type: objSource.type,
-					caption: objSource.caption,
-					children: []
-				};
-				
-				// Initialize with 2 vertical containers for horizontal container
-				if (objSource.type === 'horizontalcontainer') 
-				{
-					objNewContainer.children = [
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
-					];
-				}
-				
-				insertContainerAtPosition(objNewContainer, objTarget, objParent);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Field_NewContainer ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Field_NewDatatype(strData_a, strTargetID_a) 
-	{
-		logConsole("=== onDrop_Field_NewDatatype ===");
-		logLayoutStructure();
-
-		var intI;
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_DATATYPE) || strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
-		{
-			var objTarget = findParentContainerOfField(strTargetID_a);
-			
-			if (objTarget) 
-			{
-				var intTargetIndex = -1;
-				for (intI = 0; intI < objTarget.children.length; intI++) 
-				{
-					if (objTarget.children[intI].id === strTargetID_a) 
-					{					
-						intTargetIndex = intI; 
-						break; 
-					}
-				}
-				
-				var objNewField = null;
-				if (strData_a.startsWith(DRAG_DATATYPE)) 
-				{
-					var objSourceDatatype = getDatatypePropertiesByDragData(strData_a);
-					if (objSourceDatatype) 
-					{
-						objNewField = createFieldFromDatatype(objSourceDatatype);
-					}
-				} 
-				else if (strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
-				{
-					var objSourceNative = getNativeDatatypePropertiesByDragData(strData_a);
-					if (objSourceNative) 
-					{
-						objNewField = createFieldFromDatatype(objSourceNative);
-					}
-				}
-				
-				if (objNewField && intTargetIndex !== -1) 
-				{
-					objTarget.children.splice(intTargetIndex, 0, objNewField);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Field_NewDatatype ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Layout_ExistingSection(strData_a) 
-	{
-		logConsole("=== onDrop_Layout_ExistingSection ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_SECTION)) 
-		{
-			var strSectionID = strData_a.substring(DRAG_SECTION.length);
-			var objSection = null;
-			var intSourceIndex = -1;
-			
-			// Find the section to move
-			for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-			{
-				if (m_objOptions.layoutSections[intI].id === strSectionID) 
-				{
-					objSection = m_objOptions.layoutSections[intI];
-					intSourceIndex = intI;
-					break;
-				}
-			}
-			
-			if (objSection && intSourceIndex !== -1) 
-			{
-				// Remove from current position
-				m_objOptions.layoutSections.splice(intSourceIndex, 1);
-				// Add to end (could be enhanced to drop at specific position)
-				m_objOptions.layoutSections.push(objSection);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Layout_ExistingSection ===");
-		
-		return blnResult;
-	}
-		
-	function onDrop_Layout_NewLayoutSection(strData_a) 
-	{
-		logConsole("=== onDrop_Layout_NewLayoutSection ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_CONTAINER)) 
-		{
-			var objContainer = getContainerPropertiesByDragData(strData_a);
-			
-			if (objContainer && objContainer.type === 'layoutsection') 
-			{
-				var objNewSection = 
-				{
-					id: getGUID('section-'),
-					caption: objContainer.caption,
-					visible: false,
-					containers: [],
-					fields: []
-				};
-				m_objOptions.layoutSections.push(objNewSection);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Layout_NewLayoutSection ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Section_ExistingSection(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_Section_ExistingSection ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_SECTION)) 
-		{
-			var strSourceID = strData_a.substring(DRAG_SECTION.length);
-			
-			if (strSourceID !== objTarget_a.id) {
-				// Find and remove source section
-				var objSource = null;
-				var intSourceIndex = -1;
-				
-				for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-				{
-					if (m_objOptions.layoutSections[intI].id === strSourceID) 
-					{
-						objSource = m_objOptions.layoutSections[intI];
-						intSourceIndex = intI;
-						break;
-					}
-				}
-				
-				if (objSource && intSourceIndex !== -1) 
-				{
-					// Remove from current position
-					m_objOptions.layoutSections.splice(intSourceIndex, 1);
-					
-					// Insert before target section
-					insertSectionAtPosition(objSource, objTarget_a);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Section_ExistingSection ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_Section_NewLayoutSection(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_Section_NewLayoutSection ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_CONTAINER)) 
-		{
-			var objContainer = getContainerPropertiesByDragData(strData_a);
-			
-			if (objContainer && objContainer.type === 'layoutsection') 
-			{
-				var objNewSection = 
-				{
-					id: getGUID('section-'),
-					caption: objContainer.caption,
-					visible: false,
-					containers: [],
-					fields: []
-				};
-				
-				// Insert before target section
-				insertSectionAtPosition(objNewSection, objTarget_a);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_Section_NewLayoutSection ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_SectionContent_ExistingContainer(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_SectionContent_ExistingContainer ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_EXISTING_CONTAINER)) 
-		{
-			var strContainerID = strData_a.substring(DRAG_EXISTING_CONTAINER.length);
-			var objContainer = removeContainerFromAnywhere(strContainerID);
-			
-			if (objContainer && (objContainer.type === 'verticalcontainer' || objContainer.type === 'horizontalcontainer')) 
-			{
-				objTarget_a.containers = objTarget_a.containers || [];
-				objTarget_a.containers.push(objContainer);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_SectionContent_ExistingContainer ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_SectionContent_LayoutSection(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_SectionContent_LayoutSection ===");
-		logLayoutStructure();
-
-		var intI;
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_SECTION) || (strData_a.startsWith(DRAG_CONTAINER) && 
-			 getContainerPropertiesByDragData(strData_a) && 
-			 getContainerPropertiesByDragData(strData_a).type === 'layoutsection')) 
-		{
-			
-			if (strData_a.startsWith(DRAG_SECTION)) 
-			{
-				var strSourceID = strData_a.substring(DRAG_SECTION.length);
-				if (strSourceID !== objTarget_a.id) 
-				{
-					var objSource = null;
-					var intSourceIndex = -1;
-					
-					for (intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-					{
-						if (m_objOptions.layoutSections[intI].id === strSourceID) 
-						{
-							objSource = m_objOptions.layoutSections[intI];
-							intSourceIndex = intI;
-							break;
-						}
-					}
-					
-					if (objSource && intSourceIndex !== -1) 
-					{
-						m_objOptions.layoutSections.splice(intSourceIndex, 1);
-						insertSectionAtPosition(objSource, objTarget_a);
-						renderLayout();
-						blnResult = true;
-					}
-				}
-			} 
-			else if (strData_a.startsWith(DRAG_CONTAINER)) 
-			{
-				var objContainer = getContainerPropertiesByDragData(strData_a);
-				
-				if (objContainer && objContainer.type === 'layoutsection') 
-				{
-					var objNewSection = 
-					{
-						id: getGUID('section-'),
-						caption: objContainer.caption,
-						visible: false,
-						containers: [],
-						fields: []
-					};
-					insertSectionAtPosition(objNewSection, objTarget_a);
-					renderLayout();
-					blnResult = true;
-				}
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_SectionContent_LayoutSection ===");
-		
-		return blnResult;
-	}
-		
-	function onDrop_SectionContent_InvalidField(strData_a) 
-	{
-		logConsole("=== onDrop_SectionContent_InvalidField ===");
-		logLayoutStructure();
-
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_FIELD) || strData_a.startsWith(DRAG_DATATYPE) || strData_a.startsWith(DRAG_NATIVE_DATATYPE)) 
-		{
-			logConsole("Fields can only be dropped on Vertical Containers, not directly on Layout Sections.");
-			blnResult = true; // Return true because we "handled" it (by rejecting it)
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_SectionContent_InvalidField ===");
-		
-		return blnResult;
-	}
-
-	function onDrop_SectionContent_NewContainer(strData_a, objTarget_a) 
-	{
-		logConsole("=== onDrop_SectionContent_NewContainer ===");
-		logLayoutStructure();
-		
-		var blnResult = false;
-		
-		if (strData_a.startsWith(DRAG_CONTAINER)) 
-		{
-			var objContainer = getContainerPropertiesByDragData(strData_a);
-			
-			if (objContainer && (objContainer.type === 'verticalcontainer' || objContainer.type === 'horizontalcontainer')) 
-			{
-				var objNewContainer = 
-				{
-					id: getGUID('container-'),
-					type: objContainer.type,
-					caption: objContainer.caption,
-					children: []
-				};
-				
-				// Initialize with 2 vertical containers for horizontal container
-				if (objContainer.type === 'horizontalcontainer') 
-				{
-					objNewContainer.children = [
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] },
-						{ id: getGUID('container-'), type: 'verticalcontainer', caption: 'Vertical Container', children: [] }
-					];
-				}
-				
-				objTarget_a.containers = objTarget_a.containers || [];
-				objTarget_a.containers.push(objNewContainer);
-				renderLayout();
-				blnResult = true;
-			}
-		}
-		
-		if (blnResult) 
-		{
-			logLayoutStructure();
-		}
-		
-		logConsole("Result: " + blnResult);
-		logConsole("=== End onDrop_SectionContent_NewContainer ===");
-		
-		return blnResult;
-	}
-
-    // event handlers
-
-	function onClick_ContainerHeader(objEvent_a)
-	{
-		objEvent_a.stopPropagation();
-		var strContainerID = m_objOptions.cbElement(this).closest('[data-container-id]').attr('data-container-id');
-		renderProperties(null, strContainerID, null);
-	}
-	
-	function onClick_Field(objEvent_a) 
-	{
-		objEvent_a.stopPropagation();
-
-		var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
-		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
-		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
-
-		renderProperties(strSectionID, strContainerID, strFieldID);
-	}
-	
-	function onClick_Layout(objEvent_a)
-	{
-		if (objEvent_a.target === m_objOptions.cbElement(this)[0]) 
-		{
-			m_objOptions.cbElement(m_objOptions.propertyEditorTarget).empty();
-		}
-	}
-	
-	function onClick_SectionHeader(objEvent_a)
-	{
-		objEvent_a.stopPropagation();
-		var strSectionID = m_objOptions.cbElement(this).closest('[data-section-id]').attr('data-section-id');
-		renderProperties(strSectionID, null, null);
-	}
-	
-	function onClick_Remove(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-		
-		logConsole("=== onClick_Remove ===");
-		logLayoutStructure();
-
-		var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
-		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
-		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
-		var blnHandled = false;
-		
-		logConsole("onClick_Remove called with:", {sectionID: strSectionID, fieldID: strFieldID, containerID: strContainerID});
-		
-		// Try field removal
-		if (!blnHandled) 
-		{
-			blnHandled = onClick_RemoveField(strFieldID);
-		}
-		
-		// Try container removal
-		if (!blnHandled) 
-		{
-			blnHandled = onClick_RemoveContainer(strContainerID);
-		}
-		
-		// Try section removal
-		if (!blnHandled) 
-		{
-			blnHandled = onClick_RemoveSection(strSectionID);
-		}
-		
-		// If nothing was removed, log it
-		if (!blnHandled) 
-		{
-			logConsole("Nothing was removed - no valid ID found");
-		}
-
-		logLayoutStructure();
-		logConsole("=== End onClick_Remove ===");
-	}
-
-	function onDblClick_ContainerHeader(objEvent_a)
-	{
-		objEvent_a.stopPropagation();
-
-		var strContainerID = m_objOptions.cbElement(this).closest('[data-container-id]').attr('data-container-id');
-		logConsole("Double-clicked container ID:", strContainerID);
-		renderProperties(null, strContainerID, null);
-
-		activateTab('propertyeditor');
-	}
-	
-	function onDblClick_Field(objEvent_a) 
-	{
-		objEvent_a.stopPropagation();
-
-		var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
-		renderProperties(null, null, strFieldID);
-
-		activateTab('propertyeditor');
-	}
-	
-	function onDblClick_SectionHeader(objEvent_a)
-	{
-		objEvent_a.stopPropagation();
-		
-		var strSectionID = m_objOptions.cbElement(this).closest('[data-section-id]').attr('data-section-id');
-		renderProperties(strSectionID, null, null);
-
-		activateTab('propertyeditor');
-	}
-	
-    function onDragOver(objEvent_a) 
-    {
-        objEvent_a.preventDefault();
-    }
-    
-    function onDragOver_Layout(objEvent_a) 
-    {
-        objEvent_a.preventDefault();
-    }
-
-	function onDragStart_Container(objEvent_a)
-	{
-		logConsole("=== onDragStart_Container FIRED ===");
-		logConsole("Dragging m_objOptions.cbElement:", objEvent_a.target.tagName, "classes:", m_objOptions.cbElement(objEvent_a.target).attr('class'));
-		
-		// Check if this is from sidebar (containertype) or existing container
-		var strContainerType = m_objOptions.cbElement(this).attr('data-container-type');
-		var strContainerID = m_objOptions.cbElement(this).attr('data-container-id');
-		
-		logConsole("Container type:", strContainerType);
-		logConsole("Container ID:", strContainerID);
-		
-		if (strContainerType !== undefined) 
-		{
-			// Dragging from sidebar
-			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'container:' + strContainerType);
-			logConsole("Set data: container:" + strContainerType);
-		} 
-		else if (strContainerID !== undefined) 
-		{
-			// Dragging existing container
-			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'existingcontainer:' + strContainerID);
-			logConsole("Set data: existingcontainer:" + strContainerID);
-			objEvent_a.stopPropagation();
-		}
-		else 
-		{
-			logConsole("ERROR: No container type or ID found!");
-		}
-	}
-
-	function onDragStart_Datatype(objEvent_a)
-	{
-		var strDatatype = m_objOptions.cbElement(this).attr('data-datatype-type');
-		var strNativeDatatype = m_objOptions.cbElement(this).attr('data-native-datatype-type');
-		
-		if (strDatatype !== undefined) 
-		{
-			// Regular datatype
-			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'datatype:' + strDatatype);
-		} 
-		else if (strNativeDatatype !== undefined) 
-		{
-			// Native datatype
-			objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'nativedatatype:' + strNativeDatatype);
-		}
-	}
-		
-    function onDragStart_Field(objEvent_a)
-    {
-        var strFieldID = m_objOptions.cbElement(this).attr('data-field-id');
-        objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'field:' + strFieldID);
-        objEvent_a.stopPropagation();
-    }
-    
-    function onDragStart_LayoutSection(objEvent_a)
-    {
-        var strSectionID = m_objOptions.cbElement(this).attr('data-section-id');
-        objEvent_a.originalEvent.dataTransfer.setData('text/plain', 'section:' + strSectionID);
-    }
-	
-	function onDrop_Field(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		var strTargetID = m_objOptions.cbElement(this).attr('data-field-id');
-		var blnHandled = false;
-		
-		if (strTargetID) 
-		{
-			// Try field-to-field reorder
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_Field_FieldReorder(strData, strTargetID);
-			}
-
-			// Try new datatype creation
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_Field_NewDatatype(strData, strTargetID);
-			}
-
-			// Try existing container drop
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_Field_ExistingContainer(strData, strTargetID);
-			}
-
-			// Try new container creation
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_Field_NewContainer(strData, strTargetID);
-			}
-
-			// Try layout section handling
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_Field_LayoutSection(strData, strTargetID);
-			}
-
-			// If nothing handled the drop, it's invalid
-			if (!blnHandled) 
-			{
-				logConsole("Invalid drop on field:", strData);
-			}
-		}
-	}
-
-	function onDrop_Layout(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		var blnHandled = false;
-		
-		// Try new layout section creation from sidebar
-		if (!blnHandled) 
-		{
-			blnHandled = onDrop_Layout_NewLayoutSection(strData);
-		}
-		
-		// Try existing section repositioning
-		if (!blnHandled) 
-		{
-			blnHandled = onDrop_Layout_ExistingSection(strData);
-		}
-		
-		// If nothing handled the drop, it's an unknown drop type
-		if (!blnHandled) 
-		{
-			logConsole("Unknown drop type on layout area:", strData);
-		}
-	}
-
-	function onDrop_Section(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		var strTargetID = m_objOptions.cbElement(objEvent_a.target).closest('.gecd-layouteditor-section').attr('data-section-id');
-		var objTarget = findSectionByID(strTargetID);
-		var blnHandled = false;
-
-		// Move/reorder existing section
-		if (!blnHandled && strData.startsWith(DRAG_SECTION)) 
-		{
-			var strSourceID = strData.substring(DRAG_SECTION.length);
-			if (strSourceID !== strTargetID) {
-				// Remove the source section and insert before target
-				var objSource = null;
-				for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-				{
-					if (m_objOptions.layoutSections[intI].id === strSourceID) 
-					{
-						objSource = m_objOptions.layoutSections.splice(intI, 1)[0];
-						break;
-					}
-				}
-				if (objSource && objTarget) 
-				{
-					insertSectionAtPosition(objSource, objTarget);
-					renderLayout();
-					blnHandled = true;
-				}
-			}
-		}
-
-		// Add NEW section from sidebar before the target
-		if (!blnHandled && strData.startsWith(DRAG_CONTAINER)) 
-		{
-			var objContainerType = getContainerPropertiesByDragData(strData);
-			if (objContainerType && objContainerType.type === 'layoutsection') 
-			{
-				var objNewSection = {
-					id: getGUID('section-'),
-					caption: objContainerType.caption,
-					visible: false,
-					containers: [],
-					fields: []
-				};
-				insertSectionAtPosition(objNewSection, objTarget);
-				renderLayout();
-				blnHandled = true;
-			}
-		}
-	}
-
-	function onDrop_SectionContent(objEvent_a) 
-	{
-		objEvent_a.preventDefault();
-		objEvent_a.stopPropagation();
-		
-		var strData = objEvent_a.originalEvent.dataTransfer.getData('text/plain');
-		var strSectionID = m_objOptions.cbElement(this).closest('.gecd-layouteditor-section').attr('data-section-id');
-		var blnHandled = false;
-		
-		// Find the target section
-		var objTarget = null;
-		for (var intI = 0; intI < m_objOptions.layoutSections.length; intI++) 
-		{
-			if (m_objOptions.layoutSections[intI].id === strSectionID) 
-			{
-				objTarget = m_objOptions.layoutSections[intI];
-				break;
-			}
-		}
-		
-		if (objTarget) 
-		{
-			// Try layout section handling (existing section or new layout section)
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_SectionContent_LayoutSection(strData, objTarget);
-			}
-			
-			// Try existing container drop
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_SectionContent_ExistingContainer(strData, objTarget);
-			}
-			
-			// Try new container creation
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_SectionContent_NewContainer(strData, objTarget);
-			}
-			
-			// Try to handle invalid field drops (this will log the error and return true if it's a field)
-			if (!blnHandled) 
-			{
-				blnHandled = onDrop_SectionContent_InvalidField(strData);
-			}
-			
-			// If nothing handled the drop, it's an unknown drop type
-			if (!blnHandled) 
-			{
-				logConsole("Unknown drop type on section:", strData);
-			}
 		}
 	}
 

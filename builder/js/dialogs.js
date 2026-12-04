@@ -47,10 +47,10 @@ function dialogs(cbElement_a)
 
 		if (strKind_a !== 'alert')
 		{
-			strHTML += '<button type="button" class="gs-toolbar-btn ge-dialog-cancel">Cancel</button>';
+			strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn ge-dialog-cancel">Cancel</button>';
 		}
 
-		strHTML += '<button type="button" class="gs-toolbar-btn gs-dialog-ok ge-dialog-ok">OK</button>';
+		strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn gs-dialog-ok ge-dialog-ok">OK</button>';
 		strHTML += '</div></div></div>';
 
 		element('body').append(strHTML);

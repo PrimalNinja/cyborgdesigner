@@ -197,23 +197,29 @@ function frmEntity(strFormID_a, objOS_a, objParameters_a)
 		var strHTML = '';
 
 		strHTML += '<div class="gs-form-root ge-entity-root">';
-		strHTML += '<div class="gs-form-toolbar">';
-		strHTML += '<button type="button" class="gs-toolbar-btn ge-close">Close</button>';
+		strHTML += '<div class="gs-form-toolbar ge-form-toolbar">';
+		strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn ge-close">Close</button>';
 
 		if (!blnReadOnly)
 		{
-			strHTML += '<button type="button" class="gs-toolbar-btn ge-save">Save</button>';
+			strHTML += '<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn ge-save">Save</button>';
 		}
 
 		strHTML += '</div>';
-		strHTML += '<div class="gs-form-content" style="padding:10px;">';
+		strHTML += '<div class="gs-form-content ge-form-content" style="padding:10px;">';
 		strHTML += '<div class="' + m_strTargetClass + '"></div>';
 		strHTML += '</div>';
 		strHTML += '</div>';
 
 		os.element('#' + m_strFormID, '.ge-formbody').html(strHTML);
-		os.element('#' + m_strFormID, '.ge-close').on('click', function() { doClose(); });
-		os.element('#' + m_strFormID, '.ge-save').on('click', function() { doSave(); });
+		os.element('#' + m_strFormID, '.ge-close').on('click', function()
+		{
+			doClose();
+		});
+		os.element('#' + m_strFormID, '.ge-save').on('click', function()
+		{
+			doSave();
+		});
 
 		m_objFormRenderer = new formRenderer(os, m_strFormID,
 		{

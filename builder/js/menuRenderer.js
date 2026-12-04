@@ -27,26 +27,9 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		return String(strValue_a === undefined || strValue_a === null ? '' : strValue_a).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 	}
 
-	function parseActionData(strActionData_a)
+	function closeAll()
 	{
-		var objResult = {};
-
-		try
-		{
-			objResult = (new Function('return (' + (strActionData_a || '{}') + ')'))();
-		}
-		catch (e)
-		{
-			api.print('menuRenderer: failed to parse actiondata: ' + e);
-			objResult = {};
-		}
-
-		if ((objResult === null) || (typeof objResult !== 'object'))
-		{
-			objResult = {};
-		}
-
-		return objResult;
+		api.element(m_strTarget, '.' + m_strOpenClass).removeClass(m_strOpenClass);
 	}
 
 	// all containers of the menu section, flattened, header excluded
@@ -85,6 +68,19 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		return arrResult;
 	}
 
+	// the bar: MENUITEMS by name, else the first container that isn't the header
+	function findBarContainer()
+	{
+		var objResult = findContainer('MENUITEMS');
+
+		if ((objResult === null) && (m_arrContainers.length > 0))
+		{
+			objResult = m_arrContainers[0];
+		}
+
+		return objResult;
+	}
+
 	function findContainer(strName_a)
 	{
 		var objResult = null;
@@ -102,144 +98,39 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		return objResult;
 	}
 
-	// the bar: MENUITEMS by name, else the first container that isn't the header
-	function findBarContainer()
+	function initialise()
 	{
-		var objResult = findContainer('MENUITEMS');
-
-		if ((objResult === null) && (m_arrContainers.length > 0))
+		api.loadFile('menulayout', m_strCode, function(objResponse_a)
 		{
-			objResult = m_arrContainers[0];
-		}
+			var arrSections = [];
+			var strIsEnabled = '';
 
-		return objResult;
-	}
-
-	// the items of a container as buttons and dividers; a SUBMENU item carries its dropdown
-	function renderItems(objContainer_a, arrOpen_a, blnBar_a)
-	{
-		var strHTML = '';
-		var intI = 0;
-		var objItem = null;
-		var objActionData = null;
-		var objSubmenu = null;
-		var strSubmenuName = '';
-		var blnEnabled = false;
-		var strClass = blnBar_a ? 'gscd-maintabbutton ge-menuitem' : 'gs-submenu-item ge-menuitem';
-
-		for (intI = 0; intI < (objContainer_a.children || []).length; intI++)
-		{
-			objItem = objContainer_a.children[intI];
-
-			if (objItem.type === 'separator')
+			if (objResponse_a.error && objResponse_a.error.length > 0 && m_objOptions.fallback && m_objOptions.fallback.sections)
 			{
-				strHTML += blnBar_a ? '<span class="gs-menubar-separator"></span>' : '<div class="gs-submenu-separator"></div>';
+				api.print('menuRenderer: menulayout/' + m_strCode + ' not in the project, using the built-in one');
+				render(JSON.parse(JSON.stringify(m_objOptions.fallback.sections)));
 			}
-			else if (objItem.type === 'menuitem')
+			else if (objResponse_a.error && objResponse_a.error.length > 0)
 			{
-				blnEnabled = (objItem.isenabled === undefined) ? true : toBoolean(objItem.isenabled);
-
-				if (blnEnabled)
-				{
-					if (String(objItem.action || '').toUpperCase() === 'SUBMENU')
-					{
-						objActionData = parseActionData(objItem.actiondata);
-						strSubmenuName = String(objActionData.submenu || '').toUpperCase();
-						objSubmenu = findContainer(strSubmenuName);
-
-						strHTML += '<span class="gs-submenu-holder">';
-						strHTML += '<button class="' + strClass + ' ge-submenu-toggle" data-submenu="' + attr(strSubmenuName) + '" title="' + attr(objItem.tip) + '">' + attr(objItem.caption) + ' \u25BE</button>';
-
-						// a submenu referring to itself or one above it (a loop) stops here
-						if ((objSubmenu !== null) && (arrOpen_a.indexOf(strSubmenuName) < 0))
-						{
-							strHTML += '<div class="gs-submenu ge-submenu" data-submenu="' + attr(strSubmenuName) + '">';
-							strHTML += renderItems(objSubmenu, arrOpen_a.concat([strSubmenuName]), false);
-							strHTML += '</div>';
-						}
-						else
-						{
-							strHTML += '<div class="gs-submenu ge-submenu" data-submenu="' + attr(strSubmenuName) + '"><div class="gs-submenu-item gs-submenu-missing">submenu ' + attr(strSubmenuName) + ' not found</div></div>';
-						}
-
-						strHTML += '</span>';
-					}
-					else
-					{
-						strHTML += '<button class="' + strClass + '"';
-						strHTML += ' data-action="' + attr(objItem.action) + '"';
-						strHTML += ' data-actiondata="' + attr(objItem.actiondata) + '"';
-						strHTML += ' data-permissions="' + attr(objItem.permissions) + '"';
-						strHTML += ' title="' + attr(objItem.tip) + '"';
-						strHTML += '>' + attr(objItem.caption) + '</button>';
-					}
-				}
-			}
-		}
-
-		return strHTML;
-	}
-
-	function closeAll()
-	{
-		api.element(m_strTarget, '.' + m_strOpenClass).removeClass(m_strOpenClass);
-	}
-
-	function render(arrSections_a)
-	{
-		var objBar = null;
-		var strHTML = '';
-
-		m_arrContainers = collectContainers(arrSections_a);
-		objBar = findBarContainer();
-
-		if (objBar !== null)
-		{
-			strHTML = renderItems(objBar, [String(objBar.name || '').toUpperCase()], true);
-		}
-
-		api.element(m_strTarget).html(strHTML);
-
-		api.element(m_strTarget, '.ge-menuitem').not('.ge-submenu-toggle').on('click', function()
-		{
-			var strAction = api.element(this).attr('data-action');
-			var strActionData = api.element(this).attr('data-actiondata');
-
-			closeAll();
-			api.element(m_strTarget, '.ge-menuitem').removeClass('active');
-			api.element(this).addClass('active');
-			onMenuItemClick(strAction, strActionData);
-		});
-
-		// a submenu opens on its toggle and closes its siblings; clicking elsewhere closes them all
-		api.element(m_strTarget, '.ge-submenu-toggle').on('click', function(objEvent_a)
-		{
-			var objHolder = api.element(this).closest('.gs-submenu-holder');
-			var blnWasOpen = objHolder.hasClass(m_strOpenClass);
-
-			objEvent_a.stopPropagation();
-			objHolder.siblings('.gs-submenu-holder').removeClass(m_strOpenClass);
-			objHolder.siblings('.gs-submenu-holder').find('.' + m_strOpenClass).removeClass(m_strOpenClass);
-
-			if (blnWasOpen)
-			{
-				objHolder.removeClass(m_strOpenClass);
-				objHolder.find('.' + m_strOpenClass).removeClass(m_strOpenClass);
+				api.print('menuRenderer: failed to load menulayout/' + m_strCode);
+				api.element(m_strTarget).html('');
 			}
 			else
 			{
-				objHolder.addClass(m_strOpenClass);
+				arrSections = (objResponse_a.data || {}).sections || [];
+				strIsEnabled = getFieldValueByContainerNameAndFieldName(arrSections, 'MENUHEADER', 'ISENABLED');
+
+				if ((strIsEnabled !== null) && (strIsEnabled !== undefined) && (String(strIsEnabled).length > 0) && !toBoolean(strIsEnabled))
+				{
+					api.print('menuRenderer: menu ' + m_strCode + ' is disabled');
+					api.element(m_strTarget).html('');
+				}
+				else
+				{
+					render(arrSections);
+				}
 			}
 		});
-
-		if (!m_blnDocumentBound)
-		{
-			m_blnDocumentBound = true;
-			api.element(document).on('click', function()
-			{
-				closeAll();
-			});
-		}
 	}
 
 	function onMenuItemClick(strAction_a, strActionData_a)
@@ -281,44 +172,149 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		}
 	}
 
-	function initialise()
+	function parseActionData(strActionData_a)
 	{
-		api.loadFile('menulayout', m_strCode, function(objResponse_a)
-		{
-			var arrSections = [];
-			var strIsEnabled = '';
+		var objResult = {};
 
-			if (objResponse_a.error && objResponse_a.error.length > 0 && m_objOptions.fallback && m_objOptions.fallback.sections)
+		try
+		{
+			objResult = (new Function('return (' + (strActionData_a || '{}') + ')'))();
+		}
+		catch (e)
+		{
+			api.print('menuRenderer: failed to parse actiondata: ' + e);
+			objResult = {};
+		}
+
+		if ((objResult === null) || (typeof objResult !== 'object'))
+		{
+			objResult = {};
+		}
+
+		return objResult;
+	}
+
+	function render(arrSections_a)
+	{
+		var objBar = null;
+		var strHTML = '';
+
+		m_arrContainers = collectContainers(arrSections_a);
+		objBar = findBarContainer();
+
+		if (objBar !== null)
+		{
+			strHTML = renderItems(objBar, [String(objBar.name || '').toUpperCase()], true);
+		}
+
+		api.element(m_strTarget).html(strHTML);
+
+		api.element(m_strTarget, '.ge-menuitem').not('.ge-submenu-toggle').on('click', function()
+		{
+			var strAction = api.element(this).attr('data-action');
+			var strActionData = api.element(this).attr('data-actiondata');
+
+			closeAll();
+			api.element(m_strTarget, '.ge-menuitem').removeClass('active');
+			api.element(this).addClass('active');
+			onMenuItemClick(strAction, strActionData);
+		});
+
+		// a submenu opens on its toggle and closes its siblings; clicking elsewhere closes them all
+		api.element(m_strTarget, '.ge-submenu-toggle').on('click', function(objEvent_a)
+		{
+			var objHolder = api.element(this).closest('.ge-submenu-holder');
+			var blnWasOpen = objHolder.hasClass(m_strOpenClass);
+
+			objEvent_a.stopPropagation();
+			objHolder.siblings('.ge-submenu-holder').removeClass(m_strOpenClass);
+			objHolder.siblings('.ge-submenu-holder').find('.' + m_strOpenClass).removeClass(m_strOpenClass);
+
+			if (blnWasOpen)
 			{
-				api.print('menuRenderer: menulayout/' + m_strCode + ' not in the project, using the built-in one');
-				render(JSON.parse(JSON.stringify(m_objOptions.fallback.sections)));
-			}
-			else if (objResponse_a.error && objResponse_a.error.length > 0)
-			{
-				api.print('menuRenderer: failed to load menulayout/' + m_strCode);
-				api.element(m_strTarget).html('');
+				objHolder.removeClass(m_strOpenClass);
+				objHolder.find('.' + m_strOpenClass).removeClass(m_strOpenClass);
 			}
 			else
 			{
-				arrSections = (objResponse_a.data || {}).sections || [];
-				strIsEnabled = getFieldValueByContainerNameAndFieldName(arrSections, 'MENUHEADER', 'ISENABLED');
-
-				if ((strIsEnabled !== null) && (strIsEnabled !== undefined) && (String(strIsEnabled).length > 0) && !toBoolean(strIsEnabled))
-				{
-					api.print('menuRenderer: menu ' + m_strCode + ' is disabled');
-					api.element(m_strTarget).html('');
-				}
-				else
-				{
-					render(arrSections);
-				}
+				objHolder.addClass(m_strOpenClass);
 			}
 		});
+
+		if (!m_blnDocumentBound)
+		{
+			m_blnDocumentBound = true;
+			api.element(document).on('click', function()
+			{
+				closeAll();
+			});
+		}
 	}
 
-	// ============================================================
-	// PUBLIC
-	// ============================================================
+	// the items of a container as buttons and dividers; a SUBMENU item carries its dropdown
+	function renderItems(objContainer_a, arrOpen_a, blnBar_a)
+	{
+		var strHTML = '';
+		var intI = 0;
+		var objItem = null;
+		var objActionData = null;
+		var objSubmenu = null;
+		var strSubmenuName = '';
+		var blnEnabled = false;
+		var strClass = blnBar_a ? 'gscd-maintabbutton ge-menuitem' : 'gs-submenu-item ge-menuitem';
+
+		for (intI = 0; intI < (objContainer_a.children || []).length; intI++)
+		{
+			objItem = objContainer_a.children[intI];
+
+			if (objItem.type === 'separator')
+			{
+				strHTML += blnBar_a ? '<span class="gs-menubar-separator"></span>' : '<div class="gs-submenu-separator"></div>';
+			}
+			else if (objItem.type === 'menuitem')
+			{
+				blnEnabled = (objItem.isenabled === undefined) ? true : toBoolean(objItem.isenabled);
+
+				if (blnEnabled)
+				{
+					if (String(objItem.action || '').toUpperCase() === 'SUBMENU')
+					{
+						objActionData = parseActionData(objItem.actiondata);
+						strSubmenuName = String(objActionData.submenu || '').toUpperCase();
+						objSubmenu = findContainer(strSubmenuName);
+
+						strHTML += '<span class="gs-submenu-holder ge-submenu-holder">';
+						strHTML += '<button class="' + strClass + ' ge-submenu-toggle" data-submenu="' + attr(strSubmenuName) + '" title="' + attr(objItem.tip) + '">' + attr(objItem.caption) + ' \u25BE</button>';
+
+						// a submenu referring to itself or one above it (a loop) stops here
+						if ((objSubmenu !== null) && (arrOpen_a.indexOf(strSubmenuName) < 0))
+						{
+							strHTML += '<div class="gs-submenu ge-submenu" data-submenu="' + attr(strSubmenuName) + '">';
+							strHTML += renderItems(objSubmenu, arrOpen_a.concat([strSubmenuName]), false);
+							strHTML += '</div>';
+						}
+						else
+						{
+							strHTML += '<div class="gs-submenu ge-submenu" data-submenu="' + attr(strSubmenuName) + '"><div class="gs-submenu-item gs-submenu-missing">submenu ' + attr(strSubmenuName) + ' not found</div></div>';
+						}
+
+						strHTML += '</span>';
+					}
+					else
+					{
+						strHTML += '<button class="' + strClass + '"';
+						strHTML += ' data-action="' + attr(objItem.action) + '"';
+						strHTML += ' data-actiondata="' + attr(objItem.actiondata) + '"';
+						strHTML += ' data-permissions="' + attr(objItem.permissions) + '"';
+						strHTML += ' title="' + attr(objItem.tip) + '"';
+						strHTML += '>' + attr(objItem.caption) + '</button>';
+					}
+				}
+			}
+		}
+
+		return strHTML;
+	}
 
 	// re-read the menu from the store (after a project load or a menu save)
 	this.refresh = function()

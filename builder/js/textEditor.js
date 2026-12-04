@@ -20,27 +20,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
     var m_strFormID = strFormID_a;
     var m_objParameters = objParameters_a || {};
 
-    // Generate unique GUID for this instance
-    function getGUID()
-    {
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(strChar_a)
-        {
-            var intR = Math.random() * 16 | 0;
-            var intV = strChar_a === 'x' ? intR : (intR & 0x3 | 0x8);
-            return intV.toString(16);
-        });
-    }
 
-    function htmlEncode(strValue_a)
-    {
-        var strResult = strValue_a || '';
-        strResult = String(strResult).replace(/&/g, '&amp;');
-        strResult = strResult.replace(/</g, '&lt;');
-        strResult = strResult.replace(/>/g, '&gt;');
-        strResult = strResult.replace(/"/g, '&quot;');
-        strResult = strResult.replace(/'/g, '&#39;');
-        return strResult;
-    }
 
     var m_strInstanceGUID = getGUID();
 
@@ -74,324 +54,6 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     // ============================================
     // RENDERING
-    // ============================================
-
-    function renderToolbar()
-    {
-        var strHTML = '<div class="ge-texteditor-toolbar gs-texteditor-toolbar" style="display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap;">';
-
-        // Code mode specific controls
-        if (m_strMode === 'CODE' && !m_blnReadOnly)
-        {
-            strHTML += '<select class="form-select form-select-sm ge-texteditor-code-language" style="width: auto; font-size: 12px; padding: 4px 8px;">';
-            strHTML += '<option value="javascript" ' + (m_strLanguage === 'javascript' ? 'selected' : '') + '>JavaScript</option>';
-            strHTML += '<option value="html" ' + (m_strLanguage === 'html' ? 'selected' : '') + '>HTML</option>';
-            strHTML += '<option value="css" ' + (m_strLanguage === 'css' ? 'selected' : '') + '>CSS</option>';
-            strHTML += '<option value="json" ' + (m_strLanguage === 'json' ? 'selected' : '') + '>JSON</option>';
-            strHTML += '<option value="python" ' + (m_strLanguage === 'python' ? 'selected' : '') + '>Python</option>';
-            strHTML += '<option value="sql" ' + (m_strLanguage === 'sql' ? 'selected' : '') + '>SQL</option>';
-            strHTML += '</select>';
-            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-code" title="Format Code">\uD83D\uDD27 Format</button>';
-        }
-
-        // Rich text formatting
-        if (m_blnAllowFormatting && m_strMode === 'RICH' && !m_blnReadOnly)
-        {
-            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-bold" title="Bold (Ctrl+B)"><strong>B</strong></button>';
-            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-italic" title="Italic (Ctrl+I)"><em>I</em></button>';
-        }
-
-        // File operations (only if not read-only)
-        if (!m_blnReadOnly)
-        {
-            if (m_blnAllowLoad)
-            {
-                strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-load" title="Load from file">\uD83D\uDCC2 Load</button>';
-            }
-            if (m_blnAllowSave)
-            {
-                strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-save" title="Save to file">\uD83D\uDCBE Save</button>';
-            }
-        }
-
-        // Custom save callback button
-        if (m_cbOnSave && !m_blnReadOnly)
-        {
-            strHTML += '<button type="button" class="btn btn-sm btn-outline-primary ge-texteditor-save-callback" title="Save (Ctrl+S)">\u2728 Save Callback</button>';
-        }
-
-        // Operation buttons (same pattern as listRenderer)
-        if (m_arrOperations.length > 0 && !m_blnReadOnly)
-        {
-            var intOpIndex = 0;
-            for (intOpIndex = 0; intOpIndex < m_arrOperations.length; intOpIndex++)
-            {
-                var objOp = m_arrOperations[intOpIndex];
-                strHTML += '<button type="button" class="btn btn-sm ' + (objOp.style || 'btn-outline-secondary') + ' ge-texteditor-operation ge-texteditor-op-' + objOp.code + '" data-operation="' + objOp.code + '">' + objOp.caption + '</button>';
-            }
-        }
-
-        strHTML += '</div>';
-        return strHTML;
-    }
-
-    function renderTextarea()
-    {
-        var strValue = htmlEncode(m_strCurrentValue);
-        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
-        var strPlaceholder = htmlEncode(m_strPlaceholder);
-
-        return '<textarea class="ge-texteditor-textarea gs-texteditor-textarea form-control" ' +
-               'rows="' + m_intRows + '"' +
-               ' placeholder="' + strPlaceholder + '"' +
-               strReadOnly + '>' +
-               strValue +
-               '</textarea>';
-    }
-
-    function renderInput()
-    {
-        var strValue = htmlEncode(m_strCurrentValue);
-        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
-        var strPlaceholder = htmlEncode(m_strPlaceholder);
-
-        return '<input type="text" class="ge-texteditor-input gs-texteditor-input form-control" ' +
-               'value="' + strValue + '"' +
-               ' placeholder="' + strPlaceholder + '"' +
-               strReadOnly + ' />';
-    }
-
-    function renderRichEditor()
-    {
-        var strValue = htmlEncode(m_strCurrentValue);
-        var strReadOnly = m_blnReadOnly ? ' contenteditable="false"' : ' contenteditable="true"';
-        var strPlaceholderAttr = m_blnReadOnly ? '' : ' data-placeholder="' + htmlEncode(m_strPlaceholder) + '"';
-
-        return '<div class="ge-texteditor-rich gs-texteditor-rich form-control" ' +
-               'style="min-height: ' + (m_intRows * 24) + 'px; overflow: auto; padding: 8px;"' +
-               strReadOnly + strPlaceholderAttr + '>' +
-               (strValue || (m_blnReadOnly ? '&nbsp;' : '<br>')) +
-               '</div>';
-    }
-
-    function renderCodeEditor()
-    {
-        var strValue = m_strCurrentValue;
-        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
-        var strPlaceholder = htmlEncode(m_strPlaceholder);
-
-        var strHTML = '<div class="ge-texteditor-code-wrapper" style="position: relative; border: 1px solid #dee2e6; border-radius: 4px; background: #1e1e1e;">';
-
-        if (m_blnShowLineNumbers && !m_blnReadOnly)
-        {
-            strHTML += '<div class="ge-texteditor-code-gutter" style="position: absolute; left: 0; top: 0; width: 45px; background: #252526; color: #858585; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 8px 0; text-align: right; border-right: 1px solid #3e3e42; overflow: hidden;">';
-            strHTML += '<div style="padding-right: 8px;">1</div>';
-            strHTML += '</div>';
-        }
-
-        var strPaddingLeft = (m_blnShowLineNumbers && !m_blnReadOnly) ? 'padding-left: 55px;' : 'padding-left: 8px;';
-
-        strHTML += '<textarea class="ge-texteditor-code form-control" ' +
-                   'style="font-family: monospace; font-size: 13px; line-height: 1.5; background: #1e1e1e; color: #d4d4d4; ' + strPaddingLeft + ' border: none; resize: vertical;" ' +
-                   'rows="' + m_intRows + '"' +
-                   ' placeholder="' + strPlaceholder + '"' +
-                   ' spellcheck="false"' +
-                   strReadOnly + '>' +
-                   htmlEncode(strValue) +
-                   '</textarea>';
-
-        strHTML += '</div>';
-
-        return strHTML;
-    }
-
-    function renderStatusBar()
-    {
-        var intLength = m_strCurrentValue.length;
-        var intLines = m_strCurrentValue.split(/\r?\n/).length;
-
-        return '<div class="ge-texteditor-status gs-texteditor-status" style="display: flex; gap: 15px; margin-top: 8px; font-size: 12px; color: #6c757d;">' +
-               '<span>\uD83D\uDCDD Characters: ' + intLength + '</span>' +
-               '<span>\uD83D\uDCC4 Lines: ' + intLines + '</span>' +
-               '</div>';
-    }
-
-    function renderAll()
-    {
-        var strHTML = '';
-
-        strHTML += '<div class="ge-texteditor-container gs-texteditor-container" style="display: flex; flex-direction: column;">';
-
-        // Toolbar (skip for readonly)
-        if (!m_blnReadOnly)
-        {
-            strHTML += renderToolbar();
-        }
-
-        // Editor based on mode
-        switch (m_strMode)
-        {
-            case 'INPUT':
-                strHTML += renderInput();
-                break;
-            case 'RICH':
-                strHTML += renderRichEditor();
-                break;
-            case 'CODE':
-                strHTML += renderCodeEditor();
-                break;
-            default:
-                strHTML += renderTextarea();
-                break;
-        }
-
-        // Status bar
-        if (m_blnShowStatus)
-        {
-            strHTML += renderStatusBar();
-        }
-
-        strHTML += '</div>';
-
-        return strHTML;
-    }
-
-    // ============================================
-    // HELPER FUNCTIONS
-    // ============================================
-
-    function updateStatusBar()
-    {
-        if (m_blnShowStatus)
-        {
-            var intLength = m_strCurrentValue.length;
-            var intLines = m_strCurrentValue.split(/\r?\n/).length;
-
-            api.element('#' + m_strFormID, '.ge-texteditor-status span:first-child').text('\uD83D\uDCDD Characters: ' + intLength);
-            api.element('#' + m_strFormID, '.ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
-        }
-    }
-
-    function updateLineNumbers()
-    {
-        // (the editor may have been replaced before this deferred call: then there is nothing to number)
-        if (m_blnShowLineNumbers && m_strMode === 'CODE' && (api.element('#' + m_strFormID, '.ge-texteditor-code').length > 0))
-        {
-            var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
-            var strContent = objCodeEditor.val();
-            var arrLines = strContent.split(/\r?\n/);
-            var intLineCount = arrLines.length;
-
-            var strLineNumbers = '';
-            for (var intI = 1; intI <= intLineCount; intI++)
-            {
-                strLineNumbers += '<div style="padding-right: 8px;">' + intI + '</div>';
-            }
-
-            api.element('#' + m_strFormID, '.ge-texteditor-code-gutter').html(strLineNumbers);
-        }
-    }
-
-    function formatCode(strCode_a, strLanguage_a)
-    {
-        var strResult = strCode_a;
-        try
-        {
-            switch (strLanguage_a)
-            {
-                case 'json':
-                    var objParsed = JSON.parse(strCode_a);
-                    strResult = JSON.stringify(objParsed, null, 2);
-                    break;
-                case 'javascript':
-                case 'html':
-                case 'css':
-                    // Simple indentation fix
-                    strResult = strCode_a.replace(/\{\s*/g, '{\n  ').replace(/\}\s*/g, '\n}\n').replace(/,\s*/g, ',\n  ').replace(/\n\s*\n/g, '\n');
-                    break;
-                default:
-                    break;
-            }
-        }
-        catch (objError)
-        {
-            strResult = strCode_a;
-        }
-        return strResult;
-    }
-
-    function saveAs()
-    {
-        var strContent = m_strCurrentValue;
-        var strExtension = 'txt';
-        if (m_strMode === 'CODE')
-        {
-            switch (m_strLanguage)
-            {
-                case 'javascript': strExtension = 'js';   break;
-                case 'html':       strExtension = 'html'; break;
-                case 'css':        strExtension = 'css';  break;
-                case 'json':       strExtension = 'json'; break;
-                case 'python':     strExtension = 'py';   break;
-                case 'sql':        strExtension = 'sql';  break;
-                default:           break;
-            }
-        }
-
-        var strFilename = m_objParameters.filename || ('document.' + strExtension);
-        var objBlob = new Blob([strContent], {type: 'text/plain'});
-        var objLink = document.createElement('a');
-        var strURL = URL.createObjectURL(objBlob);
-
-        objLink.href = strURL;
-        objLink.download = strFilename;
-        document.body.appendChild(objLink);
-        objLink.click();
-        document.body.removeChild(objLink);
-        URL.revokeObjectURL(strURL);
-    }
-
-    function smartSave()
-    {
-        if (m_objCurrentFileHandle && 'showSaveFilePicker' in window)
-        {
-            m_objCurrentFileHandle.createWritable().then(function(objWritable)
-            {
-                return objWritable.write(m_strCurrentValue).then(function()
-                {
-                    return objWritable.close();
-                }).then(function()
-                {
-                    showTemporaryStatus('\u2713 Saved to ' + m_objCurrentFileHandle.name);
-                });
-            })['catch'](function(objError)
-            {
-                console.error('Save failed:', objError);
-                saveAs();
-            });
-        }
-        else
-        {
-            saveAs();
-        }
-    }
-
-    function showTemporaryStatus(strMessage_a)
-    {
-        var objStatus = api.element('#' + m_strFormID, '.ge-texteditor-status');
-        if (objStatus.length && m_blnShowStatus)
-        {
-            var strOriginalHTML = objStatus.html();
-            objStatus.html('<span>\u2713 ' + strMessage_a + '</span>');
-            setTimeout(function()
-            {
-                objStatus.html(strOriginalHTML);
-            }, 2000);
-        }
-    }
-
-    // ============================================
-    // EVENT BINDING
     // ============================================
 
     function bindEvents()
@@ -644,9 +306,367 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }
     }
 
-    // ============================================
-    // PUBLIC METHODS
-    // ============================================
+    function formatCode(strCode_a, strLanguage_a)
+    {
+        var strResult = strCode_a;
+        try
+        {
+            switch (strLanguage_a)
+            {
+                case 'json':
+                    var objParsed = JSON.parse(strCode_a);
+                    strResult = JSON.stringify(objParsed, null, 2);
+                    break;
+                case 'javascript':
+                case 'html':
+                case 'css':
+                    // Simple indentation fix
+                    strResult = strCode_a.replace(/\{\s*/g, '{\n  ').replace(/\}\s*/g, '\n}\n').replace(/,\s*/g, ',\n  ').replace(/\n\s*\n/g, '\n');
+                    break;
+                default:
+                    break;
+            }
+        }
+        catch (objError)
+        {
+            strResult = strCode_a;
+        }
+        return strResult;
+    }
+
+    // Generate unique GUID for this instance
+    function getGUID()
+    {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(strChar_a)
+        {
+            var intR = Math.random() * 16 | 0;
+            var intV = strChar_a === 'x' ? intR : (intR & 0x3 | 0x8);
+            return intV.toString(16);
+        });
+    }
+
+    function htmlEncode(strValue_a)
+    {
+        var strResult = strValue_a || '';
+        strResult = String(strResult).replace(/&/g, '&amp;');
+        strResult = strResult.replace(/</g, '&lt;');
+        strResult = strResult.replace(/>/g, '&gt;');
+        strResult = strResult.replace(/"/g, '&quot;');
+        strResult = strResult.replace(/'/g, '&#39;');
+        return strResult;
+    }
+
+    function renderAll()
+    {
+        var strHTML = '';
+
+        strHTML += '<div class="ge-texteditor-container gs-texteditor-container" style="display: flex; flex-direction: column;">';
+
+        // Toolbar (skip for readonly)
+        if (!m_blnReadOnly)
+        {
+            strHTML += renderToolbar();
+        }
+
+        // Editor based on mode
+        switch (m_strMode)
+        {
+            case 'INPUT':
+                strHTML += renderInput();
+                break;
+            case 'RICH':
+                strHTML += renderRichEditor();
+                break;
+            case 'CODE':
+                strHTML += renderCodeEditor();
+                break;
+            default:
+                strHTML += renderTextarea();
+                break;
+        }
+
+        // Status bar
+        if (m_blnShowStatus)
+        {
+            strHTML += renderStatusBar();
+        }
+
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
+    function renderCodeEditor()
+    {
+        var strValue = m_strCurrentValue;
+        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
+        var strPlaceholder = htmlEncode(m_strPlaceholder);
+
+        var strHTML = '<div class="ge-texteditor-code-wrapper" style="position: relative; border: 1px solid #dee2e6; border-radius: 4px; background: #1e1e1e;">';
+
+        if (m_blnShowLineNumbers && !m_blnReadOnly)
+        {
+            strHTML += '<div class="ge-texteditor-code-gutter" style="position: absolute; left: 0; top: 0; width: 45px; background: #252526; color: #858585; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 8px 0; text-align: right; border-right: 1px solid #3e3e42; overflow: hidden;">';
+            strHTML += '<div style="padding-right: 8px;">1</div>';
+            strHTML += '</div>';
+        }
+
+        var strPaddingLeft = (m_blnShowLineNumbers && !m_blnReadOnly) ? 'padding-left: 55px;' : 'padding-left: 8px;';
+
+        strHTML += '<textarea class="ge-texteditor-code form-control" ' +
+                   'style="font-family: monospace; font-size: 13px; line-height: 1.5; background: #1e1e1e; color: #d4d4d4; ' + strPaddingLeft + ' border: none; resize: vertical;" ' +
+                   'rows="' + m_intRows + '"' +
+                   ' placeholder="' + strPlaceholder + '"' +
+                   ' spellcheck="false"' +
+                   strReadOnly + '>' +
+                   htmlEncode(strValue) +
+                   '</textarea>';
+
+        strHTML += '</div>';
+
+        return strHTML;
+    }
+
+    function renderInput()
+    {
+        var strValue = htmlEncode(m_strCurrentValue);
+        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
+        var strPlaceholder = htmlEncode(m_strPlaceholder);
+
+        return '<input type="text" class="ge-texteditor-input gs-texteditor-input form-control" ' +
+               'value="' + strValue + '"' +
+               ' placeholder="' + strPlaceholder + '"' +
+               strReadOnly + ' />';
+    }
+
+    function renderRichEditor()
+    {
+        var strValue = htmlEncode(m_strCurrentValue);
+        var strReadOnly = m_blnReadOnly ? ' contenteditable="false"' : ' contenteditable="true"';
+        var strPlaceholderAttr = m_blnReadOnly ? '' : ' data-placeholder="' + htmlEncode(m_strPlaceholder) + '"';
+
+        return '<div class="ge-texteditor-rich gs-texteditor-rich form-control" ' +
+               'style="min-height: ' + (m_intRows * 24) + 'px; overflow: auto; padding: 8px;"' +
+               strReadOnly + strPlaceholderAttr + '>' +
+               (strValue || (m_blnReadOnly ? '&nbsp;' : '<br>')) +
+               '</div>';
+    }
+
+    function renderStatusBar()
+    {
+        var intLength = m_strCurrentValue.length;
+        var intLines = m_strCurrentValue.split(/\r?\n/).length;
+
+        return '<div class="ge-texteditor-status gs-texteditor-status" style="display: flex; gap: 15px; margin-top: 8px; font-size: 12px; color: #6c757d;">' +
+               '<span>\uD83D\uDCDD Characters: ' + intLength + '</span>' +
+               '<span>\uD83D\uDCC4 Lines: ' + intLines + '</span>' +
+               '</div>';
+    }
+
+    function renderTextarea()
+    {
+        var strValue = htmlEncode(m_strCurrentValue);
+        var strReadOnly = m_blnReadOnly ? ' readonly' : '';
+        var strPlaceholder = htmlEncode(m_strPlaceholder);
+
+        return '<textarea class="ge-texteditor-textarea gs-texteditor-textarea form-control" ' +
+               'rows="' + m_intRows + '"' +
+               ' placeholder="' + strPlaceholder + '"' +
+               strReadOnly + '>' +
+               strValue +
+               '</textarea>';
+    }
+
+    function renderToolbar()
+    {
+        var strHTML = '<div class="ge-texteditor-toolbar gs-texteditor-toolbar" style="display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap;">';
+
+        // Code mode specific controls
+        if (m_strMode === 'CODE' && !m_blnReadOnly)
+        {
+            strHTML += '<select class="form-select form-select-sm ge-texteditor-code-language" style="width: auto; font-size: 12px; padding: 4px 8px;">';
+            strHTML += '<option value="javascript" ' + (m_strLanguage === 'javascript' ? 'selected' : '') + '>JavaScript</option>';
+            strHTML += '<option value="html" ' + (m_strLanguage === 'html' ? 'selected' : '') + '>HTML</option>';
+            strHTML += '<option value="css" ' + (m_strLanguage === 'css' ? 'selected' : '') + '>CSS</option>';
+            strHTML += '<option value="json" ' + (m_strLanguage === 'json' ? 'selected' : '') + '>JSON</option>';
+            strHTML += '<option value="python" ' + (m_strLanguage === 'python' ? 'selected' : '') + '>Python</option>';
+            strHTML += '<option value="sql" ' + (m_strLanguage === 'sql' ? 'selected' : '') + '>SQL</option>';
+            strHTML += '</select>';
+            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-code" title="Format Code">\uD83D\uDD27 Format</button>';
+        }
+
+        // Rich text formatting
+        if (m_blnAllowFormatting && m_strMode === 'RICH' && !m_blnReadOnly)
+        {
+            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-bold" title="Bold (Ctrl+B)"><strong>B</strong></button>';
+            strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-format-italic" title="Italic (Ctrl+I)"><em>I</em></button>';
+        }
+
+        // File operations (only if not read-only)
+        if (!m_blnReadOnly)
+        {
+            if (m_blnAllowLoad)
+            {
+                strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-load" title="Load from file">\uD83D\uDCC2 Load</button>';
+            }
+            if (m_blnAllowSave)
+            {
+                strHTML += '<button type="button" class="btn btn-sm btn-outline-secondary ge-texteditor-save" title="Save to file">\uD83D\uDCBE Save</button>';
+            }
+        }
+
+        // Custom save callback button
+        if (m_cbOnSave && !m_blnReadOnly)
+        {
+            strHTML += '<button type="button" class="btn btn-sm btn-outline-primary ge-texteditor-save-callback" title="Save (Ctrl+S)">\u2728 Save Callback</button>';
+        }
+
+        // Operation buttons (same pattern as listRenderer)
+        if (m_arrOperations.length > 0 && !m_blnReadOnly)
+        {
+            var intOpIndex = 0;
+            for (intOpIndex = 0; intOpIndex < m_arrOperations.length; intOpIndex++)
+            {
+                var objOp = m_arrOperations[intOpIndex];
+                strHTML += '<button type="button" class="btn btn-sm ' + (objOp.style || 'btn-outline-secondary') + ' ge-texteditor-operation ge-texteditor-op-' + objOp.code + '" data-operation="' + objOp.code + '">' + objOp.caption + '</button>';
+            }
+        }
+
+        strHTML += '</div>';
+        return strHTML;
+    }
+
+    function saveAs()
+    {
+        var strContent = m_strCurrentValue;
+        var strExtension = 'txt';
+        if (m_strMode === 'CODE')
+        {
+            switch (m_strLanguage)
+            {
+                case 'javascript': strExtension = 'js';   break;
+                case 'html':       strExtension = 'html'; break;
+                case 'css':        strExtension = 'css';  break;
+                case 'json':       strExtension = 'json'; break;
+                case 'python':     strExtension = 'py';   break;
+                case 'sql':        strExtension = 'sql';  break;
+                default:           break;
+            }
+        }
+
+        var strFilename = m_objParameters.filename || ('document.' + strExtension);
+        var objBlob = new Blob([strContent], {type: 'text/plain'});
+        var objLink = document.createElement('a');
+        var strURL = URL.createObjectURL(objBlob);
+
+        objLink.href = strURL;
+        objLink.download = strFilename;
+        document.body.appendChild(objLink);
+        objLink.click();
+        document.body.removeChild(objLink);
+        URL.revokeObjectURL(strURL);
+    }
+
+    function showTemporaryStatus(strMessage_a)
+    {
+        var objStatus = api.element('#' + m_strFormID, '.ge-texteditor-status');
+        if (objStatus.length && m_blnShowStatus)
+        {
+            var strOriginalHTML = objStatus.html();
+            objStatus.html('<span>\u2713 ' + strMessage_a + '</span>');
+            setTimeout(function()
+            {
+                objStatus.html(strOriginalHTML);
+            }, 2000);
+        }
+    }
+
+    function smartSave()
+    {
+        if (m_objCurrentFileHandle && 'showSaveFilePicker' in window)
+        {
+            m_objCurrentFileHandle.createWritable().then(function(objWritable)
+            {
+                return objWritable.write(m_strCurrentValue).then(function()
+                {
+                    return objWritable.close();
+                }).then(function()
+                {
+                    showTemporaryStatus('\u2713 Saved to ' + m_objCurrentFileHandle.name);
+                });
+            })['catch'](function(objError)
+            {
+                console.error('Save failed:', objError);
+                saveAs();
+            });
+        }
+        else
+        {
+            saveAs();
+        }
+    }
+
+    function updateLineNumbers()
+    {
+        // (the editor may have been replaced before this deferred call: then there is nothing to number)
+        if (m_blnShowLineNumbers && m_strMode === 'CODE' && (api.element('#' + m_strFormID, '.ge-texteditor-code').length > 0))
+        {
+            var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
+            var strContent = objCodeEditor.val();
+            var arrLines = strContent.split(/\r?\n/);
+            var intLineCount = arrLines.length;
+
+            var strLineNumbers = '';
+            for (var intI = 1; intI <= intLineCount; intI++)
+            {
+                strLineNumbers += '<div style="padding-right: 8px;">' + intI + '</div>';
+            }
+
+            api.element('#' + m_strFormID, '.ge-texteditor-code-gutter').html(strLineNumbers);
+        }
+    }
+
+    function updateStatusBar()
+    {
+        if (m_blnShowStatus)
+        {
+            var intLength = m_strCurrentValue.length;
+            var intLines = m_strCurrentValue.split(/\r?\n/).length;
+
+            api.element('#' + m_strFormID, '.ge-texteditor-status span:first-child').text('\uD83D\uDCDD Characters: ' + intLength);
+            api.element('#' + m_strFormID, '.ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
+        }
+    }
+
+    this.clear = function()
+    {
+        m_objThis.setValue('');
+    };
+
+    this.focus = function()
+    {
+        if (m_strMode === 'RICH')
+        {
+            api.element('#' + m_strFormID, '.ge-texteditor-rich').focus();
+        }
+        else if (m_strMode === 'INPUT')
+        {
+            api.element('#' + m_strFormID, '.ge-texteditor-input').focus();
+        }
+        else if (m_strMode === 'CODE')
+        {
+            api.element('#' + m_strFormID, '.ge-texteditor-code').focus();
+        }
+        else
+        {
+            api.element('#' + m_strFormID, '.ge-texteditor-textarea').focus();
+        }
+    };
+
+    this.getValue = function()
+    {
+        return m_strCurrentValue;
+    };
 
     this.render = function()
     {
@@ -671,11 +691,6 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }, 0);
 
         return strHTML;
-    };
-
-    this.getValue = function()
-    {
-        return m_strCurrentValue;
     };
 
     this.setValue = function(strValue_a)
@@ -720,31 +735,6 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
         }
 
         updateStatusBar();
-    };
-
-    this.clear = function()
-    {
-        m_objThis.setValue('');
-    };
-
-    this.focus = function()
-    {
-        if (m_strMode === 'RICH')
-        {
-            api.element('#' + m_strFormID, '.ge-texteditor-rich').focus();
-        }
-        else if (m_strMode === 'INPUT')
-        {
-            api.element('#' + m_strFormID, '.ge-texteditor-input').focus();
-        }
-        else if (m_strMode === 'CODE')
-        {
-            api.element('#' + m_strFormID, '.ge-texteditor-code').focus();
-        }
-        else
-        {
-            api.element('#' + m_strFormID, '.ge-texteditor-textarea').focus();
-        }
     };
 
     // ============================================

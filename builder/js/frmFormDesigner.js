@@ -168,9 +168,11 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
 			{ name: 'value', label: 'Value', datatype: 'nativelistoption', showinbuilder: true },
 			{ name: 'options', label: 'Option List', datatype: [ 'nativelistoption' ] },
-			{ name: 'datasource', label: 'Data Source', datatype: 'nativetextbox' },
-			{ name: 'datafilter', label: 'Data Filter', datatype: 'nativetextbox' },
-			{ name: 'datafields', label: 'Data Fields', datatype: 'nativetextbox' },
+			{ name: 'relationentity', label: 'Related Entity', datatype: 'nativetextbox' },
+			{ name: 'relationdisplay', label: 'Related Display Fields (CONTAINER__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationfilter', label: 'Related Filter (THEIR__FIELD=MY__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationenabled', label: 'Related Enabled Field (disabled ones offered last)', datatype: 'nativetextbox' },
+			{ name: 'relationondelete', label: 'Related On Delete (refuse, clear or cascade)', datatype: 'nativetextbox' },
 			{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
 			{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
 			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
@@ -182,9 +184,11 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
 			{ name: 'values', label: 'Value List', datatype: [ 'nativelistoption' ], showinbuilder: true },
 			{ name: 'options', label: 'Option List', datatype: [ 'nativelistoption' ] },
-			{ name: 'datasource', label: 'Data Source', datatype: 'nativetextbox' },
-			{ name: 'datafilter', label: 'Data Filter', datatype: 'nativetextbox' },
-			{ name: 'datafields', label: 'Data Fields', datatype: 'nativetextbox' },
+			{ name: 'relationentity', label: 'Related Entity', datatype: 'nativetextbox' },
+			{ name: 'relationdisplay', label: 'Related Display Fields (CONTAINER__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationfilter', label: 'Related Filter (THEIR__FIELD=MY__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationenabled', label: 'Related Enabled Field (disabled ones offered last)', datatype: 'nativetextbox' },
+			{ name: 'relationondelete', label: 'Related On Delete (refuse, clear or cascade)', datatype: 'nativetextbox' },
 			{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
 			{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
 			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
@@ -220,6 +224,37 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
 			{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
 		]},
+		{ type: 'radio', caption: 'Radio Buttons', container: false, properties: [
+			{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+			{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+			{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+			{ name: 'value', label: 'Value', datatype: 'nativelistoption', showinbuilder: true },
+			{ name: 'options', label: 'Option List', datatype: [ 'nativelistoption' ] },
+			{ name: 'relationentity', label: 'Related Entity', datatype: 'nativetextbox' },
+			{ name: 'relationdisplay', label: 'Related Display Fields (CONTAINER__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationfilter', label: 'Related Filter (THEIR__FIELD=MY__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationenabled', label: 'Related Enabled Field (disabled ones offered last)', datatype: 'nativetextbox' },
+			{ name: 'relationondelete', label: 'Related On Delete (refuse, clear or cascade)', datatype: 'nativetextbox' },
+			{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
+			{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
+			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+			{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+		]},
+		{ type: 'selector', caption: 'Selector (picked in a popup)', container: false, properties: [
+			{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+			{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+			{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+			{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
+			{ name: 'relationentity', label: 'Related Entity', datatype: 'nativetextbox' },
+			{ name: 'relationdisplay', label: 'Related Display Fields (CONTAINER__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationfilter', label: 'Related Filter (THEIR__FIELD=MY__FIELD, comma separated)', datatype: 'nativetextbox' },
+			{ name: 'relationenabled', label: 'Related Enabled Field (disabled ones offered last)', datatype: 'nativetextbox' },
+			{ name: 'relationondelete', label: 'Related On Delete (refuse, clear or cascade)', datatype: 'nativetextbox' },
+			{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
+			{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
+			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+			{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+		]},
 		{ type: 'spacer', caption: 'Spacer', container: false, properties: [
 			{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
 			{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
@@ -233,6 +268,7 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
 			{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
 			{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
+			{ name: 'unique', label: 'Unique (no two records share the value)', datatype: 'nativeyesno' },
 			{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
 			{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
 			{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
@@ -299,6 +335,11 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 	// PRIVATE
 	// ============================================================
 
+	function doClose()
+	{
+		api.closeForm(m_strFormID);
+	}
+
 	function doSave()
 	{
 		var strCode = (getFieldValueByContainerNameAndFieldName(m_arrSections, 'FORMHEADER', 'CODE') || '').toLowerCase().replace(/[^a-z0-9_\-]/g, '');
@@ -336,11 +377,6 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 				}
 			});
 		}
-	}
-
-	function doClose()
-	{
-		api.closeForm(m_strFormID);
 	}
 
 	function getDefaultSections()
@@ -494,11 +530,10 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 		];
 	}
 
-	// ============================================================
-	// FORM EVENTS
-	// ============================================================
-
-	this.Form_allowMultipleInstances = function() { return true; };
+	this.Form_allowMultipleInstances = function()
+	{
+		return true;
+	};
 
 	this.Form_canClose = function()
 	{
@@ -521,13 +556,6 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 		return blnCanClose;
 	};
 
-	this.Form_isDirty    = function() { return m_blnDirty; };
-	this.Form_onBeforeClose = function() {};
-	this.Form_onBroadcast   = function() {};
-	this.Form_onClick       = function() {};
-	this.Form_onDblClick    = function() {};
-	this.Form_onFocus       = function() {};
-
 	// how big a window this form wants (the host sizes and places it)
 	this.Form_getWindowSize = function()
 	{
@@ -535,6 +563,31 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 		var intScreenHeight = api.element(window).height();
 
 		return { width: Math.floor(intScreenWidth * 0.9), height: Math.floor(intScreenHeight * 0.9) };
+	};
+
+	this.Form_isDirty    = function()
+	{
+		return m_blnDirty;
+	};
+
+	this.Form_onBeforeClose = function()
+	{
+	};
+
+	this.Form_onBroadcast   = function()
+	{
+	};
+
+	this.Form_onClick       = function()
+	{
+	};
+
+	this.Form_onDblClick    = function()
+	{
+	};
+
+	this.Form_onFocus       = function()
+	{
 	};
 
 	this.Form_onLoad = function()
@@ -546,18 +599,24 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 		// Designer fills the entire form body
 		api.element('#' + m_strFormID, '.ge-formbody').html(
 			'<div class="gs-form-root">' +
-			'<div class="gs-form-toolbar">' +
-			'<button type="button" class="gs-toolbar-btn" data-operation="CLOSE">Close</button>' +
-			'<button type="button" class="gs-toolbar-btn" data-operation="SAVE">Save</button>' +
+			'<div class="gs-form-toolbar ge-form-toolbar">' +
+			'<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="CLOSE">Close</button>' +
+			'<button type="button" class="gs-toolbar-btn ge-formtoolbar-btn" data-operation="SAVE">Save</button>' +
 			'</div>' +
-			'<div id="' + m_strTargetID + '" class="gscd gs-form-content" style="overflow:hidden; position:relative;"></div>' +
+			'<div id="' + m_strTargetID + '" class="gscd gs-form-content ge-form-content" style="overflow:hidden; position:relative;"></div>' +
 			'</div>');
 
-		api.element('#' + m_strFormID, '.gs-toolbar-btn').on('click', function()
+		api.element('#' + m_strFormID, '.ge-formtoolbar-btn').on('click', function()
 		{
 			var strOperation = api.element(this).attr('data-operation');
-			if (strOperation === 'CLOSE') { doClose(); }
-			if (strOperation === 'SAVE')  { doSave();  }
+			if (strOperation === 'CLOSE')
+			{
+				doClose();
+			}
+			if (strOperation === 'SAVE')
+			{
+				doSave();
+			}
 		});
 
 		function launchDesigner(arrSections_a)
@@ -567,7 +626,10 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 			{
 				cbElement: api.element,
 				//            api.element,
-				cbTransformer:        function(objRaw_a) { return objRaw_a; },
+				cbTransformer:        function(objRaw_a)
+				{
+					return objRaw_a;
+				},
 				cbDataRenderer:       function(objRaw_a)
 				{
 					m_arrSections = objRaw_a;
@@ -584,8 +646,8 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 					var strDataHTML  = '';
 
 					strDataHTML += '<div style="padding:8px;border-bottom:1px solid #dee2e6;background:#f8f9fa;">';
-					strDataHTML += '<button class="gs-toolbar-btn ge-data-tab-btn" data-subtab="minified" style="margin-right:4px;">Data</button>';
-					strDataHTML += '<button class="gs-toolbar-btn ge-data-tab-btn" data-subtab="pretty">Pretty</button>';
+					strDataHTML += '<button class="gs-toolbar-btn ge-formtoolbar-btn ge-data-tab-btn" data-subtab="minified" style="margin-right:4px;">Data</button>';
+					strDataHTML += '<button class="gs-toolbar-btn ge-formtoolbar-btn ge-data-tab-btn" data-subtab="pretty">Pretty</button>';
 					strDataHTML += '</div>';
 					strDataHTML += '<div class="ge-data-subtab-minified" style="padding:8px;overflow:auto;display:block;word-break:break-all;"><code>' + strMinified + '</code></div>';
 					strDataHTML += '<div class="ge-data-subtab-pretty" style="padding:8px;overflow:auto;display:none;"><pre>' + strPretty + '</pre></div>';
@@ -611,8 +673,14 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 						target:         'gecd-layoutpreview'
 					});
 				},
-				cbSave:               function() { doSave(); },
-				cbClose:              function() { doClose(); },
+				cbSave:               function()
+				{
+					doSave();
+				},
+				cbClose:              function()
+				{
+					doClose();
+				},
 				target:               '#' + m_strTargetID,
 				datatypes:            m_arrDatatypes,
 				containers:           m_arrContainers,
@@ -640,6 +708,11 @@ function frmFormDesigner(strFormID_a, objOS_a, objParameters_a)
 		}
 	};
 
-	this.Form_onResize     = function() {};
-	this.FormTitle_onClick = function() {};
+	this.Form_onResize     = function()
+	{
+	};
+
+	this.FormTitle_onClick = function()
+	{
+	};
 }

@@ -66,19 +66,130 @@ $(document).ready(function()
 	// SAMPLE: File / Edit / Help bar, File > Export as a nested submenu
 	// ============================================================
 
+
+
+
+
+	// the forms the sample's OPENFORM items name (menuRenderer opens a form only when it exists on the page; here
+	// they are stand-ins, so the click is reported instead of a window opening)
+	window.frmSave = function()
+	{
+	};
+	window.frmSaveAs = function()
+	{
+	};
+	window.frmExport = function()
+	{
+	};
+	window.frmClipboard = function()
+	{
+	};
+	window.frmAbout = function()
+	{
+	};
+
+	// ============================================================
+	// PREVIEW: the builder's menuRenderer over a stand-in host that serves the layout being edited
+	// ============================================================
+
+	function createMenuLayout()
+	{
+		new cyborgMenuDesigner(
+		{
+			cbElement: function(strScope_a, strElement_a)
+			{
+				return (strElement_a === undefined) ? $(strScope_a) : $(strElement_a, strScope_a);
+			},
+			cbDataRenderer:       renderData,
+			cbPreviewRenderer:    renderPreview,
+			target:               g_strTarget,
+			datatypes:            g_arrDatatypes,
+			containers:           g_arrContainers,
+			allowNativeDatatypes: false,
+			allowSections:        false,
+			hideHiddenSections:   true,
+			fieldsLabel:          'menu items',
+			containersLabel:      'submenus',
+			datatypesHeading:     'Menu items',
+			containersHeading:    'Submenus',
+			showContainerNames:   true,
+			nativeDatatypes:      g_arrNativeDatatypes,
+			layoutSections:       g_arrSections
+		});
+	}
+
+	function escapeHTML(strText_a)
+	{
+		return String(strText_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	}
+
 	function item(strName_a, strCaption_a, strAction_a, strActionData_a)
 	{
 		return { id: getGUID('field-'), type: 'menuitem', name: strName_a, caption: strCaption_a, action: strAction_a, actiondata: strActionData_a, permissions: '', icon: '', tip: '', isenabled: true, container: false, metadata: '' };
 	}
 
-	function separator(strName_a)
+	function previewHost()
 	{
-		return { id: getGUID('field-'), type: 'separator', name: strName_a, caption: 'Separator', container: false };
+		var m_objThis = this;
+
+		this.element = function(strScope_a, strElement_a)
+		{
+			var objResult = null;
+
+			if (strElement_a === undefined)
+			{
+				objResult = $(strScope_a);
+			}
+			else
+			{
+				objResult = $(strElement_a, strScope_a);
+			}
+
+			return objResult;
+		};
+
+		this.isFunction = function(fn_a)
+		{
+			return typeof fn_a === 'function';
+		};
+
+		// menuRenderer asks for menulayout/<code>: the layout as it is in the designer right now
+		this.loadFile = function(strType_a, strCode_a, cb_a)
+		{
+			cb_a({ error: '', data: { code: strCode_a, sections: g_arrSections } });
+		};
+
+		// the builder would open the lister or form; the demo reports what the item asked for
+		this.openForm = function(strFormName_a, objParameters_a, cb_a)
+		{
+			m_objThis.print('Clicked: opens ' + strFormName_a + ' with ' + JSON.stringify(objParameters_a || {}));
+		};
+
+		this.print = function(strMessage_a)
+		{
+			g_strStatus = strMessage_a;
+			$('.gemd-status').text(strMessage_a);
+		};
 	}
 
-	function submenu(strName_a, strLabel_a, arrChildren_a)
+	function renderData(objRaw_a)
 	{
-		return { id: getGUID('container-'), type: 'verticalcontainer', name: strName_a, label: strLabel_a, caption: strLabel_a, children: arrChildren_a };
+		g_arrSections = objRaw_a.sections || objRaw_a || g_arrSections;
+		$(g_strTarget + ' .gemd-layoutdata').html('<div style="padding:8px;overflow:auto;"><pre>' + escapeHTML(JSON.stringify(objRaw_a, null, 4)) + '</pre></div>');
+	}
+
+	function renderPreview(objRaw_a)
+	{
+		var strHTML = '';
+
+		g_arrSections = objRaw_a.sections || objRaw_a || g_arrSections;
+		strHTML += '<div class="gsmd-preview">';
+		strHTML += '<div class="gsmd-note">The bar below is drawn by the App Builder\'s menuRenderer from the layout on the Layout tab. Click an item: a SUBMENU drops its container down, anything else reports the action it would run.</div>';
+		strHTML += '<div class="gemd-previewbar gscd-maintabbar"></div>';
+		strHTML += '<div class="gemd-status gsmd-status">' + escapeHTML(g_strStatus || 'Nothing clicked yet.') + '</div>';
+		strHTML += '</div>';
+		$(g_strTarget + ' .gemd-layoutpreview').html(strHTML);
+		g_objPreviewMenu = new menuRenderer(new previewHost(), g_strTarget + ' .gemd-previewbar', 'main');
 	}
 
 	function sampleSections()
@@ -146,115 +257,14 @@ $(document).ready(function()
 		];
 	}
 
-	// the forms the sample's OPENFORM items name (menuRenderer opens a form only when it exists on the page; here
-	// they are stand-ins, so the click is reported instead of a window opening)
-	window.frmSave = function() { };
-	window.frmSaveAs = function() { };
-	window.frmExport = function() { };
-	window.frmClipboard = function() { };
-	window.frmAbout = function() { };
-
-	// ============================================================
-	// PREVIEW: the builder's menuRenderer over a stand-in host that serves the layout being edited
-	// ============================================================
-
-	function previewHost()
+	function separator(strName_a)
 	{
-		var m_objThis = this;
-
-		this.element = function(strScope_a, strElement_a)
-		{
-			var objResult = null;
-
-			if (strElement_a === undefined)
-			{
-				objResult = $(strScope_a);
-			}
-			else
-			{
-				objResult = $(strElement_a, strScope_a);
-			}
-
-			return objResult;
-		};
-
-		this.isFunction = function(fn_a)
-		{
-			return typeof fn_a === 'function';
-		};
-
-		this.print = function(strMessage_a)
-		{
-			g_strStatus = strMessage_a;
-			$('.gemd-status').text(strMessage_a);
-		};
-
-		// the builder would open the lister or form; the demo reports what the item asked for
-		this.openForm = function(strFormName_a, objParameters_a, cb_a)
-		{
-			m_objThis.print('Clicked: opens ' + strFormName_a + ' with ' + JSON.stringify(objParameters_a || {}));
-		};
-
-		// menuRenderer asks for menulayout/<code>: the layout as it is in the designer right now
-		this.loadFile = function(strType_a, strCode_a, cb_a)
-		{
-			cb_a({ error: '', data: { code: strCode_a, sections: g_arrSections } });
-		};
+		return { id: getGUID('field-'), type: 'separator', name: strName_a, caption: 'Separator', container: false };
 	}
 
-	function renderPreview(objRaw_a)
+	function submenu(strName_a, strLabel_a, arrChildren_a)
 	{
-		var strHTML = '';
-
-		g_arrSections = objRaw_a.sections || objRaw_a || g_arrSections;
-		strHTML += '<div class="gsmd-preview">';
-		strHTML += '<div class="gsmd-note">The bar below is drawn by the App Builder\'s menuRenderer from the layout on the Layout tab. Click an item: a SUBMENU drops its container down, anything else reports the action it would run.</div>';
-		strHTML += '<div class="gemd-previewbar gscd-maintabbar"></div>';
-		strHTML += '<div class="gemd-status gsmd-status">' + escapeHTML(g_strStatus || 'Nothing clicked yet.') + '</div>';
-		strHTML += '</div>';
-		$(g_strTarget + ' .gemd-layoutpreview').html(strHTML);
-		g_objPreviewMenu = new menuRenderer(new previewHost(), g_strTarget + ' .gemd-previewbar', 'main');
-	}
-
-	function renderData(objRaw_a)
-	{
-		g_arrSections = objRaw_a.sections || objRaw_a || g_arrSections;
-		$(g_strTarget + ' .gemd-layoutdata').html('<div style="padding:8px;overflow:auto;"><pre>' + escapeHTML(JSON.stringify(objRaw_a, null, 4)) + '</pre></div>');
-	}
-
-	function escapeHTML(strText_a)
-	{
-		return String(strText_a).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-	}
-
-	// ============================================================
-	// START
-	// ============================================================
-
-	function createMenuLayout()
-	{
-		new cyborgMenuDesigner(
-		{
-			cbElement: function(strScope_a, strElement_a)
-			{
-				return (strElement_a === undefined) ? $(strScope_a) : $(strElement_a, strScope_a);
-			},
-			cbDataRenderer:       renderData,
-			cbPreviewRenderer:    renderPreview,
-			target:               g_strTarget,
-			datatypes:            g_arrDatatypes,
-			containers:           g_arrContainers,
-			allowNativeDatatypes: false,
-			allowSections:        false,
-			hideHiddenSections:   true,
-			fieldsLabel:          'menu items',
-			containersLabel:      'submenus',
-			datatypesHeading:     'Menu items',
-			containersHeading:    'Submenus',
-			showContainerNames:   true,
-			nativeDatatypes:      g_arrNativeDatatypes,
-			layoutSections:       g_arrSections
-		});
+		return { id: getGUID('container-'), type: 'verticalcontainer', name: strName_a, label: strLabel_a, caption: strLabel_a, children: arrChildren_a };
 	}
 
 	element('#gecd-maintabbar', '.gecd-menu').on('click', function()

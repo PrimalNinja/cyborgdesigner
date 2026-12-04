@@ -173,14 +173,322 @@ $(document).ready(function()
 		}
 	];
 
+	function createAIOrchestrationLayout()
+	{
+		var objCD = new cyborgDesigner(
+		{
+			cbElement: element,
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
+			target: strTarget,
+			datatypes: [
+				{ type: '--', caption: 'AI Agents', container: false, properties: [] },
+				{ 
+					type: 'aiclaude', 
+					caption: 'Claude', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', value: 'CLAUDE', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', value: 'Claude', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						
+						{ name: 'flavour', label: 'Flavour', value: 'claude', datatype: 'nativetextbox' },
+						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
+						{ name: 'endpoint', label: 'Endpoint', value: 'https://api.anthropic.com/v1/messages', datatype: 'nativetextbox' },
+						{ name: 'model', label: 'Model', value: 'claude-3-5-sonnet-20241022', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'maxtokens', label: 'Max Tokens', value: '2000', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'temperature', label: 'Temperature', value: '0.7', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox', showinbuilder: true },
+						
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'aigemini', 
+					caption: 'Gemini', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', value: 'GEMINI', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', value: 'Gemini', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						
+						{ name: 'flavour', label: 'Flavour', value: 'gemini', datatype: 'nativetextbox' },
+						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
+						{ name: 'endpoint', label: 'Endpoint', value: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent', datatype: 'nativetextbox' },
+						{ name: 'model', label: 'Model', value: 'gemini-1.5-flash', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'maxtokens', label: 'Max Tokens', value: '1000', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'temperature', label: 'Temperature', value: '0.9', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox' },
+						
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'aigeneric', 
+					caption: 'Generic', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						
+						{ name: 'flavour', label: 'Flavour', value: 'claude', datatype: 'nativetextbox' },
+						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
+						{ name: 'endpoint', label: 'Endpoint', value: 'https://api.anthropic.com/v1/messages', datatype: 'nativetextbox' },
+						{ name: 'model', label: 'Model', value: 'claude-3-5-sonnet-20241022', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'maxtokens', label: 'Max Tokens', value: '2000', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'temperature', label: 'Temperature', value: '0.7', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox' },
+						
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ type: '--', caption: 'Prompts', container: false, properties: [] },
+				{ 
+					type: 'dropbox', 
+					caption: 'Drop Box', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+
+						{ name: 'values', label: 'Value List', datatype: [ 'nativelistoption' ], showinbuilder: true },
+						{ name: 'options', label: 'Option List', datatype: [ 'nativelistoption' ] },
+
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'prompt', 
+					caption: 'Prompt', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+
+						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
+
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ type: '--', caption: 'Transformers', container: false, properties: [] },
+				{ 
+					type: 'xfrm_speak', 
+					caption: 'Speak Transformer', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						
+						{ name: 'accent', label: 'Accent', datatype: 'nativetextbox', showinbuilder: true },
+						
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'xfrm_translate', 
+					caption: 'Translate Transformer', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						
+						{ name: 'provider', label: 'Provider', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'language', label: 'Language', datatype: 'nativetextbox', showinbuilder: true },
+						
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ type: '--', caption: 'Controls', container: false, properties: [] },
+				{ 
+					type: 'number', 
+					caption: 'Number', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'length', label: 'Length', datatype: 'nativetextbox' },
+						{ name: 'qty', label: 'Qty', datatype: 'nativetextbox' },
+						{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'searchable', label: 'Searchable', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'textbox', 
+					caption: 'Text', 
+					container: false,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'length', label: 'Length', datatype: 'nativetextbox' },
+						{ name: 'qty', label: 'Qty', datatype: 'nativetextbox' },
+						{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'searchable', label: 'Searchable', datatype: 'nativeyesno', showinbuilder: true },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				}
+			],
+			containers: [
+				{ type: '--', caption: 'Containers', container: false, properties: [] },
+				{ 
+					type: 'horizontalcontainer', 
+					caption: 'Parallel Container', 
+					container: true,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ 
+					type: 'verticalcontainer', 
+					caption: 'Sequential Container', 
+					container: true,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				},
+				{ type: '--', caption: 'Sections', container: false, properties: [] },
+				{ 
+					type: 'layoutsection', 
+					caption: 'Orchestration Section', 
+					container: true,
+					properties: [
+						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
+						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
+						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
+						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
+					]
+				}
+			],
+			allowNativeDatatypes: false,
+			nativeDatatypes: arrNativeDatatypes,
+			layoutSections: [
+				{ 
+					id: getGUID('section-'), 
+					caption: 'Orchestration Header',
+					containers: [
+						{
+							id: getGUID('container-'),
+							type: 'verticalcontainer',
+							caption: 'Orchestration Header Container',
+							name: 'FORMHEADER',
+							label: 'Orchestration Header',
+							children: [
+								{ id: getGUID('field-'), type: 'number', caption: 'Orchestration Version', label: 'Orchestration Version', name: 'ORCHESTRATIONVERSION', value: '1', container: false },
+								{ id: getGUID('field-'), type: 'textbox', caption: 'Code', label: 'Code', name: 'CODE', container: false },
+								{ id: getGUID('field-'), type: 'textbox', caption: 'Description', label: 'Description', name: 'DESCRIPTION', container: false }
+							]
+						}
+					]
+				},
+				{ 
+					id: getGUID('section-'), 
+					caption: 'Orchestration Section',
+					containers: [
+						{
+							id: getGUID('container-'),
+							type: 'verticalcontainer',
+							caption: 'AI Agent Container',
+							name: 'AIAGENTS',
+							label: 'AI Agents',
+							children: [
+								{ id: getGUID('field-'), type: 'aiclaude', caption: 'Claude', label: 'Claude', name: 'AGENT_CLAUDE', value: '1', container: false }
+							]
+						}
+					]
+				},
+				{ 
+					id: getGUID('section-'), 
+					caption: 'Orchestration Section',
+					containers: [
+						{
+							id: getGUID('container-'),
+							type: 'verticalcontainer',
+							caption: 'Prompt',
+							children: [
+								{ id: getGUID('field-'), type: 'prompt', caption: 'Enter Text to Translate', label: 'Enter Text to Translate', name: 'PROMPT', container: false }
+							]
+						},
+						{
+							id: getGUID('container-'),
+							type: 'verticalcontainer',
+							caption: 'Translate to Japanese',
+							children: [
+								{ id: getGUID('field-'), type: 'xfrm_translate', caption: 'Translate Transformer', label: 'Translate', name: 'TRANSLATE_XFRM', provider: 'claude', language: 'japanese', container: false }
+							]
+						},
+						{
+							id: getGUID('container-'),
+							type: 'verticalcontainer',
+							caption: 'Speak Japanese',
+							children: [
+								{ id: getGUID('field-'), type: 'xfrm_speak', caption: 'Speak Transformer', label: 'Speak', name: 'SPEAK_XFRM', accent: 'ja-jp', container: false }
+							]
+						}
+					]
+				}
+			]
+		});
+	}
+
 	function createApplicationLayout()
 	{
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'Controls', container: false, properties: [] },
@@ -306,9 +614,18 @@ $(document).ready(function()
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'Charts', container: false, properties: [] },
@@ -494,9 +811,18 @@ $(document).ready(function()
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'DataTypes', container: false, properties: [] },
@@ -639,9 +965,18 @@ $(document).ready(function()
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'Controls', container: false, properties: [] },
@@ -1201,15 +1536,24 @@ $(document).ready(function()
 			]
 		});
 	}
-	
+
 	function createMenuLayout()
 	{
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'Menus', container: false, properties: [] },
@@ -1329,9 +1673,18 @@ $(document).ready(function()
 		var objCD = new cyborgDesigner(
 		{
 			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
+			cbDataRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a));
+			},
+			cbPreviewRenderer: function(objRaw_a)
+			{
+				element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a));
+			},
+			cbTransformer: function(objRaw_a)
+			{
+				return objRaw_a;
+			},
 			target: strTarget,
 			datatypes: [
 				{ type: '--', caption: 'Controls', container: false, properties: [] },
@@ -1632,296 +1985,6 @@ $(document).ready(function()
 								{ id: getGUID('field-'), type: 'heading', caption: 'Report Title', name: 'TITLE', container: false },
 								{ id: getGUID('field-'), type: 'textbox', caption: 'Summary Text', name: 'SUMMARY', container: false },
 								{ id: getGUID('field-'), type: 'barchart', caption: 'Bar Chart', name: 'BARCHART', container: false }
-							]
-						}
-					]
-				}
-			]
-		});
-	}
-	
-	function createAIOrchestrationLayout()
-	{
-		var objCD = new cyborgDesigner(
-		{
-			cbElement: element,
-			cbDataRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutdata').html(JSON.stringify(objRaw_a)); },
-			cbPreviewRenderer: function(objRaw_a) { element(strTarget, '.gecd-layoutpreview').html(JSON.stringify(objRaw_a)); },
-			cbTransformer: function(objRaw_a) { return objRaw_a; },
-			target: strTarget,
-			datatypes: [
-				{ type: '--', caption: 'AI Agents', container: false, properties: [] },
-				{ 
-					type: 'aiclaude', 
-					caption: 'Claude', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', value: 'CLAUDE', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', value: 'Claude', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						
-						{ name: 'flavour', label: 'Flavour', value: 'claude', datatype: 'nativetextbox' },
-						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
-						{ name: 'endpoint', label: 'Endpoint', value: 'https://api.anthropic.com/v1/messages', datatype: 'nativetextbox' },
-						{ name: 'model', label: 'Model', value: 'claude-3-5-sonnet-20241022', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'maxtokens', label: 'Max Tokens', value: '2000', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'temperature', label: 'Temperature', value: '0.7', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox', showinbuilder: true },
-						
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'aigemini', 
-					caption: 'Gemini', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', value: 'GEMINI', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', value: 'Gemini', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						
-						{ name: 'flavour', label: 'Flavour', value: 'gemini', datatype: 'nativetextbox' },
-						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
-						{ name: 'endpoint', label: 'Endpoint', value: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent', datatype: 'nativetextbox' },
-						{ name: 'model', label: 'Model', value: 'gemini-1.5-flash', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'maxtokens', label: 'Max Tokens', value: '1000', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'temperature', label: 'Temperature', value: '0.9', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox' },
-						
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'aigeneric', 
-					caption: 'Generic', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						
-						{ name: 'flavour', label: 'Flavour', value: 'claude', datatype: 'nativetextbox' },
-						{ name: 'apikey', label: 'API Key', value: '', datatype: 'nativetextbox' },
-						{ name: 'endpoint', label: 'Endpoint', value: 'https://api.anthropic.com/v1/messages', datatype: 'nativetextbox' },
-						{ name: 'model', label: 'Model', value: 'claude-3-5-sonnet-20241022', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'parallel', label: 'Parallel', value: 'yes', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'maxtokens', label: 'Max Tokens', value: '2000', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'temperature', label: 'Temperature', value: '0.7', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'proxy', label: 'Proxy', datatype: 'nativetextbox' },
-						
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ type: '--', caption: 'Prompts', container: false, properties: [] },
-				{ 
-					type: 'dropbox', 
-					caption: 'Drop Box', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-
-						{ name: 'values', label: 'Value List', datatype: [ 'nativelistoption' ], showinbuilder: true },
-						{ name: 'options', label: 'Option List', datatype: [ 'nativelistoption' ] },
-
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'prompt', 
-					caption: 'Prompt', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-
-						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
-
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ type: '--', caption: 'Transformers', container: false, properties: [] },
-				{ 
-					type: 'xfrm_speak', 
-					caption: 'Speak Transformer', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						
-						{ name: 'accent', label: 'Accent', datatype: 'nativetextbox', showinbuilder: true },
-						
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'xfrm_translate', 
-					caption: 'Translate Transformer', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						
-						{ name: 'provider', label: 'Provider', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'language', label: 'Language', datatype: 'nativetextbox', showinbuilder: true },
-						
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ type: '--', caption: 'Controls', container: false, properties: [] },
-				{ 
-					type: 'number', 
-					caption: 'Number', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'length', label: 'Length', datatype: 'nativetextbox' },
-						{ name: 'qty', label: 'Qty', datatype: 'nativetextbox' },
-						{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'searchable', label: 'Searchable', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'textbox', 
-					caption: 'Text', 
-					container: false,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'value', label: 'Value', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'length', label: 'Length', datatype: 'nativetextbox' },
-						{ name: 'qty', label: 'Qty', datatype: 'nativetextbox' },
-						{ name: 'required', label: 'Required', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'readonly', label: 'Read Only', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'searchable', label: 'Searchable', datatype: 'nativeyesno', showinbuilder: true },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				}
-			],
-			containers: [
-				{ type: '--', caption: 'Containers', container: false, properties: [] },
-				{ 
-					type: 'horizontalcontainer', 
-					caption: 'Parallel Container', 
-					container: true,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ 
-					type: 'verticalcontainer', 
-					caption: 'Sequential Container', 
-					container: true,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				},
-				{ type: '--', caption: 'Sections', container: false, properties: [] },
-				{ 
-					type: 'layoutsection', 
-					caption: 'Orchestration Section', 
-					container: true,
-					properties: [
-						{ name: 'name', label: 'Name', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'label', label: 'Label', datatype: 'nativetextbox', showinbuilder: true },
-						{ name: 'classes', label: 'Classes', datatype: 'nativetextbox' },
-						{ name: 'tooltip', label: 'Tool Tip', datatype: 'nativetextbox' },
-						{ name: 'metadata', label: 'Meta Data', datatype: 'nativemultilinetextbox' }
-					]
-				}
-			],
-			allowNativeDatatypes: false,
-			nativeDatatypes: arrNativeDatatypes,
-			layoutSections: [
-				{ 
-					id: getGUID('section-'), 
-					caption: 'Orchestration Header',
-					containers: [
-						{
-							id: getGUID('container-'),
-							type: 'verticalcontainer',
-							caption: 'Orchestration Header Container',
-							name: 'FORMHEADER',
-							label: 'Orchestration Header',
-							children: [
-								{ id: getGUID('field-'), type: 'number', caption: 'Orchestration Version', label: 'Orchestration Version', name: 'ORCHESTRATIONVERSION', value: '1', container: false },
-								{ id: getGUID('field-'), type: 'textbox', caption: 'Code', label: 'Code', name: 'CODE', container: false },
-								{ id: getGUID('field-'), type: 'textbox', caption: 'Description', label: 'Description', name: 'DESCRIPTION', container: false }
-							]
-						}
-					]
-				},
-				{ 
-					id: getGUID('section-'), 
-					caption: 'Orchestration Section',
-					containers: [
-						{
-							id: getGUID('container-'),
-							type: 'verticalcontainer',
-							caption: 'AI Agent Container',
-							name: 'AIAGENTS',
-							label: 'AI Agents',
-							children: [
-								{ id: getGUID('field-'), type: 'aiclaude', caption: 'Claude', label: 'Claude', name: 'AGENT_CLAUDE', value: '1', container: false }
-							]
-						}
-					]
-				},
-				{ 
-					id: getGUID('section-'), 
-					caption: 'Orchestration Section',
-					containers: [
-						{
-							id: getGUID('container-'),
-							type: 'verticalcontainer',
-							caption: 'Prompt',
-							children: [
-								{ id: getGUID('field-'), type: 'prompt', caption: 'Enter Text to Translate', label: 'Enter Text to Translate', name: 'PROMPT', container: false }
-							]
-						},
-						{
-							id: getGUID('container-'),
-							type: 'verticalcontainer',
-							caption: 'Translate to Japanese',
-							children: [
-								{ id: getGUID('field-'), type: 'xfrm_translate', caption: 'Translate Transformer', label: 'Translate', name: 'TRANSLATE_XFRM', provider: 'claude', language: 'japanese', container: false }
-							]
-						},
-						{
-							id: getGUID('container-'),
-							type: 'verticalcontainer',
-							caption: 'Speak Japanese',
-							children: [
-								{ id: getGUID('field-'), type: 'xfrm_speak', caption: 'Speak Transformer', label: 'Speak', name: 'SPEAK_XFRM', accent: 'ja-jp', container: false }
 							]
 						}
 					]

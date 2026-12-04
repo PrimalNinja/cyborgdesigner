@@ -1,14 +1,18 @@
 var api = {
     element: function(strScope_a, strClass_a)
     {
+        var objResult = null;
+
         if (arguments.length === 1)
         {
-            return $(strScope_a);
+            objResult = $(strScope_a);
         }
         else
         {
-            return $(strClass_a, strScope_a);
+            objResult = $(strClass_a, strScope_a);
         }
+
+        return objResult;
     }
 };
 

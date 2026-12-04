@@ -21,7 +21,10 @@ function element(strScope_a, strElement_a)
 function getGUID(strPrefix_a)
 {
 	var strPrefix = strPrefix_a;
-	if (strPrefix == undefined) { strPrefix = ''; }
+	if (strPrefix == undefined)
+	{
+		strPrefix = '';
+	}
 
 	return strPrefix + 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c)
 	{
