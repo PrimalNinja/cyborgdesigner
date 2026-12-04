@@ -15,10 +15,6 @@ function os(objOptions_a)
 	var m_intZOrder = 100;
 	var m_strFocusedGUID = '';
 
-	// ============================================================
-	// PRIVATE
-	// ============================================================
-
 	this.host = 'standalone';
 
 	// notifications between forms: a saved or deleted record tells every lister of that entity to refresh
@@ -31,6 +27,10 @@ function os(objOptions_a)
 	});
 
 	var m_arrProjectChangedCB = [];
+
+	// ============================================================
+	// PRIVATE
+	// ============================================================
 
 	function callServer(objData_a, objErrorResponse_a, cb_a)
 	{
@@ -332,6 +332,10 @@ function os(objOptions_a)
 		}
 		m_arrRegisteredForms = arrUpdated;
 	}
+
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
 	this.closeForm = function(strFormGUID_a)
 	{

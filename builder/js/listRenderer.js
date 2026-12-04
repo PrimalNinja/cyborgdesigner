@@ -8,12 +8,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	var api = objAPI_a;
 	var m_strFormID = strFormID_a;
 	var m_objParameters = objParameters_a || {};
-	
-	
+
+
 
 	var m_strInstanceGUID = getGUID();
-	
-	
 	
 	// Parameters
 	var m_strDataSource = m_objParameters.dataSource || '';
@@ -35,6 +33,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	
 	// Check if this is an editable grid config (before readonly override)
 	var m_blnIsEditableConfig = m_blnAllowEdit || m_blnAllowAddNew || m_blnAllowDelete;
+
+
 	
 	// If readonly, disable all editing
 	if (m_blnReadOnly)
@@ -94,20 +94,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	var m_arrOperations = [];
 	var m_arrFields = [];
 	var m_arrData = [];
-	
-	// Helper functions
-	
-	// Server communication
 
-	// Status tracking helper functions
-
-	// Floating editor functions
-
-	// Rendering
-
-	// Event binding
-
-	// Public methods
+	// ============================================================
+	// PRIVATE
+	// ============================================================
 
 	function addNewRow()
 	{
@@ -2093,6 +2083,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			}
 		}
 	}
+
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
 	this.CommitRows = function()
 	{

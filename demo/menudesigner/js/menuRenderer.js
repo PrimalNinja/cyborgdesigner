@@ -160,11 +160,7 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		}
 		else if (strAction === 'OPENENTITYFORM')
 		{
-			// the entity's own form (formlayout/<entity>.js) when it has one, else the default frmEntity
-			entityFormName(api, String(objActionData.entity || ''), function(strFormName_a)
-			{
-				api.openForm(strFormName_a, objActionData, null);
-			});
+			api.openForm('frmEntity', objActionData, null);
 		}
 		else
 		{
@@ -315,6 +311,10 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 
 		return strHTML;
 	}
+
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
 	// re-read the menu from the store (after a project load or a menu save)
 	this.refresh = function()

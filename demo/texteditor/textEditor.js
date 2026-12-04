@@ -52,9 +52,9 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
     var m_strCurrentValue = m_strInitialValue;
     var m_objCurrentFileHandle = null;
 
-    // ============================================
-    // RENDERING
-    // ============================================
+    // ============================================================
+    // PRIVATE
+    // ============================================================
 
     function bindEvents()
     {
@@ -608,8 +608,7 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
 
     function updateLineNumbers()
     {
-        // (the editor may have been replaced before this deferred call: then there is nothing to number)
-        if (m_blnShowLineNumbers && m_strMode === 'CODE' && (api.element('#' + m_strFormID, '.ge-texteditor-code').length > 0))
+        if (m_blnShowLineNumbers && m_strMode === 'CODE')
         {
             var objCodeEditor = api.element('#' + m_strFormID, '.ge-texteditor-code');
             var strContent = objCodeEditor.val();
@@ -637,6 +636,10 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
             api.element('#' + m_strFormID, '.ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
         }
     }
+
+    // ============================================================
+    // PUBLIC
+    // ============================================================
 
     this.clear = function()
     {

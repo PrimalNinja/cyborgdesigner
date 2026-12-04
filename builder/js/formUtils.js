@@ -2,10 +2,6 @@
 // Shared utilities for form data extraction, transfer and version checking
 // (c) 2025 Cyborg Unicorn Pty Ltd.
 
-// ============================================================
-// GET / SET FIELD VALUE BY CONTAINER NAME AND FIELD NAME
-// ============================================================
-
 function buildContainerFieldValueMap(arrSections_a)
 {
 	var objMap = {};

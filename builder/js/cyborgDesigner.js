@@ -68,16 +68,6 @@ function cyborgDesigner(objOptions_a)
         m_objOptions.layoutSections = [];
     }
 
-    // helpers
-
-	// initialisers
-
-	// privates
-
-	// event handler helpers
-
-	// event handlers
-
 	function activateTab(strTabName_a) 
 	{
 		if (m_objOptions.target.length > 0)
@@ -2983,7 +2973,7 @@ function cyborgDesigner(objOptions_a)
 		var strInputHtml;
 		var strPropName;
 		var varValue;
-		
+
 		function addOptionRow(objElement_a) 
 		{
 			var strDataType = objElement_a.attr('data-datatype');

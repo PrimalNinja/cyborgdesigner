@@ -316,6 +316,10 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 		return strHTML;
 	}
 
+	// ============================================================
+	// PUBLIC
+	// ============================================================
+
 	// re-read the menu from the store (after a project load or a menu save)
 	this.refresh = function()
 	{

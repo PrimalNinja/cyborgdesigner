@@ -27,7 +27,9 @@ function frmEntity(strFormID_a, objOS_a, objParameters_a)
 	var m_blnDirty = false;
 	var m_strTargetClass = 'ge-entityform-' + m_strFormID.replace(/[^a-zA-Z0-9]/g, '');
 
-	// ---- private
+	// ============================================================
+	// PRIVATE
+	// ============================================================
 
 	// a method <FIELD>_on<Event> or <CONTAINER>__<FIELD>_on<Event> of this form is bound to that control
 	function bindHandlers()
@@ -287,7 +289,9 @@ function frmEntity(strFormID_a, objOS_a, objParameters_a)
 		return true;
 	}
 
-	// ---- the window's events
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
 	this.Form_allowMultipleInstances = function()
 	{

@@ -52,9 +52,9 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
     var m_strCurrentValue = m_strInitialValue;
     var m_objCurrentFileHandle = null;
 
-    // ============================================
-    // RENDERING
-    // ============================================
+    // ============================================================
+    // PRIVATE
+    // ============================================================
 
     function bindEvents()
     {
@@ -637,6 +637,10 @@ function textEditor(objAPI_a, strFormID_a, objParameters_a)
             api.element('#' + m_strFormID, '.ge-texteditor-status span:last-child').text('\uD83D\uDCC4 Lines: ' + intLines);
         }
     }
+
+    // ============================================================
+    // PUBLIC
+    // ============================================================
 
     this.clear = function()
     {

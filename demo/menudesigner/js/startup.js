@@ -88,10 +88,6 @@ $(document).ready(function()
 	{
 	};
 
-	// ============================================================
-	// PREVIEW: the builder's menuRenderer over a stand-in host that serves the layout being edited
-	// ============================================================
-
 	function createMenuLayout()
 	{
 		new cyborgMenuDesigner(
@@ -131,6 +127,10 @@ $(document).ready(function()
 	function previewHost()
 	{
 		var m_objThis = this;
+
+		// ============================================================
+		// PUBLIC
+		// ============================================================
 
 		this.element = function(strScope_a, strElement_a)
 		{

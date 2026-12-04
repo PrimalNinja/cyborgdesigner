@@ -17,12 +17,12 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 	var m_objConfig  = null;
 	var m_arrData    = [];
 
+	// a record of this entity saved or deleted anywhere: refresh
+	var m_cbNotify = null;
+
 	// ============================================================
 	// PRIVATE
 	// ============================================================
-
-	// a record of this entity saved or deleted anywhere: refresh
-	var m_cbNotify = null;
 
 	function buildServerResponse(arrItems_a, intOffset_a, intLimit_a, strSearch_a, arrOrder_a)
 	{
@@ -458,6 +458,10 @@ function frmEntityLister(strFormID_a, objOS_a, objParameters_a)
 			m_objLister.resize();
 		}
 	}
+
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
 	this.Form_allowMultipleInstances = function()
 	{

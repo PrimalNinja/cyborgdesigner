@@ -8,12 +8,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	var api = objAPI_a;
 	var m_strFormID = strFormID_a;
 	var m_objParameters = objParameters_a || {};
-	
-	
+
+
 
 	var m_strInstanceGUID = getGUID();
-	
-	
 	
 	// Parameters
 	var m_strDataSource = m_objParameters.dataSource || '';
@@ -35,6 +33,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	
 	// Check if this is an editable grid config (before readonly override)
 	var m_blnIsEditableConfig = m_blnAllowEdit || m_blnAllowAddNew || m_blnAllowDelete;
+
+
 	
 	// If readonly, disable all editing
 	if (m_blnReadOnly)
@@ -76,7 +76,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	// State
 	var m_intOffset = 0;
 	var m_intLimit = 100;
-	var m_blnFitted = false;
 	var m_strSearch = '';
 	var m_arrOrder = m_objParameters.defaultorder || [];
 	var m_strSelectedID = null;
@@ -94,20 +93,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	var m_arrOperations = [];
 	var m_arrFields = [];
 	var m_arrData = [];
-	
-	// Helper functions
-	
-	// Server communication
 
-	// Status tracking helper functions
-
-	// Floating editor functions
-
-	// Rendering
-
-	// Event binding
-
-	// Public methods
+	// ============================================================
+	// PRIVATE
+	// ============================================================
 
 	function addNewRow()
 	{
@@ -391,7 +380,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			
 			setSelection(strID);
 			
-			if (isFunction(m_cbOnClick))
+			if (api.isFuction(m_cbOnClick))
 			{
 				m_cbOnClick(arrRow, strID);
 			}
@@ -700,10 +689,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 	{
 		var intResult = 9999;	// EXPAND: a large number, nothing is calculated
 		
-		// Get container height: the list's own target area when it has one (it may be only part of the form),
-		// otherwise the whole form
-		var objContainer = (m_strTarget.length > 0) ? api.element('#' + m_strFormID, '.' + m_strTarget) : api.element('#' + m_strFormID);
-		var intContainerHeight = (objContainer.length > 0) ? objContainer.height() : api.element('#' + m_strFormID).height();
+		// Get container height
+		var intContainerHeight = api.element('#' + m_strFormID).height();
 		var intRows = 0;
 		var intColumns = 0;
 		var intItemHeight = 0;
@@ -712,46 +699,42 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		var intHeaderHeight = 0;
 		var intRowHeight = 0;
 		
-		// once the list is on screen, its toolbar, pagination, header and rows are measured as they really are (a narrow
-		// list's pagination wraps onto two lines, say); before then, the usual sizes
-		var intToolbarHeight = measuredHeight(objContainer, '.gecr-list-toolbar', 70);
-
 		if (m_strFlow !== 'EXPAND')
 		{
 			if (intContainerHeight && intContainerHeight !== 0)
 			{
 				// Subtract toolbar (~70px) and pagination (~60px for PAGED, 0 for CONTINUOUS)
-				intPaginationHeight = m_strFlow === 'PAGED' ? measuredHeight(objContainer, '.gecr-list-pagination', 60) : 0;
-				intAvailableHeight = intContainerHeight - intToolbarHeight - intPaginationHeight;
-
+				intPaginationHeight = m_strFlow === 'PAGED' ? 60 : 0;
+				intAvailableHeight = intContainerHeight - 70 - intPaginationHeight;
+				
 				if (m_strType === 'GALLERY')
 				{
 					// Gallery: each item is thumb height + caption + gap
 					intItemHeight = m_objThumbSize.Y + 40; // thumb + caption + padding/gap
-					intColumns = Math.floor((((objContainer.length > 0) ? objContainer.width() : api.element('#' + m_strFormID).width()) - 40) / (m_objThumbSize.X + 10)) || 4;
+					intColumns = Math.floor((api.element('#' + m_strFormID).width() - 40) / (m_objThumbSize.X + 10)) || 4;
 					intRows = Math.floor(intAvailableHeight / intItemHeight) || 3;
-
+					
 					// For CONTINUOUS flow, add extra rows to guarantee overflow and trigger scrollbar
 					if (m_strFlow === 'CONTINUOUS')
 					{
 						intRows += 2; // Add 2 extra rows to ensure overflow
 					}
-
+					
 					intResult = intRows * intColumns;
 				}
 				else
 				{
 					// List: each row is approximately 40px (with header ~40px)
-					intRowHeight = measuredHeight(objContainer, 'tbody.gecr-list-body tr', 40);
-					intHeaderHeight = measuredHeight(objContainer, 'thead.gecr-list-header', 40);
+					intRowHeight = 40;
+					intHeaderHeight = 40;
 					intRows = Math.floor((intAvailableHeight - intHeaderHeight) / intRowHeight);
-
+					
 					// For CONTINUOUS flow, add extra rows to guarantee overflow and trigger scrollbar
 					if (m_strFlow === 'CONTINUOUS')
 					{
 						intRows += 5; // Add 5 extra rows to ensure overflow
 					}
-
+					
 					intResult = Math.max(intRows, 5); // Minimum 5 rows
 				}
 			}
@@ -1135,17 +1118,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		}
 	}
 
-	// once drawn, fit the pages to what's really there (the first page was sized before anything was on screen); after
-	// that the form's Form_onResize calls resize() whenever the list's space changes size
-	function fitAfterFirstRender()
-	{
-		if (!m_blnFitted)
-		{
-			m_blnFitted = true;
-			m_objThis.resize();
-		}
-	}
-
 	function formatValue(value_a, strType_a)
 	{
 		var strResult = '';
@@ -1412,15 +1384,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return blnSuccess; // Rejected or not
 	}
 
-	// a part's height as drawn (outer, with margins), or the usual size when it isn't on screen yet
-	function measuredHeight(objContainer_a, strSelector_a, intDefault_a)
-	{
-		var objPart = (objContainer_a && (objContainer_a.length > 0)) ? objContainer_a.find(strSelector_a).first() : null;
-		var intHeight = (objPart && (objPart.length > 0)) ? objPart.outerHeight(true) : 0;
-
-		return (intHeight > 0) ? intHeight : intDefault_a;
-	}
-
 	function processServerResponse(objResponse_a)
 	{
 		// Update state from server
@@ -1679,7 +1642,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		var intIndex = 0;
 		var objField = null;
 		
-		strHTML += '<thead class="gscr-list-header gecr-list-header">';
+		strHTML += '<thead class="gscr-list-header">';
 		strHTML += '<tr>';
 		
 		// Add row selector column header when editing is enabled
@@ -1703,8 +1666,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 				{
 					strHTML += ' gscr-list-sortable gscr-sortable-inactive';
 				}
-				// a field may say how wide its column is (width: '45%' or '120px'): the others share what is left
-				strHTML += '" data-field="' + objField.code + '"' + (objField.width ? ' style="width: ' + String(objField.width).replace(/[^0-9a-zA-Z%.]/g, '') + ';"' : '') + '>';
+				strHTML += '" data-field="' + objField.code + '">';
 				strHTML += objField.caption;
 				
 				// Sort indicator
@@ -1843,7 +1805,7 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			var objOperation = null;
 			var blnHasSelection = m_strSelectedID !== null || m_arrSelectedIDs.length > 0;
 			
-			strHTML += '<div class="gscr-list-toolbar gecr-list-toolbar">';
+			strHTML += '<div class="gscr-list-toolbar">';
 			
 			// Search box and controls - wrap on mobile
 			strHTML += '<div class="gscr-toolbar-search">';
@@ -2094,6 +2056,10 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		}
 	}
 
+	// ============================================================
+	// PUBLIC
+	// ============================================================
+
 	this.CommitRows = function()
 	{
 		debugOutput('CommitRows: starting');
@@ -2169,11 +2135,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return arrChanges;
 	};
 
-	this.getPageSize = function()
-	{
-		return m_intLimit;
-	};
-
 	this.getSelectedID = function()
 	{
 		return m_strSelectedID;
@@ -2231,20 +2192,12 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		{
 			api.element('#' + m_strFormID).html(strHTML);
 		}
-
-		// the operations that do not fit across go under More (before the list is measured for its page size) -
-		// where the host has the shell's toolbarFit; a host without it lays the toolbar out as before
-		if (typeof api.toolbarFit === 'function')
-		{
-			api.toolbarFit(m_strFormID);
-		}
 		
 		// Always bind events after render (defer to next tick to ensure DOM is ready)
 		setTimeout(function() 
 		{
 			bindEvents();
 			updateOperationButtons();
-			fitAfterFirstRender();
 			
 			// Refocus search box if requested
 			if (blnRefocusSearch_a) 
@@ -2263,24 +2216,6 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		return strHTML;
 	};
 
-	// the list's space has changed size (its window resized): work out the page size again and, if it changed,
-	// show the page that holds the first row now on screen
-	this.resize = function()
-	{
-		var intNewLimit = calculatePageSize();
-
-		if ((intNewLimit > 0) && (intNewLimit !== m_intLimit))
-		{
-			m_intOffset = Math.floor(m_intOffset / intNewLimit) * intNewLimit;
-			m_intLimit = intNewLimit;
-			loadData(function()
-			{
-				m_objThis.render();
-				updateOperationButtons();
-			});
-		}
-	};
-
 	this.setData = function(objData_a)
 	{
 		processServerResponse(objData_a);
@@ -2296,9 +2231,8 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 		// This ensures CONTINUOUS mode gets enough items to overflow
 		var intCalculatedLimit = calculatePageSize();
 		
-		// If calculated limit differs from what we were given (more rows wanted, or more given than fit a page),
-		// load the page that fits
-		if ((intCalculatedLimit !== m_arrData.length) && m_cbLoadData)
+		// If calculated limit is larger than what we have, load more data
+		if (intCalculatedLimit > m_arrData.length && m_cbLoadData)
 		{
 			m_intLimit = intCalculatedLimit;
 			loadData(function()
@@ -2325,113 +2259,4 @@ function listRenderer(objAPI_a, strFormID_a, objParameters_a)
 			updateOperationButtons();
 		});
 	}
-}
-
-// listRenderer's request ({ parameters: offset, limit, search, order }) answered from rows held in memory (a list
-// that isn't served by a server): arrFields_a as listRenderer's fields ({ code, caption, visible, sortable }),
-// arrRows_a arrays in the same order, arrOperations_a the toolbar's operations. Shared by every host's lister forms
-function listRendererLocalData(arrFields_a, arrRows_a, objRequest_a, arrOperations_a)
-{
-	var objValues = {};
-	var arrRows = [];
-	var arrOrder = [];
-	var intOffset = 0;
-	var intLimit = 100;
-	var strSearch = '';
-	var arrColumns = [];
-	var intI = 0;
-	var intF = 0;
-	var blnMatch = false;
-
-	for (intI = 0; intI < ((objRequest_a && objRequest_a.parameters) ? objRequest_a.parameters.length : 0); intI++)
-	{
-		objValues[objRequest_a.parameters[intI].name] = objRequest_a.parameters[intI].value;
-	}
-	intOffset = parseInt(objValues.offset || '0', 10) || 0;
-	intLimit = parseInt(objValues.limit || '100', 10) || 100;
-	strSearch = String(objValues.search || '').toLowerCase();
-	try
-	{
-		arrOrder = JSON.parse(objValues.order || '[]') || [];
-	}
-	catch (objError_a)
-	{
-		arrOrder = [];
-	}
-
-	// search: any column containing the text
-	for (intI = 0; intI < arrRows_a.length; intI++)
-	{
-		blnMatch = (strSearch.length === 0);
-		for (intF = 0; (intF < arrRows_a[intI].length) && !blnMatch; intF++)
-		{
-			if (String(arrRows_a[intI][intF]).toLowerCase().indexOf(strSearch) !== -1)
-			{
-				blnMatch = true;
-			}
-		}
-		if (blnMatch)
-		{
-			arrRows.push(arrRows_a[intI]);
-		}
-	}
-
-	// order: the columns asked for, in turn (the second decides ties on the first, and so on)
-	for (intI = 0; intI < arrOrder.length; intI++)
-	{
-		for (intF = 0; intF < arrFields_a.length; intF++)
-		{
-			if (arrFields_a[intF].code === arrOrder[intI].fieldname)
-			{
-				arrColumns.push({ column: intF, ascending: (arrOrder[intI].ascending !== false) });
-			}
-		}
-	}
-	if (arrColumns.length > 0)
-	{
-		arrRows.sort(function(arrA_a, arrB_a)
-		{
-			var intResult = 0;
-			var intC = 0;
-			var varA = null;
-			var varB = null;
-
-			for (intC = 0; (intResult === 0) && (intC < arrColumns.length); intC++)
-			{
-				varA = arrA_a[arrColumns[intC].column];
-				varB = arrB_a[arrColumns[intC].column];
-				if ((typeof varA === 'number') && (typeof varB === 'number'))
-				{
-					intResult = varA - varB;
-				}
-				else
-				{
-					intResult = (String(varA).toLowerCase() < String(varB).toLowerCase()) ? -1 : ((String(varA).toLowerCase() > String(varB).toLowerCase()) ? 1 : 0);
-				}
-				if (!arrColumns[intC].ascending)
-				{
-					intResult = -intResult;
-				}
-			}
-
-			return intResult;
-		});
-	}
-
-	// past the end (the last row of the last page deleted, say): the last page that has rows
-	if ((intOffset >= arrRows.length) && (arrRows.length > 0))
-	{
-		intOffset = Math.floor((arrRows.length - 1) / intLimit) * intLimit;
-	}
-	else if (arrRows.length === 0)
-	{
-		intOffset = 0;
-	}
-
-	return {
-		control: { offset: intOffset, limit: intLimit, total: arrRows.length, more: (intOffset + intLimit < arrRows.length) },
-		operations: arrOperations_a || [],
-		fields: arrFields_a,
-		data: arrRows.slice(intOffset, intOffset + intLimit)
-	};
 }

@@ -22,15 +22,16 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
     var m_objEditors = {};			// texteditor fields: field class -> textEditor instance
     var m_objWikiText = {};			// wiki fields: field class -> the wiki text shown (their value)
     var m_objListers = {};			// lister fields: field class -> listRenderer instance
-
     var m_cbOnBrowse = m_objParameters.cbOnBrowse || null;
 
     // State
     var m_objData = {};
-
     var m_blnDirty = false;
-
     var m_arrDataSources = [];
+
+	// ============================================================
+	// PRIVATE
+	// ============================================================
 
 	// the radio / multilist items of a field (every field when strFieldClass_a is '') wired: a change puts the chosen
 	// value(s) on the field's hidden input, which then changes as any input does
@@ -2033,6 +2034,10 @@ function formRenderer(objOS_a, strFormID_a, objParameters_a)
 
         return blnResult;
     }
+
+	// ============================================================
+	// PUBLIC
+	// ============================================================
 
     this.clearDirty = function()
     {

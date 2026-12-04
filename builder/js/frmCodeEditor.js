@@ -242,6 +242,10 @@ function frmCodeEditor(strFormID_a, objOS_a, objParameters_a)
 		setTimeout(fitEditor, 0);
 	}
 
+	// ============================================================
+	// PUBLIC
+	// ============================================================
+
 	this.Form_allowMultipleInstances = function()
 	{
 		return true;

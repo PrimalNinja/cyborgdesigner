@@ -97,16 +97,6 @@ function cyborgMenuDesigner(objOptions_a)
 		m_objOptions.showContainerNames = false;
 	}
 
-    // helpers
-
-	// initialisers
-
-	// privates
-
-	// event handler helpers
-
-	// event handlers
-
 	function activateTab(strTabName_a) 
 	{
 		if (m_objOptions.target.length > 0)
@@ -3080,7 +3070,7 @@ function cyborgMenuDesigner(objOptions_a)
 		var strInputHtml;
 		var strPropName;
 		var varValue;
-		
+
 		function addOptionRow(objElement_a) 
 		{
 			var strDataType = objElement_a.attr('data-datatype');
@@ -3504,6 +3494,7 @@ function cyborgMenuDesigner(objOptions_a)
 					// meta-properties are not drawn again if they appear in the schema (avoid duplication)
 					if ((strPropName !== 'id') && (strPropName !== 'type') && (strPropName !== 'caption') && (strPropName !== 'container'))
 					{
+
 						varValue = '';
 						if (objSelected[strPropName] !== undefined && objSelected[strPropName] !== null) 
 						{

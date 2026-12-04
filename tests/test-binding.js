@@ -6,6 +6,8 @@
 //   - a class asked after:           hasClass('gs-x'), classList.contains('x'), className.indexOf('x')
 // What a script may still do with a style class is write it and switch it (class="...", addClass, removeClass).
 // usage: node test-binding.js <repo root> [more roots...]      ES5.
+// (a folder named demo is passed over inside a root; in the designer the demo is our own code, so it is a root too:
+//  node tests/test-binding.js . demo)
 
 var g_fs = require('fs');
 var g_path = require('path');

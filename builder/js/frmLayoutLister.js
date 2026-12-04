@@ -417,6 +417,10 @@ function frmLayoutLister(strFormID_a, objOS_a, objParameters_a)
 		}
 	}
 
+	// ============================================================
+	// PUBLIC
+	// ============================================================
+
 	this.Form_allowMultipleInstances = function()
 	{
 		return true;
