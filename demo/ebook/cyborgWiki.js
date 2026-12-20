@@ -151,10 +151,7 @@ function cyborgWikiToHtml(strWiki_a, strInternalPageURL_a, strInternalImageURL_a
 	for (intI = 0; intI < arrCodeBlocks.length; intI++) 
 	{
 		// HTML escape the code content
-		var strEscapedCode = arrCodeBlocks[intI]
-			.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;');
+		var strEscapedCode = arrCodeBlocks[intI].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 		
 		strResult = strResult.replace('~CODE_' + intI + '~', '<pre class="gscw-code">' + strEscapedCode + '</pre>');
 	}

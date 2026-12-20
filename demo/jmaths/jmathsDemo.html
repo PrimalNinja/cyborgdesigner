@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>JMaths - exact arithmetic, matrices, probability trees and proofs</title>
+	<link href="3p/bootstrap.min.css" rel="stylesheet">
+	<link href="listRenderer.css" rel="stylesheet">
+	<link href="textEditor.css" rel="stylesheet">
+	<link href="jmathsDemo.css" rel="stylesheet">
+</head>
+<body>
+<div class="gs-page">
+
+	<header class="gs-header">
+		<div class="gs-header-label">Cyborg Suite - JMaths</div>
+		<h1 class="gs-title">Exact. <span class="gs-title-accent">Marked.</span> Provable.</h1>
+		<p class="gs-tagline">
+			JMaths is four small JavaScript libraries that do arithmetic the way an analyst wishes a computer did it:
+			numbers of any size with no rounding anywhere, an undefined result that keeps its place instead of
+			crashing or lying, quantities smaller than any number you can write, matrices and probability trees
+			built on the same cells, a machine that runs programs over them, and a proof document for every
+			calculation. Everything on this page runs in your browser on the libraries themselves: press the
+			buttons, change the inputs, read the outputs.
+		</p>
+		<p class="gs-tagline gs-tagline-small">
+			For mathematicians, programmers and analysts who need the numbers to be right rather than fast; and
+			for anyone working in probability and plausibility, where "unknown" is a value and not an error.
+			Each section shows the conventional way first, then what JMaths adds. ES5, no dependencies, MIT.
+		</p>
+		<nav class="gs-nav">
+			<a class="gs-nav-link" href="#numbers">1 Numbers</a>
+			<a class="gs-nav-link" href="#plan">2 Plan and guard</a>
+			<a class="gs-nav-link" href="#poison">3 Division by zero</a>
+			<a class="gs-nav-link" href="#infinitesimal">4 Infinitesimals</a>
+			<a class="gs-nav-link" href="#primes">5 Negative primes</a>
+			<a class="gs-nav-link" href="#functions">6 Exact functions</a>
+			<a class="gs-nav-link" href="#matrix">7 Matrices</a>
+			<a class="gs-nav-link" href="#tree">8 Probability tree</a>
+			<a class="gs-nav-link" href="#engines">9 Engines</a>
+			<a class="gs-nav-link" href="#control">10 Control vectors</a>
+			<a class="gs-nav-link" href="#proof">11 Proofs</a>
+		</nav>
+	</header>
+
+	<!-- 1 numbers -->
+	<section class="gs-section" id="numbers">
+		<div class="gs-section-label">01 - Numbers of any size, no rounding</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> A JavaScript number is a 64-bit double: 53 bits of precision, so
+				every integer above 9,007,199,254,740,992 is an approximation and every tenth is one too. Most
+				languages hand you a big-integer type for the first problem and nothing honest for the second.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> A <code>JNumber</code> is a block of balanced trits (−1, 0, +1; four to a
+				byte) of any length. Nothing inside it is a float. The fluent calls build a plan; <code>result()</code>
+				runs it; <code>result(form)</code> gives a view - decimal, standard form (x × 10ⁿ), the trits, the
+				bytes. Multiplication of large numbers goes through a number-theoretic transform, which is a Fourier
+				transform over integers mod a prime: exact, and fast enough for a million digits.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">n for n! (0 to 5000 on this page)</label>
+				<input class="ge-factorial-n gs-input" type="text" value="200">
+				<label class="gs-label">base and exponent for base^e (e up to 20000 on this page)</label>
+				<input class="ge-pow-base gs-input gs-input-short" type="text" value="3">
+				<input class="ge-pow-exponent gs-input gs-input-short" type="text" value="500">
+				<button class="ge-numbers-run gs-button">Run</button>
+			</div>
+			<div class="ge-numbers-limits gs-note gs-limits"></div>
+			<div class="ge-numbers-table gs-table"></div>
+			<div class="gs-split">
+				<div>
+					<div class="gs-caption">n! in full</div>
+					<div class="ge-numbers-factorial gs-editor"></div>
+				</div>
+				<div>
+					<div class="gs-caption">base^e in the forms: decimal, standard, trits</div>
+					<div class="ge-numbers-forms gs-editor"></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 2 plan and guard -->
+	<section class="gs-section" id="plan">
+		<div class="gs-section-label">02 - Plan before you run; guard by memory</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> You call the function and find out afterwards whether it fit in
+				memory. With arbitrary-size numbers that discovery can take a long time.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> The fluent calls do not calculate; they build a tree. <code>plan()</code>
+				walks the tree and sizes every step - trits in, trits out, working bytes - without computing a
+				digit. <code>guard(megabytes)</code> is the same walk that stops where the limit would be exceeded.
+				Only <code>result()</code> computes. A decimal literal is a step too: it is sized from its digit
+				count (n digits is ⌈2.096·n⌉ trits) and parsed only when <code>result()</code> runs, so a guard refuses
+				a number too big for the machine before a single trit of it exists - the point of a guard is to stop
+				the thrashing, not to report it. Below, the plan for <code>(a × b)² ÷ c</code> with the sizes you
+				choose; the numbers themselves are never formed.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">digits of a, b, c (1 or more; no upper limit, the guard is the point)</label>
+				<input class="ge-plan-a gs-input gs-input-short" type="text" value="100000">
+				<input class="ge-plan-b gs-input gs-input-short" type="text" value="100000">
+				<input class="ge-plan-c gs-input gs-input-short" type="text" value="1000">
+				<label class="gs-label">guard, MB</label>
+				<input class="ge-plan-guard gs-input gs-input-short" type="text" value="1">
+				<button class="ge-plan-run gs-button">Plan</button>
+			</div>
+			<div class="ge-plan-limits gs-note gs-limits"></div>
+			<div class="ge-plan-table gs-table"></div>
+			<div class="ge-plan-note gs-note"></div>
+		</div>
+	</section>
+
+	<!-- 3 division by zero -->
+	<section class="gs-section" id="poison">
+		<div class="gs-section-label">03 - Division by zero: poison and ghost</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> <code>1 / 0</code> is <code>Infinity</code> in JavaScript,
+				<code>0 / 0</code> is <code>NaN</code>, and both spread silently through everything downstream;
+				integer languages throw and the whole calculation is lost. In a spreadsheet of ten thousand cells
+				one bad divisor is either an exception or a lie.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> With the <code>divideByZero</code> flag on, <code>x / 0</code> is a
+				<em>poison</em>, written <code>#</code>: a value that is undefined and says so. A poison keeps its
+				place in the calculation - it holds its position in a set, a matrix cell, a tuple - and every
+				operation on it is defined by a table, so the calculation finishes with information instead of
+				an exception. An <em>upTack</em> makes a zero that was meant as a limit: <code>x / upTack(0)</code>
+				is a <em>ghost</em>, <code>#'</code>, which behaves as a zero that remembers it is not one:
+				<code>#' + 7 = 7</code>, <code>#' × 7 = #'</code>. Then the policy is yours: <em>carry</em> the mark
+				through, <em>stop</em> the tree where it appeared, or <em>abort</em> the whole process - and the
+				stopping point is reported, step and position, which is the debugging answer a NaN never gives.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">a</label>
+				<input class="ge-poison-a gs-input gs-input-short" type="text" value="5">
+				<label class="gs-label">b</label>
+				<input class="ge-poison-b gs-input gs-input-short" type="text" value="0">
+				<label class="gs-label">c</label>
+				<input class="ge-poison-c gs-input gs-input-short" type="text" value="7">
+				<label class="gs-label">policy</label>
+				<select class="ge-poison-policy gs-input gs-input-short">
+					<option value="carry">carry</option>
+					<option value="stop">stop</option>
+					<option value="abort">abort</option>
+				</select>
+				<button class="ge-poison-run gs-button">Run a / b + c, a / upTack(b) + c</button>
+			</div>
+			<div class="ge-poison-table gs-table"></div>
+			<div class="gs-caption">The table of the marks: every combination, as the library computes it</div>
+			<div class="ge-poison-marks gs-table"></div>
+		</div>
+	</section>
+
+	<!-- 4 infinitesimals -->
+	<section class="gs-section" id="infinitesimal">
+		<div class="gs-section-label">04 - Infinitesimals: smaller than any number, not zero</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> "Almost zero" is a small float, and two of them added give a
+				slightly larger small float; "the limit from above" is a sentence in a textbook, not a value you
+				can store. A probability of zero and a probability that is merely vanishing are indistinguishable.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> With the <code>infinitesimal</code> flag on, a value has a base and a
+				count of <em>nudges</em> below it: <code>1...2</code> is 1 plus two nudges, and <code>0...1</code>
+				is the first thing above zero - not zero, not any fraction, below all of them. Nudges add exactly
+				and compare exactly: <code>0...1 &gt; 0</code>, <code>0...2 &gt; 0...1</code>, and the base is
+				untouched. <code>standardPart()</code> drops the nudges when you want the ordinary number back.
+				A real divided by a pure infinitesimal is an infinite, and since no infinite tier exists yet the
+				library throws rather than guess - a wrong answer that looks plausible is worse than a stop.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">x (as b...n, for example 1...2 or 0...1)</label>
+				<input class="ge-inf-x gs-input" type="text" value="0...1">
+				<label class="gs-label">y</label>
+				<input class="ge-inf-y gs-input" type="text" value="0...2">
+				<button class="ge-inf-run gs-button">Compare and combine</button>
+			</div>
+			<div class="ge-inf-table gs-table"></div>
+		</div>
+	</section>
+
+	<!-- 5 negative primes -->
+	<section class="gs-section" id="primes">
+		<div class="gs-section-label">05 - Negative primes: the factor count as a convention</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> A prime has two factors, 1 and itself. That is true in the
+				positive integers. In the integers, 7 = 1 × 7 = (−1) × (−7): four factors, and −7 is as prime as
+				7. Textbooks pick the positive convention and stop mentioning it.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> The <code>negativePrimes</code> flag makes the convention explicit:
+				<code>factorCount()</code> reports 2 or 4, <code>isPrime()</code> holds for −7, and the primes are an
+				index set in both directions - <code>P</code> = 2, 3, 5, ... and <code>negP</code> = −2, −3, −5, ...
+				- so the paper's manipulations are one line each on JMatrix: the <em>inverse primes</em> pair the
+				lowest prime with the farthest negative one, and the number of ways to write k as a sum of two
+				primes is the overlap of <code>P</code> with <code>negP + k</code>.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">n</label>
+				<input class="ge-primes-n gs-input gs-input-short" type="text" value="-7">
+				<label class="gs-label">k for Goldbach (4 or more)</label>
+				<input class="ge-primes-k gs-input gs-input-short" type="text" value="100">
+				<label class="gs-label">N for invP (1 to 60 on this page)</label>
+				<input class="ge-primes-N gs-input gs-input-short" type="text" value="8">
+				<button class="ge-primes-run gs-button">Run</button>
+			</div>
+			<div class="ge-primes-limits gs-note gs-limits"></div>
+			<div class="ge-primes-table gs-table"></div>
+			<div class="ge-primes-sets gs-table"></div>
+		</div>
+	</section>
+
+	<!-- 6 exact functions -->
+	<section class="gs-section" id="functions">
+		<div class="gs-section-label">06 - sin, cos, exp, log, pi to any number of places</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> <code>Math.sin(1)</code> is correct to about 16 digits and silent
+				about the rest. If you need 50, or the exact value at a scale so that two readings can be compared
+				without wondering whether a rounding made the difference, there is nothing in the language.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> <code>jmatrixFunction(name, x, d, scale)</code> gives
+				round(f(x/d) × scale) as a JNumber: the series run in integer arithmetic at the scale plus guard
+				digits, reduced into range first, rounded once at the end. The argument is a fraction, not a
+				double, so π/8 is exactly π/8. No float is used anywhere, which is why the digits are all right.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">function</label>
+				<select class="ge-fn-name gs-input gs-input-short">
+					<option value="sin">sin</option>
+					<option value="cos">cos</option>
+					<option value="tan">tan</option>
+					<option value="exp">exp</option>
+					<option value="log">log</option>
+					<option value="sqrt">sqrt</option>
+					<option value="pi">pi</option>
+				</select>
+				<label class="gs-label">x / d</label>
+				<input class="ge-fn-x gs-input gs-input-short" type="text" value="1">
+				<input class="ge-fn-d gs-input gs-input-short" type="text" value="1">
+				<label class="gs-label">places (1 to 2000 on this page)</label>
+				<input class="ge-fn-places gs-input gs-input-short" type="text" value="60">
+				<button class="ge-fn-run gs-button">Compute</button>
+			</div>
+			<div class="ge-fn-limits gs-note gs-limits"></div>
+			<div class="ge-fn-table gs-table"></div>
+			<div class="gs-caption">The exact value, every digit</div>
+			<div class="ge-fn-out gs-editor"></div>
+		</div>
+	</section>
+
+	<!-- 7 matrices -->
+	<section class="gs-section" id="matrix">
+		<div class="gs-section-label">07 - Matrices that keep their mass</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> A Markov chain stepped in floats drifts: after a few hundred steps
+				the state no longer sums to 1, and nobody can say which cell lost what. Scaled integers fix the
+				representation but truncate at every multiply, which leaks mass the same way, only honestly.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> A <code>JMatrix</code> is a collection of JNumbers with a shape (or none,
+				for a map), a scale, and an absence policy: a missing cell reads as poison, ghost or zero, so a
+				map that does not conform to a matrix calculation produces a <em>mask</em> of where it failed
+				rather than an error. Calculations, traversals and set creators live in registries - a new one is
+				an assignment. <code>step</code> gives the units lost to truncation back to the largest
+				remainders, so the state keeps its mass exactly for any number of steps. Compare the three below.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">steps (1 to 2000 on this page)</label>
+				<input class="ge-matrix-steps gs-input gs-input-short" type="text" value="200">
+				<label class="gs-label">scale (10 or more)</label>
+				<input class="ge-matrix-scale gs-input gs-input-short" type="text" value="1000">
+				<button class="ge-matrix-run gs-button">Step the chain</button>
+			</div>
+			<div class="ge-matrix-limits gs-note gs-limits"></div>
+			<div class="ge-matrix-table gs-table"></div>
+			<div class="gs-caption">Exact linear algebra on the same cells: determinant, adjugate, rank, trace of a 3×3</div>
+			<div class="gs-controls">
+				<label class="gs-label">rows, as a, b, c; d, e, f; g, h, i</label>
+				<input class="ge-matrix-rows gs-input gs-input-wide" type="text" value="1, 2, 3; 4, 5, 6; 7, 8, 10">
+				<button class="ge-matrix-algebra gs-button">Compute</button>
+			</div>
+			<div class="ge-matrix-algebra-table gs-table"></div>
+		</div>
+	</section>
+
+	<!-- 8 probability tree -->
+	<section class="gs-section" id="tree">
+		<div class="gs-section-label">08 - JTree: a data tree for probability analysis</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> To get a distribution from data you choose a bin width first, bin,
+				normalise, and store the result as floats. Choose a different resolution and you bin again. A
+				measurement that failed is dropped, and the probabilities that come out are a little more
+				certain than the data was.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> Values go into a <code>JTree</code> one at a time; the tree is built by
+				the data (a value joins the nearer of its two neighbours, left-loaded on a tie) and read at any
+				resolution afterwards: cut at the n largest gaps, bucket by an increment, the dendrogram, the
+				density, a probability as an exact fraction, the entropy through the exact log. Nothing is stored
+				but values and counts - every weight is a read. A tuple <code>[context..., outcome]</code> makes it
+				a context tree, so <em>what follows</em> is a read too, with back-off. And a failed observation
+				goes in as <code>#</code>: it keeps its position and stays in the denominator, so a probability
+				comes back as bounds, which is the honest answer when some throws went off the table.
+			</p>
+			<p class="gs-text">
+				The example: knucklebones. One tuple per throw, <code>[caught, face, x, y]</code>; the bone is
+				irregular so no uniform assumption would be right, and the tree never makes one.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">throws (1 to 5000 on this page)</label>
+				<input class="ge-tree-throws gs-input gs-input-short" type="text" value="300">
+				<label class="gs-label">seed</label>
+				<input class="ge-tree-seed gs-input gs-input-short" type="text" value="7">
+				<label class="gs-label">unread faces, %</label>
+				<input class="ge-tree-unread gs-input gs-input-short" type="text" value="10">
+				<label class="gs-label">level cuts</label>
+				<input class="ge-tree-level gs-input gs-input-short" type="text" value="2">
+				<label class="gs-label">bucket width</label>
+				<input class="ge-tree-width gs-input gs-input-short" type="text" value="25">
+				<button class="ge-tree-run gs-button">Throw and read</button>
+			</div>
+			<div class="ge-tree-limits gs-note gs-limits"></div>
+			<div class="ge-tree-summary gs-table"></div>
+			<div class="gs-split">
+				<div>
+					<div class="gs-caption">Face given a catch: the counts, the unread ones among them, and the bounds</div>
+					<div class="ge-tree-faces gs-table"></div>
+				</div>
+				<div>
+					<div class="gs-caption">Landings on the hand for face 1, as a grid at the bucket width</div>
+					<div class="ge-tree-grid gs-table"></div>
+				</div>
+			</div>
+			<div class="gs-split">
+				<div>
+					<div class="gs-caption">The x positions read at the chosen level (cuts at the largest gaps)</div>
+					<div class="ge-tree-level-table gs-table"></div>
+				</div>
+				<div>
+					<div class="gs-caption">The same positions bucketed by the increment</div>
+					<div class="ge-tree-bucket gs-table"></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 9 engines -->
+	<section class="gs-section" id="engines">
+		<div class="gs-section-label">09 - Probability and plausibility roll-ups, exact to the scale</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> A share is a float, an estimate with a prior is a float of a float,
+				and the confidence margin is a float that was rounded three times before you saw it.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> The Probability Engine's roll-up per group - share V/T, estimate
+				(share × n + prior × k) / (n + k), low and high at a margin of ½ / √(n + k) - and the Plausibility
+				Engine's roll-up over a stance table (clues × hypotheses, each cell support, contradict or neutral,
+				with a mass per clue) are calculations on JMatrix, every figure exact at the scale you name. Edit
+				the groups and the stances and re-run.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">groups as value, count; ...</label>
+				<input class="ge-engine-groups gs-input gs-input-wide" type="text" value="30, 5; 45, 12; 0, 3">
+				<label class="gs-label">total</label>
+				<input class="ge-engine-total gs-input gs-input-short" type="text" value="100">
+				<label class="gs-label">k</label>
+				<input class="ge-engine-k gs-input gs-input-short" type="text" value="8">
+				<button class="ge-engine-run gs-button">Roll up</button>
+			</div>
+			<div class="ge-engine-prob gs-table"></div>
+			<div class="gs-controls">
+				<label class="gs-label">stances, clues × hypotheses (1 supports, −1 contradicts, 0 neutral)</label>
+				<input class="ge-engine-stances gs-input gs-input-wide" type="text" value="1, -1; 1, 0; -1, 1">
+				<label class="gs-label">clue masses (scale 1000)</label>
+				<input class="ge-engine-masses gs-input" type="text" value="1000, 600, 300">
+				<button class="ge-engine-plaus gs-button">Roll up</button>
+			</div>
+			<div class="ge-engine-plaus-table gs-table"></div>
+		</div>
+	</section>
+
+	<!-- 10 control vectors -->
+	<section class="gs-section" id="control">
+		<div class="gs-section-label">10 - JControl: a program is a matrix</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> Control flow is in the language; the data is in the arrays. To
+				store, inspect, mask or compute over a program you need another language.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> A control vector is an N × 3 JMatrix of (operation, addressing mode,
+				operand). The machine has an accumulator, a memory map of JNumbers, any number of ordinal stacks,
+				and no compare-and-branch: a test is the paper's gate, <code>(c / c)'</code>, which is 1 for a
+				non-zero and a ghost for a zero, and a goto on a ghost falls through. Cells are unbounded and
+				addressing is indirect, so the machine is Turing complete; the sudoku solver below is the
+				demonstration - depth-first search with backtracking, entirely as a control vector.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">a, b for gcd by subtraction</label>
+				<input class="ge-control-a gs-input gs-input-short" type="text" value="1071">
+				<input class="ge-control-b gs-input gs-input-short" type="text" value="462">
+				<button class="ge-control-gcd gs-button">Run gcd</button>
+				<label class="gs-label">sudoku, 81 digits (0 empty)</label>
+				<input class="ge-control-sudoku gs-input gs-input-wide" type="text" value="534678912672195348198342567859761423426853791713924856961537284287419635345286000">
+				<button class="ge-control-solve gs-button">Solve</button>
+			</div>
+			<div class="ge-control-table gs-table"></div>
+			<div class="gs-split">
+				<div>
+					<div class="gs-caption">The gcd program as its matrix (disassembled)</div>
+					<div class="ge-control-program gs-table"></div>
+				</div>
+				<div>
+					<div class="gs-caption">The grid after the run</div>
+					<div class="ge-control-grid gs-editor"></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 11 proofs -->
+	<section class="gs-section" id="proof">
+		<div class="gs-section-label">11 - proof() and verify()</div>
+		<div class="gs-card">
+			<p class="gs-text">
+				<strong>The usual way.</strong> A calculation is tested by running it on cases. What it rests on -
+				that the divisor was not zero, that an intermediate was non-negative before the square root - is
+				in the programmer's head.
+			</p>
+			<p class="gs-text">
+				<strong>JMaths.</strong> Every operation carries axioms: what it needs and what it guarantees under
+				the modes in force. <code>proof()</code> walks a plan without computing and writes a document a
+				person can read line by line - each step, each obligation, and how it was discharged: by a
+				literal, by a mode, by a guarantee an earlier step gives, or not at all, in which case it is listed
+				for the reader to grant. <code>verify()</code> reads the document back against the tree with its own
+				code, so <code>proof().verify()</code> is the machine agreeing with what it wrote; edit a line and the
+				reader fails at that step. A proof here always means "holds under these modes, given these
+				assumptions": the flags are the axioms made explicit. Checking a chain is mechanical and this does
+				it; finding one is a search, and this does not pretend to. Matrices, trees and machines prove node
+				by node - a proven mechanism is not assumed to stay proven.
+			</p>
+			<div class="gs-controls">
+				<label class="gs-label">a, b, c for (a + b) / (c − 3) × (7 − 1)</label>
+				<input class="ge-proof-a gs-input gs-input-short" type="text" value="5">
+				<input class="ge-proof-b gs-input gs-input-short" type="text" value="3">
+				<input class="ge-proof-c gs-input gs-input-short" type="text" value="3">
+				<label class="gs-label">divideByZero</label>
+				<input class="ge-proof-dz" type="checkbox">
+				<button class="ge-proof-run gs-button">Prove</button>
+				<button class="ge-proof-tamper gs-button gs-button-secondary">Tamper with step 2 and verify</button>
+			</div>
+			<div class="ge-proof-table gs-table"></div>
+			<div class="gs-caption">The document as written for the reader</div>
+			<div class="ge-proof-doc gs-editor"></div>
+			<div class="gs-caption">A matrix calculation proved node by node: step on a transition matrix with one bad row</div>
+			<div class="ge-proof-matrix gs-table"></div>
+		</div>
+	</section>
+
+	<footer class="gs-footer">
+		<span class="gs-footer-text">&copy; 2026 Cyborg Unicorn Pty Ltd - MIT License - JNumber, JMatrix, JControl, JTree and their README ship with this demo</span>
+	</footer>
+
+</div>
+
+<script src="3p/jquery-3.7.1.min.js"></script>
+<script src="listRenderer.js"></script>
+<script src="textEditor.js"></script>
+<script src="jnumber.js"></script>
+<script src="jmatrix.js"></script>
+<script src="jcontrol.js"></script>
+<script src="jtree.js"></script>
+<script src="sudoku.js"></script>
+<script src="jmathsDemo.js"></script>
+</body>
+</html>

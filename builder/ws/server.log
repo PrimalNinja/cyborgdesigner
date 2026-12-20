@@ -1,2 +1,30 @@
 2026-12-04 13:41:06 LOAD type=menulayout code=developer found=yes
 2026-12-04 13:41:06 LOAD type=menulayout code=main found=yes
+2026-12-11 03:06:22 LOAD type=menulayout code=developer found=yes
+2026-12-11 03:06:22 LOAD type=menulayout code=main found=yes
+2026-12-11 03:06:24 LOAD type=entitylister code=entity found=yes
+2026-12-11 03:06:24 LIST type=entityoperation prefix=entity glob=/home/claude/up11/cyborgdesigner/builder/ws/entityoperation/entity--*.json count=6
+2026-12-11 03:06:24 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=9
+2026-12-11 03:06:24 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=9
+2026-12-11 03:06:24 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=9
+2026-12-11 03:06:25 LOAD type=formlayout code=entity.js found=no
+2026-12-11 03:06:25 LOAD type=formlayout code=entity found=yes
+2026-12-11 03:06:26 SAVE type=entity code=zzsmoke path=/home/claude/up11/cyborgdesigner/builder/ws/entity/zzsmoke.json
+2026-12-11 03:06:26 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=10
+2026-12-11 03:06:26 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=10
+2026-12-11 03:06:27 LOAD type=formlayout code=entity.js found=no
+2026-12-11 03:06:27 LOAD type=entity code=zzsmoke found=yes
+2026-12-11 03:06:29 LOAD type=formlayout code=entityoperation.js found=no
+2026-12-11 03:06:30 SAVE type=formlayout code=entityoperation.js path=/home/claude/up11/cyborgdesigner/builder/ws/formlayout/entityoperation.js
+2026-12-11 03:06:30 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=10
+2026-12-11 03:06:31 LOAD type=entitylister code=entityoperation found=yes
+2026-12-11 03:06:31 LIST type=entityoperation prefix=entityoperation glob=/home/claude/up11/cyborgdesigner/builder/ws/entityoperation/entityoperation--*.json count=4
+2026-12-11 03:06:31 LIST type=entityoperation prefix=entityoperation glob=/home/claude/up11/cyborgdesigner/builder/ws/entityoperation/entityoperation--*.json count=4
+2026-12-11 03:06:31 LIST type=entityoperation prefix=entityoperation glob=/home/claude/up11/cyborgdesigner/builder/ws/entityoperation/entityoperation--*.json count=4
+2026-12-11 03:06:31 LIST type=entityoperation prefix=entityoperation glob=/home/claude/up11/cyborgdesigner/builder/ws/entityoperation/entityoperation--*.json count=4
+2026-12-11 03:06:32 LOAD type=formlayout code=entityoperation.js found=yes
+2026-12-11 03:06:32 LOAD type=formlayout code=entityoperation found=yes
+2026-12-11 03:06:34 LOAD type=formlayout code=entityoperation.js found=yes
+2026-12-11 03:06:36 DELETE type=formlayout code=entityoperation.js path=/home/claude/up11/cyborgdesigner/builder/ws/formlayout/entityoperation.js
+2026-12-11 03:06:36 LIST type=entity prefix= glob=/home/claude/up11/cyborgdesigner/builder/ws/entity/*.json count=10
+2026-12-11 03:06:37 LOAD type=formlayout code=entityoperation.js found=no

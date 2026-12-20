@@ -25,6 +25,22 @@ Designed to be GUI/data driven with minimal code and infrastructure.
 
 - Julian
 
+## Demos (demo/)
+
+`demo/index.html` is the demo index; each demo is its own folder with its page, its behaviour (`*.js`, bound to
+`ge-` classes only) and its stylesheet (`*.css`, every `gs-` style - no styling in the HTML), with copies of the
+components it uses beside it so the folder runs on its own from a plain web server.
+
+- `jmaths/` - the JMaths libraries (JNumber, JMatrix, JTree, JControl) demonstrated on the suite's List Renderer
+  and Text Editor: arbitrary-size exact numbers, plan and guard, poison and ghost, infinitesimals, negative primes,
+  exact functions to any number of places, exact probability matrices, the probability data tree, the probability
+  and plausibility engine calculations, control vectors (gcd, sudoku), and proof() / verify(). Every input's limit is
+  shown on the page (range in the label, the value used written back, a note saying why). The libraries' own README
+  is `jmaths/README.md`.
+- `formdesigner/`, `formrenderer/`, `menudesigner/` - the designers and the renderer of their layouts.
+- `listrenderer/`, `texteditor/` - the two components on their own.
+- `ebook/` - the ebook demo.
+
 ## Menus (builder/)
 
 Menus are `menulayout` documents (`ws/menulayout/<code>.json`), made in the Menu Designer (DEVELOPER → Menus → Add /

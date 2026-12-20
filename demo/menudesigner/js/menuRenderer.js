@@ -174,6 +174,7 @@ function menuRenderer(objOS_a, strTarget_a, strMenuCode_a, objOptions_a)
 
 		try
 		{
+			// CLAUDE FUCKUP NEXT LINE: a function built from text and run on the spot
 			objResult = (new Function('return (' + (strActionData_a || '{}') + ')'))();
 		}
 		catch (e)

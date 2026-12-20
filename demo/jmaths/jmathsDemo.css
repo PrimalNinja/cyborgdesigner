@@ -1,0 +1,284 @@
+/* JMaths demo - every style lives here; the page binds only to ge- classes */
+
+.gs-page
+{
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 32px 24px 48px 24px;
+	font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+	color: #1d2a22;
+	background: #f6f8f6;
+}
+
+body
+{
+	background: #f6f8f6;
+}
+
+.gs-header
+{
+	padding-bottom: 24px;
+	border-bottom: 2px solid #1a5c25;
+	margin-bottom: 36px;
+}
+
+.gs-header-label
+{
+	font-size: 12px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: #1a5c25;
+	margin-bottom: 8px;
+}
+
+.gs-title
+{
+	font-size: 44px;
+	font-weight: 800;
+	line-height: 1.1;
+	margin: 0 0 16px 0;
+	color: #0b2a12;
+}
+
+.gs-title-accent
+{
+	color: #00a32d;
+}
+
+.gs-tagline
+{
+	font-size: 17px;
+	line-height: 1.6;
+	max-width: 900px;
+	margin: 0 0 12px 0;
+}
+
+.gs-tagline-small
+{
+	font-size: 15px;
+	color: #3b4a40;
+}
+
+.gs-nav
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 14px;
+	margin-top: 18px;
+}
+
+.gs-nav-link
+{
+	font-size: 13px;
+	color: #1a5c25;
+	text-decoration: none;
+	border: 1px solid #b7d6bd;
+	border-radius: 14px;
+	padding: 3px 10px;
+	background: #ffffff;
+}
+
+.gs-nav-link:hover
+{
+	background: #e4f3e7;
+	color: #0b2a12;
+}
+
+.gs-section
+{
+	margin-bottom: 40px;
+}
+
+.gs-section-label
+{
+	font-size: 12px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: #1a5c25;
+	margin-bottom: 10px;
+}
+
+.gs-card
+{
+	background: #ffffff;
+	border: 1px solid #d3e4d7;
+	border-radius: 10px;
+	padding: 22px 24px;
+	box-shadow: 0 2px 6px rgba(10, 40, 20, 0.06);
+}
+
+.gs-text
+{
+	font-size: 15px;
+	line-height: 1.65;
+	margin: 0 0 12px 0;
+}
+
+.gs-text code
+{
+	background: #eef5f0;
+	border-radius: 4px;
+	padding: 1px 5px;
+	font-size: 13px;
+	color: #0b2a12;
+}
+
+.gs-controls
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	margin: 14px 0;
+	padding: 12px 14px;
+	background: #f1f7f2;
+	border-radius: 8px;
+}
+
+.gs-label
+{
+	font-size: 13px;
+	color: #3b4a40;
+	margin: 0;
+}
+
+.gs-input
+{
+	font-family: 'JetBrains Mono', Consolas, monospace;
+	font-size: 13px;
+	padding: 5px 8px;
+	border: 1px solid #b7d6bd;
+	border-radius: 6px;
+	background: #ffffff;
+	min-width: 160px;
+}
+
+.gs-input-short
+{
+	min-width: 70px;
+	width: 90px;
+}
+
+.gs-input-wide
+{
+	min-width: 320px;
+	width: 420px;
+}
+
+.gs-button
+{
+	font-size: 13px;
+	font-weight: 600;
+	padding: 6px 14px;
+	border: 1px solid #1a5c25;
+	border-radius: 6px;
+	background: #1a5c25;
+	color: #ffffff;
+	cursor: pointer;
+}
+
+.gs-button:hover
+{
+	background: #0b2a12;
+}
+
+.gs-button-secondary
+{
+	background: #ffffff;
+	color: #1a5c25;
+}
+
+.gs-button-secondary:hover
+{
+	background: #e4f3e7;
+	color: #0b2a12;
+}
+
+.gs-table
+{
+	margin: 10px 0 16px 0;
+}
+
+.gs-table table
+{
+	font-family: 'JetBrains Mono', Consolas, monospace;
+	font-size: 12.5px;
+}
+
+.gs-caption
+{
+	font-size: 13px;
+	font-weight: 600;
+	color: #1a5c25;
+	margin: 10px 0 6px 0;
+}
+
+.gs-note
+{
+	font-size: 13px;
+	color: #3b4a40;
+	padding: 8px 12px;
+	background: #fff8e6;
+	border-left: 3px solid #e0b53a;
+	border-radius: 4px;
+	margin-bottom: 10px;
+	white-space: pre-wrap;
+	font-family: 'JetBrains Mono', Consolas, monospace;
+}
+
+.gs-editor
+{
+	margin: 6px 0 14px 0;
+}
+
+.gs-editor textarea
+{
+	font-family: 'JetBrains Mono', Consolas, monospace;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.gs-split
+{
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 18px;
+}
+
+@media (max-width: 900px)
+{
+	.gs-split
+	{
+		grid-template-columns: 1fr;
+	}
+}
+
+.gs-footer
+{
+	border-top: 1px solid #d3e4d7;
+	padding-top: 16px;
+	font-size: 13px;
+	color: #3b4a40;
+}
+
+/* results are read in full: no truncation of the list cells on this page */
+.gs-table .gscr-list-cell,
+.gs-table td
+{
+	white-space: normal;
+	text-overflow: clip;
+	max-width: none;
+	word-break: break-all;
+}
+
+/* a limits note: shown only while an input has been held to the page's range; empty otherwise */
+.gs-limits
+{
+	background: #eef3ff;
+	border-left-color: #4a6fd8;
+}
+
+.gs-limits:empty
+{
+	display: none;
+}
